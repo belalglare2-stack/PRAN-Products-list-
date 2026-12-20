@@ -1,0 +1,1321 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PRAN Product Price &amp; Rate Finder | প্রোডাক্ট রেট সার্চ</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Hind Siliguri -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    body {
+      font-family: 'Inter', 'Hind Siliguri', sans-serif;
+      background-color: #f8fafc;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .glass-header {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-red-100 selection:text-red-900 pb-20">
+
+  <!-- Sticky Header & Search Bar -->
+  <header class="sticky top-0 z-30 glass-header border-b border-slate-200 shadow-sm">
+    <div class="max-w-5xl mx-auto px-3 sm:px-6 pt-3 pb-2.5">
+      <!-- Top Row: Brand & Actions -->
+      <div class="flex items-center justify-between gap-2 mb-2.5">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-red-600 to-rose-700 flex items-center justify-center text-white font-bold shadow-sm shrink-0">
+            <i data-lucide="search-check" class="w-5 h-5"></i>
+          </div>
+          <div class="min-w-0">
+            <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight flex items-center gap-1.5">
+              <span class="truncate">PRAN রেট সার্চ</span>
+              <span id="totalBadge" class="text-xs font-semibold bg-red-50 text-red-700 border border-red-200 px-2 py-0.5 rounded-full shrink-0">0</span>
+            </h1>
+            <p class="text-[11px] sm:text-xs text-slate-500 truncate">
+              <span id="syncStatus">Firebase সিঙ্ক হচ্ছে...</span> • <span id="authStatusText">গেস্ট মোড</span>
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="authHeaderBtn" onclick="handleAuthHeaderClick()" class="inline-flex items-center gap-1.5 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-medium px-2.5 sm:px-3 py-2 rounded-xl transition border border-slate-200 shadow-sm">
+            <i data-lucide="log-in" class="w-4 h-4 text-red-600"></i>
+            <span id="authBtnLabel" class="hidden sm:inline">লগইন</span>
+          </button>
+          <button onclick="openBackupModal()" title="JSON / CSV ব্যাকআপ ও রিস্টোর" class="inline-flex items-center gap-1 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-medium px-2.5 sm:px-3 py-2 rounded-xl transition border border-slate-200 shadow-sm">
+            <i data-lucide="database-backup" class="w-4 h-4 text-emerald-600"></i>
+            <span class="hidden md:inline">ব্যাকআপ</span>
+          </button>
+          <button id="addProdBtn" onclick="openAddModal()" class="inline-flex items-center gap-1 bg-slate-900 hover:bg-slate-800 active:scale-95 text-white text-xs sm:text-sm font-medium px-3 py-2 rounded-xl transition shadow-sm">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span class="hidden sm:inline">নতুন যোগ করুন</span>
+            <span class="sm:hidden">যোগ</span>
+          </button>
+          <button id="resetDataBtn" onclick="openResetModal()" title="ডিফল্ট ডাটা রিসেট করুন" class="p-2 text-slate-500 hover:text-red-600 hover:bg-red-50 rounded-xl transition border border-slate-200 bg-white">
+            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Search Input Box -->
+      <div class="relative">
+        <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+          <i data-lucide="search" class="w-5 h-5"></i>
+        </div>
+        <input
+          type="text"
+          id="searchInput"
+          placeholder="প্রোডাক্টের নাম বা কোড লিখুন (যেমন: Maxx, 31453, Sauce, Chinigura...)"
+          class="w-full pl-10 pr-10 py-2.5 sm:py-3 bg-slate-100/90 hover:bg-slate-100 focus:bg-white text-slate-900 placeholder-slate-400 text-sm sm:text-base rounded-xl border border-slate-200 focus:border-red-500 focus:ring-2 focus:ring-red-500/20 outline-none transition"
+          autocomplete="off"
+        >
+        <button
+          id="clearSearchBtn"
+          onclick="clearSearch()"
+          class="hidden absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-700"
+        >
+          <div class="bg-slate-200 hover:bg-slate-300 rounded-full p-1">
+            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+          </div>
+        </button>
+      </div>
+
+      <!-- Category Filter Pills -->
+      <div id="categoryTabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-2.5 pb-0.5"></div>
+    </div>
+  </header>
+
+  <!-- Main Content Area -->
+  <main class="max-w-5xl mx-auto px-3 sm:px-6 pt-4">
+    <div class="flex items-center justify-between text-xs text-slate-500 mb-3 px-1">
+      <span id="resultCountText">সবগুলো প্রোডাক্ট দেখানো হচ্ছে</span>
+      <span class="hidden sm:inline text-slate-400">টিপস: যেকোনো কার্ডে ট্যাপ করলে কার্টন/পিস ক্যালকুলেটর খুলবে</span>
+    </div>
+
+    <div id="productContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+
+    <!-- Empty State -->
+    <div id="emptyState" class="hidden text-center py-16 px-4 bg-white rounded-2xl border border-slate-200 shadow-sm mt-2">
+      <div class="w-14 h-14 bg-slate-100 text-slate-400 rounded-full flex items-center justify-center mx-auto mb-3">
+        <i data-lucide="package-search" class="w-7 h-7"></i>
+      </div>
+      <h3 class="text-base font-semibold text-slate-800">কোনো প্রোডাক্ট পাওয়া যায়নি</h3>
+      <p class="text-sm text-slate-500 mt-1 max-w-md mx-auto">আপনার সার্চ করা নাম বা কোডের সাথে কোনো প্রোডাক্ট মিলছে না। বানান পরিবর্তন করে দেখুন অথবা ফিল্টার রিসেট করুন।</p>
+      <button onclick="resetFilters()" class="mt-4 inline-flex items-center gap-1.5 px-4 py-2 bg-red-600 text-white text-sm font-medium rounded-xl hover:bg-red-700 transition">
+        সব প্রোডাক্ট দেখুন
+      </button>
+    </div>
+  </main>
+
+  <!-- Login Modal (Email/Password + Google) -->
+  <div id="loginModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <h3 id="loginModalTitle" class="text-base font-bold text-slate-900">অ্যাকাউন্টে লগইন করুন</h3>
+          <p class="text-xs text-slate-500">রেট এডিট, যোগ বা ব্যাকআপ রিস্টোর করতে লগইন প্রয়োজন</p>
+        </div>
+        <button onclick="closeLoginModal()" class="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <button type="button" onclick="signInWithGoogle()" class="w-full inline-flex items-center justify-center gap-2.5 py-2.5 px-4 bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 rounded-xl text-sm font-semibold transition shadow-2xs">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.5-1.14 2.77-2.4 3.62v3.01h3.88c2.27-2.09 3.54-5.17 3.54-8.87z"/>
+            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.01c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.26v3.1C3.23 21.3 7.31 24 12 24z"/>
+            <path fill="#FBBC05" d="M5.28 14.28c-.24-.72-.38-1.49-.38-2.28s.14-1.56.38-2.28V6.62H1.26A11.98 11.98 0 0 0 0 12c0 1.94.46 3.77 1.26 5.38l4.02-3.1z"/>
+            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.23 2.7 1.26 6.62l4.02 3.1c.95-2.85 3.6-4.97 6.72-4.97z"/>
+          </svg>
+          Google দিয়ে লগইন করুন
+        </button>
+
+        <div class="relative flex items-center py-1">
+          <div class="flex-grow border-t border-slate-200"></div>
+          <span class="mx-3 text-[11px] font-medium text-slate-400 uppercase">অথবা Email</span>
+          <div class="flex-grow border-t border-slate-200"></div>
+        </div>
+
+        <form id="emailAuthForm" onsubmit="submitEmailAuth(event)" class="space-y-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">ইমেইল</label>
+            <input type="email" id="authEmail" required placeholder="you@example.com" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:border-red-500 outline-none">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">পাসওয়ার্ড</label>
+            <input type="password" id="authPassword" required minlength="6" placeholder="কমপক্ষে ৬ অক্ষর" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:border-red-500 outline-none">
+          </div>
+          <button type="submit" id="emailSubmitBtn" class="w-full py-2.5 bg-red-600 hover:bg-red-700 text-white rounded-xl text-sm font-semibold transition shadow-sm">
+            লগইন করুন
+          </button>
+        </form>
+
+        <div class="flex items-center justify-between text-xs pt-1">
+          <button type="button" onclick="toggleAuthMode()" id="toggleAuthModeBtn" class="text-red-600 hover:underline font-medium">
+            নতুন অ্যাকাউন্ট তৈরি করুন
+          </button>
+          <button type="button" onclick="sendPasswordReset()" class="text-slate-500 hover:underline">
+            পাসওয়ার্ড ভুলে গেছেন?
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Calculator & Details Modal -->
+  <div id="calcModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="bg-slate-900 text-white px-5 py-4 flex items-start justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2 mb-1">
+            <span id="modalCode" class="text-xs font-mono bg-slate-800 text-amber-400 px-2 py-0.5 rounded border border-slate-700">#00000</span>
+            <span id="modalCategory" class="text-xs bg-red-600/90 text-white px-2 py-0.5 rounded-full font-medium">Category</span>
+          </div>
+          <h2 id="modalName" class="text-lg font-bold leading-snug">Product Name</h2>
+        </div>
+        <button onclick="closeCalcModal()" class="p-1.5 bg-slate-800 hover:bg-slate-700 rounded-xl text-slate-300 hover:text-white transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <div class="grid grid-cols-4 gap-2 text-center bg-slate-50 p-3 rounded-xl border border-slate-200">
+          <div>
+            <div class="text-[11px] text-slate-500 font-medium">ফ্যাক্টর</div>
+            <div id="modalFactor" class="text-sm sm:text-base font-bold text-slate-800 mt-0.5">-</div>
+          </div>
+          <div class="border-l border-slate-200">
+            <div class="text-[11px] text-blue-600 font-medium">DP রেট</div>
+            <div id="modalDp" class="text-sm sm:text-base font-bold text-blue-700 mt-0.5">-</div>
+          </div>
+          <div class="border-l border-slate-200">
+            <div class="text-[11px] text-emerald-600 font-medium">TP রেট</div>
+            <div id="modalTp" class="text-sm sm:text-base font-bold text-emerald-700 mt-0.5">-</div>
+          </div>
+          <div class="border-l border-slate-200">
+            <div class="text-[11px] text-rose-600 font-medium">MRP</div>
+            <div id="modalMrp" class="text-sm sm:text-base font-bold text-rose-700 mt-0.5">-</div>
+          </div>
+        </div>
+
+        <div class="bg-amber-50/60 border border-amber-200/80 rounded-xl p-3.5">
+          <div class="flex items-center justify-between mb-2.5">
+            <span class="text-xs font-bold text-amber-900 flex items-center gap-1.5">
+              <i data-lucide="calculator" class="w-4 h-4 text-amber-600"></i>
+              কুইক হিসাব ক্যালকুলেটর
+            </span>
+            <span id="calcTotalPcsBadge" class="text-xs font-semibold bg-amber-200/80 text-amber-900 px-2 py-0.5 rounded-md">মোট: 0 পিস</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 mb-3">
+            <div>
+              <label class="block text-xs font-medium text-slate-700 mb-1">কার্টন / বক্স সংখ্যা</label>
+              <input type="number" id="calcCarton" min="0" value="1" oninput="updateCalculation()" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-sm font-semibold focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 outline-none">
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-700 mb-1">অতিরিক্ত পিস (Loose)</label>
+              <input type="number" id="calcLoose" min="0" value="0" oninput="updateCalculation()" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-sm font-semibold focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 outline-none">
+            </div>
+          </div>
+
+          <div class="space-y-1.5 pt-2 border-t border-amber-200/80 text-sm">
+            <div class="flex justify-between items-center">
+              <span class="text-slate-600">মোট DP মূল্য:</span>
+              <span id="totalDpResult" class="font-bold text-blue-700 text-base">৳ 0.00</span>
+            </div>
+            <div class="flex justify-between items-center">
+              <span class="text-slate-600">মোট TP মূল্য:</span>
+              <span id="totalTpResult" class="font-bold text-emerald-700 text-base">৳ 0.00</span>
+            </div>
+            <div class="flex justify-between items-center">
+              <span class="text-slate-600">মোট MRP মূল্য:</span>
+              <span id="totalMrpResult" class="font-bold text-rose-700 text-base">৳ 0.00</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 pt-1">
+          <button onclick="openEditFromCalc()" class="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 px-4 bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-sm rounded-xl transition">
+            <i data-lucide="edit-3" class="w-4 h-4"></i>
+            রেট এডিট করুন
+          </button>
+          <button onclick="copyProductInfo()" id="copyBtn" class="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 px-4 bg-red-600 hover:bg-red-700 text-white font-semibold text-sm rounded-xl transition shadow-sm">
+            <i data-lucide="copy" class="w-4 h-4"></i>
+            তথ্য কপি করুন
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add / Edit Product Modal -->
+  <div id="editModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+        <h3 id="editModalTitle" class="text-base font-bold text-slate-900">প্রোডাক্ট রেট এডিট করুন</h3>
+        <button onclick="closeEditModal()" class="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="productForm" onsubmit="saveProduct(event)" class="p-5 space-y-3.5">
+        <input type="hidden" id="editIndex" value="-1">
+
+        <div class="grid grid-cols-3 gap-3">
+          <div class="col-span-1">
+            <label class="block text-xs font-semibold text-slate-700 mb-1">কোড (Code)</label>
+            <input type="text" id="fieldCode" placeholder="31453" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:border-red-500 outline-none">
+          </div>
+          <div class="col-span-2">
+            <label class="block text-xs font-semibold text-slate-700 mb-1">ক্যাটাগরি *</label>
+            <select id="fieldCategory" required class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm bg-white focus:border-red-500 outline-none"></select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">প্রোডাক্টের নাম *</label>
+          <input type="text" id="fieldName" required placeholder="যেমন: Maxx Cola 1000ml" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:border-red-500 outline-none">
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">ফ্যাক্টর (Factor)</label>
+            <input type="number" step="any" id="fieldFactor" placeholder="যেমন: 24" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:border-red-500 outline-none">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-blue-700 mb-1">DP রেট</label>
+            <input type="number" step="any" id="fieldDp" placeholder="0.00" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:border-blue-500 outline-none">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-emerald-700 mb-1">TP রেট</label>
+            <input type="number" step="any" id="fieldTp" placeholder="0.00" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:border-emerald-500 outline-none">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-rose-700 mb-1">MRP রেট</label>
+            <input type="number" step="any" id="fieldMrp" placeholder="0.00" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:border-rose-500 outline-none">
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 pt-2">
+          <button type="button" id="deleteProdBtn" onclick="deleteCurrentProduct()" class="hidden px-3.5 py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-xl text-sm font-semibold transition">
+            মুছুন
+          </button>
+          <button type="button" onclick="closeEditModal()" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-sm font-semibold transition">
+            বাতিল
+          </button>
+          <button type="submit" class="flex-1 py-2.5 bg-red-600 hover:bg-red-700 text-white rounded-xl text-sm font-semibold transition shadow-sm">
+            সেভ করুন
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- CSV / JSON Backup & Restore Modal -->
+  <div id="backupModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">JSON &amp; CSV ব্যাকআপ / রিস্টোর</h3>
+          <p class="text-xs text-slate-500">ডাউনলোড সবার জন্য উন্মুক্ত; ইমপোর্টে লগইন লাগে</p>
+        </div>
+        <button onclick="closeBackupModal()" class="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <div class="grid grid-cols-2 gap-3">
+          <button onclick="exportJSON()" class="flex items-center justify-center gap-2 py-3 px-4 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-sm font-semibold transition">
+            <i data-lucide="file-json" class="w-4 h-4 text-amber-400"></i>
+            JSON ডাউনলোড
+          </button>
+          <button onclick="exportCSV()" class="flex items-center justify-center gap-2 py-3 px-4 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-semibold transition">
+            <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+            CSV ডাউনলোড
+          </button>
+        </div>
+
+        <div class="bg-slate-50 border border-dashed border-slate-300 rounded-xl p-4">
+          <label class="block text-xs font-semibold text-slate-700 mb-2">ফাইল থেকে রিস্টোর / ইমপোর্ট (.json বা .csv)</label>
+          <input type="file" id="backupFileInput" accept=".json,.csv,application/json,text/csv" class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-red-50 file:text-red-700 hover:file:bg-red-100">
+
+          <div class="flex items-center gap-2 mt-3">
+            <button type="button" onclick="importBackupFile('replace')" class="flex-1 py-2 px-3 bg-red-600 hover:bg-red-700 text-white text-xs font-semibold rounded-lg transition">
+              সম্পূর্ণ রিপ্লেস করুন
+            </button>
+            <button type="button" onclick="importBackupFile('merge')" class="flex-1 py-2 px-3 bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 text-xs font-semibold rounded-lg transition">
+              মার্জ (আপডেট + নতুন)
+            </button>
+          </div>
+          <p class="text-[11px] text-slate-500 mt-2">
+            CSV কলাম: <code>code,name,category,factor,dp,tp,mrp</code> (UTF-8 BOM যুক্ত)।
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reset Confirmation Modal -->
+  <div id="resetModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-2xl shadow-2xl border border-slate-200 p-5 text-center">
+      <div class="w-12 h-12 bg-red-100 text-red-600 rounded-full flex items-center justify-center mx-auto mb-3">
+        <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+      </div>
+      <h3 class="text-base font-bold text-slate-900">সব ডাটা ডিফল্ট অবস্থায় ফিরিয়ে আনবেন?</h3>
+      <p class="text-xs text-slate-500 mt-1.5">এটি ক্লাউড (Firebase) ও লোকাল উভয় জায়গায় মূল তালিকা ফিরিয়ে আনবে।</p>
+      <div class="flex gap-2 mt-5">
+        <button onclick="closeResetModal()" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-sm font-semibold">না, থাকুক</button>
+        <button onclick="confirmResetData()" class="flex-1 py-2.5 bg-red-600 hover:bg-red-700 text-white rounded-xl text-sm font-semibold">হ্যাঁ, রিসেট করুন</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+    <span id="toastMsg">সফলভাবে সম্পন্ন হয়েছে</span>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import {
+      getAuth,
+      onAuthStateChanged,
+      signInWithPopup,
+      GoogleAuthProvider,
+      signInWithEmailAndPassword,
+      createUserWithEmailAndPassword,
+      sendPasswordResetEmail,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAXX48A3I2uXgsMxgyvqXQaMxA5N59QIVA",
+      authDomain: "amar-hisab-khata-98ece.firebaseapp.com",
+      projectId: "amar-hisab-khata-98ece",
+      storageBucket: "amar-hisab-khata-98ece.firebasestorage.app",
+      messagingSenderId: "64588113309",
+      appId: "1:64588113309:web:ad3edb8afe272678237b74"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const auth = getAuth(app);
+    const googleProvider = new GoogleAuthProvider();
+    const cloudDocRef = doc(db, "pran_products", "catalog");
+
+    const INITIAL_PRODUCTS = [
+      // Beverages
+      { code: "32931", name: "Cristal 500 ml", category: "Beverages", factor: 24, dp: null, tp: 10, mrp: 20 },
+      { code: "", name: "Pran pani 500ml", category: "Beverages", factor: 24, dp: null, tp: 10, mrp: 20 },
+      { code: "34591", name: "Pran pani 1000 ml (spot)", category: "Beverages", factor: 12, dp: null, tp: null, mrp: 30 },
+      { code: "31760", name: "Pran pani 2000 ml (spot)", category: "Beverages", factor: 6, dp: null, tp: 90, mrp: 120 },
+      { code: "31471", name: "Maxx cola 2000ml", category: "Beverages", factor: null, dp: null, tp: null, mrp: null },
+      { code: "31453", name: "MAXX Cola 1000ml (PET)", category: "Beverages", factor: 12, dp: null, tp: 60.83, mrp: 70 },
+      { code: "31456", name: "MAXX Cola 500ml (PET)", category: "Beverages", factor: 24, dp: null, tp: 35.41, mrp: 40 },
+      { code: "34793", name: "maxx cola 250 pet", category: "Beverages", factor: 24, dp: null, tp: 16, mrp: 20 },
+      { code: "72337", name: "maxx cola Can 250ml", category: "Beverages", factor: 24, dp: null, tp: null, mrp: 40 },
+      { code: "33790", name: "Brever malt can 250 ml", category: "Beverages", factor: 24, dp: null, tp: null, mrp: 25 },
+      { code: "33784", name: "Buldozer 250ml pet", category: "Beverages", factor: 24, dp: null, tp: null, mrp: 25 },
+      { code: "46421", name: "Buldozer Can 250ml", category: "Beverages", factor: 24, dp: null, tp: null, mrp: 50 },
+      { code: "34763", name: "Power Can 250", category: "Beverages", factor: 25, dp: null, tp: null, mrp: 50 },
+      { code: "39561", name: "Pran Tamarind drink 250", category: "Beverages", factor: 24, dp: null, tp: null, mrp: 50 },
+      { code: "31531", name: "Mango Juice can 250", category: "Beverages", factor: 24, dp: null, tp: null, mrp: 50 },
+      { code: "57052", name: "Pomegranate drink can 250", category: "Beverages", factor: 24, dp: null, tp: null, mrp: 50 },
+      { code: "52268", name: "Double Duzer can", category: "Beverages", factor: 24, dp: null, tp: null, mrp: 50 },
+      { code: "33761", name: "OSCAR Classic 250ml", category: "Beverages", factor: 24, dp: null, tp: null, mrp: 30 },
+      { code: "46018", name: "Oscar can", category: "Beverages", factor: 24, dp: null, tp: null, mrp: 50 },
+      { code: "72227", name: "Pran Mango Nata drink Can", category: "Beverages", factor: 24, dp: null, tp: null, mrp: null },
+      { code: "34761", name: "Pran Up can", category: "Beverages", factor: 24, dp: null, tp: null, mrp: null },
+      { code: "34762", name: "Tango Can", category: "Beverages", factor: 24, dp: null, tp: null, mrp: null },
+      { code: "72228", name: "pran Orange Nata drink Can", category: "Beverages", factor: 24, dp: null, tp: null, mrp: null },
+      { code: "34893", name: "Pran up 2 litre", category: "Beverages", factor: 6, dp: null, tp: null, mrp: null },
+      { code: "31452", name: "Pran Up 1 litter", category: "Beverages", factor: 12, dp: null, tp: null, mrp: null },
+      { code: "31455", name: "Pran up 500 ml", category: "Beverages", factor: 24, dp: null, tp: null, mrp: null },
+      { code: "31475", name: "pran up 250 ml", category: "Beverages", factor: 24, dp: null, tp: 15, mrp: 20 },
+      { code: "52468", name: "Power 200ml pet", category: "Beverages", factor: 24, dp: null, tp: 17.5, mrp: 20 },
+      { code: "31278", name: "Power 250ml", category: "Beverages", factor: 24, dp: null, tp: null, mrp: 25 },
+      { code: "31458", name: "Tango Orange 250ml", category: "Beverages", factor: 24, dp: null, tp: null, mrp: 20 },
+      { code: "31459", name: "Tango Orange 500ml", category: "Beverages", factor: null, dp: null, tp: null, mrp: null },
+      { code: "31556", name: "Drinko litchi", category: "Beverages", factor: 24, dp: null, tp: 25, mrp: 30 },
+      { code: "45698", name: "drinko paineapple", category: "Beverages", factor: 24, dp: null, tp: 25, mrp: 30 },
+      { code: "", name: "Drinko float Orange", category: "Beverages", factor: 24, dp: null, tp: 25, mrp: 30 },
+      { code: "45697", name: "Drinko float Mango", category: "Beverages", factor: 24, dp: null, tp: 25, mrp: 30 },
+      { code: "", name: "Aktive+ orange(Electrolyte drink)TP", category: "Beverages", factor: 24, dp: null, tp: null, mrp: 30 },
+      { code: "52249", name: "Aktive+ lemon(Electrolyte drink)TP", category: "Beverages", factor: 24, dp: null, tp: null, mrp: 30 },
+      { code: "", name: "Aktive+ orange(Electrolyte drink) Pet", category: "Beverages", factor: 24, dp: null, tp: null, mrp: 30 },
+      { code: "", name: "Aktive+ lemon(Electrolyte drink)Pet", category: "Beverages", factor: 24, dp: null, tp: null, mrp: 30 },
+      { code: "52596", name: "Pran Kulfi milk", category: "Beverages", factor: 24, dp: null, tp: 25, mrp: 35 },
+      { code: "52524", name: "Pran.chocolate Milk", category: "Beverages", factor: 24, dp: null, tp: 25, mrp: 35 },
+      { code: "52590", name: "pran Badam milk", category: "Beverages", factor: 24, dp: null, tp: 25, mrp: 35 },
+      { code: "52742", name: "Mango milk", category: "Beverages", factor: 24, dp: null, tp: null, mrp: 35 },
+      { code: "31150", name: "Lassi 170ml", category: "Beverages", factor: null, dp: null, tp: null, mrp: null },
+      { code: "34540", name: "Lacchi yogurt 200ml", category: "Beverages", factor: 24, dp: null, tp: 17, mrp: 20 },
+      { code: "50696", name: "Lassi Mango", category: "Beverages", factor: 24, dp: null, tp: 32, mrp: 37 },
+      { code: "", name: "UHT milk 1 Litre 12 pcs", category: "Beverages", factor: 12, dp: null, tp: 120.5, mrp: 140 },
+      { code: "32724", name: "UHT milk 500", category: "Beverages", factor: 16, dp: null, tp: 55, mrp: 65 },
+      { code: "32715", name: "UHT milk 200", category: "Beverages", factor: 30, dp: null, tp: 26.2, mrp: 32 },
+      { code: "47838", name: "Super milk powder 500", category: "Beverages", factor: 24, dp: null, tp: 345, mrp: 390 },
+      { code: "47092", name: "Super milk powder 1000g", category: "Beverages", factor: 12, dp: null, tp: null, mrp: 740 },
+      { code: "33490", name: "Latina 100% juice apple", category: "Beverages", factor: 12, dp: null, tp: 215, mrp: 285 },
+      { code: "33493", name: "Latina 100% juice Orange", category: "Beverages", factor: 12, dp: null, tp: 215, mrp: 285 },
+      { code: "33492", name: "Latina 100% juice Mango", category: "Beverages", factor: 12, dp: null, tp: 215, mrp: 285 },
+      { code: "31121", name: "Junior Fruit Drink mango 125ml", category: "Beverages", factor: 80, dp: null, tp: null, mrp: 12 },
+      { code: "31179", name: "Mango Juice 200ml TP", category: "Beverages", factor: 48, dp: null, tp: 16, mrp: 20 },
+      { code: "31282", name: "Pran Frooto 1 litter", category: "Beverages", factor: 12, dp: null, tp: null, mrp: 90 },
+      { code: "31286", name: "Pran Frooto 500ml", category: "Beverages", factor: 24, dp: null, tp: null, mrp: 50 },
+      { code: "31281", name: "Pran frooto 250 ml", category: "Beverages", factor: 24, dp: null, tp: 19, mrp: 25 },
+      { code: "31586", name: "Frooto Juice 125 ml TP", category: "Beverages", factor: 80, dp: null, tp: null, mrp: 12 },
+
+      // Sauce
+      { code: "31717", name: "Pata sauce 8gm", category: "Sauce", factor: 1000, dp: null, tp: 2000, mrp: 3000 },
+      { code: "34417", name: "Pran sauce 5 litter", category: "Sauce", factor: 4, dp: null, tp: 700, mrp: 920 },
+      { code: "31599", name: "paran sauce 3 litter", category: "Sauce", factor: 4, dp: null, tp: 440, mrp: 600 },
+      { code: "31598", name: "Pran sauce 1 litter", category: "Sauce", factor: 12, dp: null, tp: 241, mrp: 310 },
+      { code: "31716", name: "Sauce 1ltr glass bottle", category: "Sauce", factor: null, dp: null, tp: null, mrp: 330 },
+      { code: "31597", name: "paran sauce 500ml", category: "Sauce", factor: 24, dp: null, tp: null, mrp: 170 },
+      { code: "31742", name: "Pran sauce 250", category: "Sauce", factor: 24, dp: null, tp: 90, mrp: 105 },
+      { code: "", name: "Pran hot tomato sauce 340ml", category: "Sauce", factor: null, dp: null, tp: null, mrp: 130 },
+      { code: "31724", name: "Sauce Red chilli 340g Glass", category: "Sauce", factor: null, dp: null, tp: null, mrp: 150 },
+      { code: "", name: "Corinder (ধনিয়াপাতা সস) 250ml", category: "Sauce", factor: null, dp: null, tp: 100, mrp: 115 },
+      { code: "32966", name: "Green Chilli Sauce 340g", category: "Sauce", factor: null, dp: null, tp: null, mrp: 140 },
+      { code: "", name: "BBQ sauce 280 ml", category: "Sauce", factor: null, dp: null, tp: null, mrp: 240 },
+      { code: "", name: "Oyster Sauce 280ml", category: "Sauce", factor: null, dp: null, tp: null, mrp: 280 },
+      { code: "32066", name: "Soya sauce 300", category: "Sauce", factor: null, dp: null, tp: null, mrp: 95 },
+      { code: "52414", name: "Pran Kasundi 285g", category: "Sauce", factor: null, dp: null, tp: 57, mrp: 65 },
+
+      // Jam/Jelly
+      { code: "31203", name: "Orange jelly 200ml", category: "Jam/Jelly", factor: null, dp: null, tp: null, mrp: null },
+      { code: "31239", name: "Orange jelly 500g", category: "Jam/Jelly", factor: 12, dp: null, tp: 145, mrp: 185 },
+      { code: "31274", name: "Orange Jelly 900gm plastic jar", category: "Jam/Jelly", factor: 12, dp: null, tp: null, mrp: 300 },
+      { code: "45227", name: "Orange jelly 350ml (Mug)", category: "Jam/Jelly", factor: 12, dp: null, tp: null, mrp: 305 },
+      { code: "31436", name: "Orange jelly 350ml", category: "Jam/Jelly", factor: 12, dp: null, tp: null, mrp: 165 },
+      { code: "31437", name: "Apple Jelly 350g", category: "Jam/Jelly", factor: 12, dp: null, tp: null, mrp: 165 },
+      { code: "31499", name: "Orange Sugar Free 450", category: "Jam/Jelly", factor: 12, dp: null, tp: null, mrp: 270 },
+      { code: "31495", name: "Apple Jelly 500g 12 pcs/tray", category: "Jam/Jelly", factor: 12, dp: null, tp: null, mrp: 185 },
+      { code: "31439", name: "Mango Jam 350g", category: "Jam/Jelly", factor: 12, dp: null, tp: null, mrp: 165 },
+      { code: "31497", name: "Mango Jam 500g 12 pcs", category: "Jam/Jelly", factor: 12, dp: null, tp: null, mrp: null },
+      { code: "31438", name: "Pineapple Jam 350g 12 pcs", category: "Jam/Jelly", factor: 12, dp: null, tp: null, mrp: null },
+      { code: "31496", name: "Pineapple Jam 500g 12 pcs", category: "Jam/Jelly", factor: 12, dp: null, tp: null, mrp: null },
+      { code: "31439", name: "Mixed fruit Jam 350", category: "Jam/Jelly", factor: 12, dp: null, tp: null, mrp: 150 },
+      { code: "31498", name: "Mixed fruit Jam 500ml", category: "Jam/Jelly", factor: 12, dp: null, tp: null, mrp: null },
+
+      // Pran Pickle
+      { code: "31420", name: "Pickle Naga 300g glass", category: "Pran Pickle", factor: null, dp: null, tp: null, mrp: 350 },
+      { code: "31427", name: "Mango pickle 1kg", category: "Pran Pickle", factor: null, dp: null, tp: null, mrp: 425 },
+      { code: "31418", name: "Mango pickle 300", category: "Pran Pickle", factor: null, dp: null, tp: null, mrp: 160 },
+      { code: "31422", name: "Mango pickle 400g", category: "Pran Pickle", factor: null, dp: null, tp: null, mrp: 200 },
+      { code: "31428", name: "Olive Pickle 1kg", category: "Pran Pickle", factor: 12, dp: null, tp: null, mrp: 440 },
+      { code: "31417", name: "Olive pickle 300", category: "Pran Pickle", factor: 12, dp: null, tp: null, mrp: 170 },
+      { code: "31423", name: "Olive pickle 400", category: "Pran Pickle", factor: 12, dp: null, tp: null, mrp: 210 },
+      { code: "31421", name: "Mixed pickle 400g", category: "Pran Pickle", factor: 12, dp: null, tp: 162, mrp: 200 },
+      { code: "31419", name: "Mixed pickle 300g", category: "Pran Pickle", factor: 12, dp: null, tp: 124, mrp: 150 },
+      { code: "31416", name: "Garlic pickle 300", category: "Pran Pickle", factor: 12, dp: null, tp: 200, mrp: 240 },
+      { code: "31430", name: "Chalta Pickle 400g", category: "Pran Pickle", factor: 12, dp: null, tp: 118, mrp: 145 },
+      { code: "31414", name: "Boroi sweet pickle 350g", category: "Pran Pickle", factor: 12, dp: null, tp: 145, mrp: 180 },
+      { code: "33377", name: "Tamarind Chutney 300", category: "Pran Pickle", factor: 12, dp: null, tp: 105, mrp: 130 },
+      { code: "31362", name: "Pran Jugol Chutny 300", category: "Pran Pickle", factor: 12, dp: null, tp: 150, mrp: 190 },
+      { code: "47854", name: "Naples Mayonnaise 170ml", category: "Pran Pickle", factor: 24, dp: null, tp: 120, mrp: 175 },
+      { code: "47855", name: "Naples Mayonnaise 475ml", category: "Pran Pickle", factor: 12, dp: null, tp: 180, mrp: 275 },
+      { code: "", name: "Naples Mayonnaise 1000ml", category: "Pran Pickle", factor: 12, dp: null, tp: 415, mrp: 550 },
+
+      // Biscuits
+      { code: "46257", name: "Potata Spice 100g", category: "Biscuits", factor: 16, dp: null, tp: 25, mrp: 30 },
+      { code: "48586", name: "Potata spice 50g", category: "Biscuits", factor: 24, dp: null, tp: 16, mrp: 20 },
+      { code: "", name: "Potata Cream & Onion", category: "Biscuits", factor: 24, dp: null, tp: 16, mrp: 20 },
+      { code: "32482", name: "Fit Masala 60gm", category: "Biscuits", factor: 24, dp: null, tp: 16, mrp: 20 },
+      { code: "32485", name: "Fit milk 60gm", category: "Biscuits", factor: 24, dp: null, tp: 16, mrp: 20 },
+      { code: "51011", name: "Fit Pizza", category: "Biscuits", factor: 36, dp: null, tp: 12.5, mrp: 15 },
+      { code: "", name: "Fruit fun pineapple Family", category: "Biscuits", factor: null, dp: null, tp: null, mrp: null },
+      { code: "50438", name: "Fruit fun paineapple", category: "Biscuits", factor: 24, dp: null, tp: 8, mrp: 10 },
+      { code: "45971", name: "Fruit Fun Chocolate", category: "Biscuits", factor: 24, dp: null, tp: 8, mrp: 10 },
+      { code: "", name: "Fruit fun Orange", category: "Biscuits", factor: null, dp: null, tp: null, mrp: null },
+      { code: "46290", name: "Shero Small", category: "Biscuits", factor: 24, dp: null, tp: 16, mrp: 20 },
+      { code: "52134", name: "Shero big 85gm", category: "Biscuits", factor: 24, dp: null, tp: 25, mrp: 30 },
+      { code: "32695", name: "Funcrack 45g", category: "Biscuits", factor: 24, dp: null, tp: 8, mrp: 10 },
+      { code: "51358", name: "Sugar free cracker 180gm", category: "Biscuits", factor: 12, dp: null, tp: null, mrp: 75 },
+      { code: "46218", name: "Delight Oliver", category: "Biscuits", factor: 24, dp: null, tp: 8, mrp: 10 },
+      { code: "", name: "Delight Orange", category: "Biscuits", factor: 24, dp: null, tp: 8, mrp: 10 },
+      { code: "52110", name: "Champion Biscuit", category: "Biscuits", factor: 24, dp: null, tp: 12, mrp: 15 },
+      { code: "48522", name: "All time Roma Chocolate Family 185g", category: "Biscuits", factor: 12, dp: null, tp: 120, mrp: 150 },
+      { code: "45797", name: "All time Roma small 75g", category: "Biscuits", factor: null, dp: null, tp: null, mrp: 20 },
+      { code: "", name: "All time Roma (vanila) small", category: "Biscuits", factor: null, dp: null, tp: null, mrp: null },
+      { code: "45582", name: "Butter Cookies family 230g", category: "Biscuits", factor: 6, dp: null, tp: 56, mrp: 70 },
+      { code: "47585", name: "Butter delight family", category: "Biscuits", factor: 6, dp: null, tp: 40, mrp: 50 },
+      { code: "50269", name: "Black Forest family", category: "Biscuits", factor: 12, dp: null, tp: 120, mrp: 150 },
+      { code: "45583", name: "Kheer Cookies Family Pack-230g", category: "Biscuits", factor: 6, dp: null, tp: 56, mrp: 70 },
+      { code: "53456", name: "Peanut Cookies 230 g x 6 pcs", category: "Biscuits", factor: 6, dp: null, tp: 56, mrp: 70 },
+      { code: "47580", name: "Cashew Nut Family (কাজু বাদাম)", category: "Biscuits", factor: null, dp: null, tp: 33.5, mrp: 40 },
+      { code: "33677", name: "Orange", category: "Biscuits", factor: 24, dp: null, tp: 8, mrp: 10 },
+      { code: "33069", name: "Honey B", category: "Biscuits", factor: 24, dp: null, tp: 8, mrp: 10 },
+      { code: "33691", name: "Strawberry", category: "Biscuits", factor: 24, dp: null, tp: 8, mrp: 10 },
+      { code: "47673", name: "Lexus 10pcs Family 192g", category: "Biscuits", factor: 10, dp: null, tp: null, mrp: 100 },
+      { code: "47636", name: "All time Saltino 50g", category: "Biscuits", factor: 20, dp: null, tp: null, mrp: 15 },
+      { code: "46269", name: "Digestive Chocolate biscuit", category: "Biscuits", factor: null, dp: null, tp: 26, mrp: 32 },
+      { code: "53158", name: "Coffe bite 50g", category: "Biscuits", factor: 32, dp: null, tp: null, mrp: 4 },
+      { code: "", name: "PRAN Special Toast Family Pack-250g", category: "Biscuits", factor: 6, dp: null, tp: 48, mrp: 60 },
+      { code: "33056", name: "Delight Toast", category: "Biscuits", factor: 12, dp: null, tp: 60, mrp: 70 },
+      { code: "33054", name: "Delight Ghee toast", category: "Biscuits", factor: 12, dp: null, tp: 60, mrp: 70 },
+      { code: "47642", name: "All time Premium Rusk", category: "Biscuits", factor: 6, dp: null, tp: 56, mrp: 70 },
+      { code: "32844", name: "Sweet Toast 250g", category: "Biscuits", factor: 6, dp: null, tp: 56, mrp: 70 },
+
+      // Others
+      { code: "31396", name: "Muri 500", category: "Others", factor: 16, dp: null, tp: 60, mrp: 75 },
+      { code: "31395", name: "Muri 250", category: "Others", factor: null, dp: null, tp: 33, mrp: 40 },
+      { code: "32147", name: "Cheera 250", category: "Others", factor: 40, dp: null, tp: 31, mrp: 40 },
+      { code: "32148", name: "Cherra 500", category: "Others", factor: 20, dp: null, tp: 58, mrp: 70 },
+      { code: "31383", name: "Mango Bar Box 14g 30 pc box", category: "Others", factor: 30, dp: null, tp: null, mrp: null },
+      { code: "31383", name: "Mango Bar 14g (30pcs jar)", category: "Others", factor: 30, dp: null, tp: 360, mrp: 810 },
+      { code: "31350", name: "Mango bar 14gm (10pcs Poly)", category: "Others", factor: 10, dp: null, tp: null, mrp: null },
+      { code: "31340", name: "Mango Bar 14g 30pcs ATC", category: "Others", factor: 30, dp: null, tp: 360, mrp: 810 },
+      { code: "", name: "Mama Cremy Crunch", category: "Others", factor: null, dp: null, tp: null, mrp: null },
+      { code: "52214", name: "Jhaal Muri (36pcs poly)", category: "Others", factor: 144, dp: null, tp: 8, mrp: 10 },
+      { code: "31729", name: "Badam Vaja 24pcs poly", category: "Others", factor: 288, dp: null, tp: 8, mrp: 10 },
+      { code: "31727", name: "Dal baga", category: "Others", factor: 24, dp: null, tp: 8, mrp: 10 },
+      { code: "32187", name: "bason 250g", category: "Others", factor: 40, dp: null, tp: 28, mrp: 35 },
+      { code: "33573", name: "Bason 500g", category: "Others", factor: 20, dp: null, tp: 74, mrp: 95 },
+      { code: "32443", name: "Mithi soan papri 200gm", category: "Others", factor: 18, dp: null, tp: 105, mrp: 130 },
+      { code: "32474", name: "Son papri small 3pcs*60g", category: "Others", factor: 24, dp: null, tp: 20, mrp: 25 },
+      { code: "", name: "Glucose D 400g box", category: "Others", factor: 12, dp: null, tp: null, mrp: 325 },
+      { code: "503", name: "Pran laccha semai 160g", category: "Others", factor: 25, dp: null, tp: 43, mrp: 50 },
+      { code: "32507", name: "Metro lacha semai 200g", category: "Others", factor: 25, dp: null, tp: 43, mrp: 50 },
+      { code: "33058", name: "Ghee fried lacha semai 400g", category: "Others", factor: 6, dp: null, tp: 161, mrp: 200 },
+      { code: "34475", name: "Zeros chips Onion", category: "Others", factor: 120, dp: null, tp: 8, mrp: 10 },
+      { code: "52437", name: "Wonder Smile Cake 72 PCS", category: "Others", factor: 72, dp: null, tp: 8, mrp: 10 },
+      { code: "31601", name: "PRAN Rose Water 170ml", category: "Others", factor: 24, dp: null, tp: 16.66, mrp: 20 },
+      { code: "48005", name: "Vinegar 6ltr", category: "Others", factor: null, dp: null, tp: null, mrp: null },
+
+      // Noodles
+      { code: "32358", name: "Mr. Noodles Magic masala 62g*4pis", category: "Noodles", factor: 24, dp: null, tp: 80, mrp: 95 },
+      { code: "32346", name: "Mr. Noodles Magic masala 8 pis", category: "Noodles", factor: 12, dp: null, tp: 154, mrp: 180 },
+      { code: "33408", name: "Magic masala 12 pis", category: "Noodles", factor: 8, dp: null, tp: 231, mrp: 265 },
+      { code: "34373", name: "Magic masala 16 pis", category: "Noodles", factor: 6, dp: null, tp: 290, mrp: 345 },
+      { code: "50524", name: "Mr. Noodles Korean Super Spicy (62gX8pcs)", category: "Noodles", factor: 12, dp: null, tp: 190, mrp: 220 },
+      { code: "50523", name: "Mr. Noodles Korean Super Spicy (62gX4pcs)", category: "Noodles", factor: 24, dp: null, tp: 97, mrp: 115 },
+      { code: "52668", name: "Mr. Noodles-8 Pcs Korean Kimchi Ramen", category: "Noodles", factor: 12, dp: null, tp: 190, mrp: 220 },
+      { code: "74152", name: "Ramen 85 gm x 5pcs x 12 Combo Carbonara", category: "Noodles", factor: 12, dp: null, tp: 200, mrp: 240 },
+      { code: "74153", name: "Ramen 85 gm x 5pcs x 12 Combo Cheese F", category: "Noodles", factor: 12, dp: null, tp: 200, mrp: 240 },
+      { code: "74154", name: "Ramen 85 gm x 5pcs x 12 Combo Hot 2X", category: "Noodles", factor: 12, dp: null, tp: 200, mrp: 240 },
+      { code: "74155", name: "Ramen Hot Chicken 85gm x 5pcs x 12 Com", category: "Noodles", factor: 12, dp: null, tp: 200, mrp: 240 },
+      { code: "", name: "Chicken 12", category: "Noodles", factor: null, dp: null, tp: null, mrp: null },
+      { code: "", name: "Chicken 16", category: "Noodles", factor: null, dp: null, tp: null, mrp: null },
+      { code: "", name: "Egg Noodles 180g", category: "Noodles", factor: 24, dp: null, tp: 17, mrp: 20 },
+      { code: "", name: "Ramen Hot chicken", category: "Noodles", factor: null, dp: null, tp: 604, mrp: 150 },
+      { code: "72445", name: "Ramen Hot chicken 2x", category: "Noodles", factor: null, dp: null, tp: 604, mrp: 150 },
+      { code: "72444", name: "Ramen Hot chese", category: "Noodles", factor: null, dp: null, tp: 604, mrp: 150 },
+      { code: "72443", name: "Ramen Carbonara", category: "Noodles", factor: null, dp: null, tp: 604, mrp: 150 },
+      { code: "34425", name: "Cup Magic masala", category: "Noodles", factor: 48, dp: null, tp: 28.5, mrp: 35 },
+      { code: "34440", name: "Cup noodles Chicken", category: "Noodles", factor: 48, dp: null, tp: 28.5, mrp: 35 },
+      { code: "", name: "Mugal Kacchi noodles 8p", category: "Noodles", factor: null, dp: null, tp: null, mrp: null },
+
+      // Rice
+      { code: "32102", name: "Chinigura 1kg", category: "Rice", factor: 40, dp: null, tp: 210, mrp: 230 },
+      { code: "32149", name: "Chinigura 2 kg", category: "Rice", factor: 20, dp: null, tp: 376, mrp: 410 },
+      { code: "48459", name: "Chinigura 5kg new pack", category: "Rice", factor: 8, dp: null, tp: 935, mrp: 1025 },
+      { code: "33986", name: "Chinigura 25kg", category: "Rice", factor: 25, dp: null, tp: 4625, mrp: 4950 },
+      { code: "32142", name: "Chinigura 50 kg bag", category: "Rice", factor: 50, dp: null, tp: 9250, mrp: 9900 },
+      { code: "48460", name: "Minicate 5 kg", category: "Rice", factor: null, dp: null, tp: 410, mrp: 450 },
+      { code: "46492", name: "Minicate 10 kg", category: "Rice", factor: null, dp: null, tp: 810, mrp: 890 },
+      { code: "33987", name: "Minicate 25kg", category: "Rice", factor: null, dp: null, tp: 1875, mrp: 2075 },
+      { code: "32133", name: "Minicate 20kg", category: "Rice", factor: null, dp: null, tp: 1520, mrp: 1680 },
+      { code: "32144", name: "Minicate 50 kg bag", category: "Rice", factor: null, dp: null, tp: 3750, mrp: 4150 },
+      { code: "48461", name: "Najirshail 5kg", category: "Rice", factor: null, dp: null, tp: 480, mrp: 515 },
+      { code: "46493", name: "Najirshail 10 kg", category: "Rice", factor: null, dp: null, tp: 950, mrp: 1030 },
+      { code: "32131", name: "Nazir 20kg", category: "Rice", factor: null, dp: null, tp: null, mrp: null },
+      { code: "32143", name: "Nazir 50kg", category: "Rice", factor: null, dp: null, tp: null, mrp: null },
+      { code: "33077", name: "Pran Basmoti rice 1kg", category: "Rice", factor: 40, dp: null, tp: 300, mrp: 400 },
+      { code: "32165", name: "Moshur dal 1kg", category: "Rice", factor: 40, dp: null, tp: 162, mrp: 185 },
+      { code: "32160", name: "Mosur Dal 500", category: "Rice", factor: 40, dp: null, tp: 83, mrp: 95 },
+      { code: "32163", name: "Mug dal 500g", category: "Rice", factor: 40, dp: null, tp: 90, mrp: 100 },
+      { code: "32164", name: "Mug dal 1000g", category: "Rice", factor: 40, dp: null, tp: 178, mrp: 195 },
+      { code: "32503", name: "Lasch Semai 180g", category: "Rice", factor: null, dp: null, tp: null, mrp: null },
+
+      // Pran Mustered Oil
+      { code: "32310", name: "Mustered oil 1000 ml", category: "Pran Mustered Oil", factor: 12, dp: null, tp: 307, mrp: 340 },
+      { code: "32302", name: "Mustered oil 500ml", category: "Pran Mustered Oil", factor: 24, dp: null, tp: 152.5, mrp: 170 },
+      { code: "32303", name: "Mustered oil 250 ml", category: "Pran Mustered Oil", factor: 24, dp: null, tp: 81, mrp: 90 },
+      { code: "32306", name: "Mustered oil 200 ml", category: "Pran Mustered Oil", factor: 24, dp: null, tp: 64.6, mrp: 75 },
+      { code: "32309", name: "Mustered oil 80ml", category: "Pran Mustered Oil", factor: 48, dp: null, tp: 31.5, mrp: 35 },
+      { code: "32301", name: "Mustered oil 16kg Tin", category: "Pran Mustered Oil", factor: null, dp: null, tp: 3230, mrp: 3500 },
+
+      // Pran Chili Powder
+      { code: "31653", name: "Chili powder 200g pouch", category: "Pran Chili Powder", factor: null, dp: null, tp: null, mrp: null },
+      { code: "32041", name: "Chili powder 200g jar", category: "Pran Chili Powder", factor: null, dp: null, tp: null, mrp: null },
+      { code: "34331", name: "Chili powder 5kg new poly", category: "Pran Chili Powder", factor: null, dp: null, tp: null, mrp: null },
+      { code: "45834", name: "Chili powder 100g", category: "Pran Chili Powder", factor: null, dp: null, tp: null, mrp: null },
+      { code: "32260", name: "16 Ana Turmeric powder 15kg bag", category: "Pran Chili Powder", factor: null, dp: null, tp: 4085, mrp: 4500 },
+      { code: "32259", name: "16 Ana chili powder 15kg bag", category: "Pran Chili Powder", factor: null, dp: null, tp: 5180, mrp: 6000 },
+      { code: "45833", name: "Coriander powder 50g", category: "Pran Chili Powder", factor: null, dp: null, tp: null, mrp: null },
+
+      // Vinegar
+      { code: "34101", name: "The chef white vinegar 330ml", category: "Vinegar", factor: null, dp: null, tp: null, mrp: null },
+      { code: "34102", name: "The chef white vinegar 650 ml", category: "Vinegar", factor: null, dp: null, tp: null, mrp: null },
+      { code: "34103", name: "The chef white vinegar 5liter", category: "Vinegar", factor: null, dp: null, tp: null, mrp: null },
+      { code: "", name: "The chef white vinegar 330ml", category: "Vinegar", factor: null, dp: null, tp: null, mrp: null }
+    ];
+
+    const CATEGORIES = [
+      "All", "Beverages", "Sauce", "Jam/Jelly", "Pran Pickle",
+      "Biscuits", "Others", "Noodles", "Rice", "Pran Mustered Oil",
+      "Pran Chili Powder", "Vinegar"
+    ];
+
+    const STORAGE_KEY = "pran_products_db_v2";
+
+    let products = [];
+    let currentUser = null;
+    let isRegisterMode = false;
+    let activeCategory = "All";
+    let searchQuery = "";
+    let selectedProductIndex = null;
+
+    function setSyncStatus(text, isError = false) {
+      const el = document.getElementById("syncStatus");
+      if (!el) return;
+      el.textContent = text;
+      el.className = isError ? "text-rose-600 font-medium" : "text-emerald-600 font-medium";
+    }
+
+    function updateAuthUI() {
+      const statusEl = document.getElementById("authStatusText");
+      const btnLabel = document.getElementById("authBtnLabel");
+      const headerBtn = document.getElementById("authHeaderBtn");
+      const addBtn = document.getElementById("addProdBtn");
+      const resetBtn = document.getElementById("resetDataBtn");
+
+      if (currentUser) {
+        statusEl.textContent = currentUser.email || "লগইন আছে";
+        btnLabel.textContent = "লগআউট";
+        headerBtn.title = `লগআউট (${currentUser.email || ""})`;
+        addBtn.classList.remove("opacity-60");
+        resetBtn.classList.remove("opacity-50");
+      } else {
+        statusEl.textContent = "গেস্ট মোড (শুধু দেখা যাবে)";
+        btnLabel.textContent = "লগইন";
+        headerBtn.title = "লগইন করুন";
+        addBtn.classList.add("opacity-60");
+        resetBtn.classList.add("opacity-50");
+      }
+    }
+
+    function requireLogin(actionName = "এই কাজটি") {
+      if (currentUser) return true;
+      showToast(`${actionName} করতে আগে লগইন করুন`);
+      window.openLoginModal();
+      return false;
+    }
+
+    // --- Auth Handlers ---
+    window.handleAuthHeaderClick = async () => {
+      if (currentUser) {
+        try {
+          await signOut(auth);
+          showToast("লগআউট সম্পন্ন হয়েছে");
+        } catch (err) {
+          console.error(err);
+          showToast("লগআউটে সমস্যা হয়েছে");
+        }
+      } else {
+        window.openLoginModal();
+      }
+    };
+
+    window.openLoginModal = () => {
+      isRegisterMode = false;
+      syncLoginModalText();
+      document.getElementById("loginModal").classList.remove("hidden");
+      lucide.createIcons();
+    };
+
+    window.closeLoginModal = () => {
+      document.getElementById("loginModal").classList.add("hidden");
+    };
+
+    function syncLoginModalText() {
+      document.getElementById("loginModalTitle").textContent = isRegisterMode
+        ? "নতুন অ্যাকাউন্ট তৈরি করুন"
+        : "অ্যাকাউন্টে লগইন করুন";
+      document.getElementById("emailSubmitBtn").textContent = isRegisterMode
+        ? "রেজিস্টার করুন"
+        : "লগইন করুন";
+      document.getElementById("toggleAuthModeBtn").textContent = isRegisterMode
+        ? "আগে থেকেই অ্যাকাউন্ট আছে? লগইন"
+        : "নতুন অ্যাকাউন্ট তৈরি করুন";
+    }
+
+    window.toggleAuthMode = () => {
+      isRegisterMode = !isRegisterMode;
+      syncLoginModalText();
+    };
+
+    window.signInWithGoogle = async () => {
+      try {
+        await signInWithPopup(auth, googleProvider);
+        window.closeLoginModal();
+        showToast("Google দিয়ে লগইন সফল হয়েছে!");
+      } catch (err) {
+        console.error("Google sign-in error:", err);
+        showToast(err?.code === "auth/popup-blocked"
+          ? "পপ-আপ ব্লক করা আছে, ব্রাউজারে অনুমতি দিন"
+          : "Google লগইন ব্যর্থ হয়েছে");
+      }
+    };
+
+    window.submitEmailAuth = async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("authEmail").value.trim();
+      const password = document.getElementById("authPassword").value;
+
+      try {
+        if (isRegisterMode) {
+          await createUserWithEmailAndPassword(auth, email, password);
+          showToast("অ্যাকাউন্ট তৈরি ও লগইন সফল হয়েছে!");
+        } else {
+          await signInWithEmailAndPassword(auth, email, password);
+          showToast("লগইন সফল হয়েছে!");
+        }
+        window.closeLoginModal();
+      } catch (err) {
+        console.error("Email auth error:", err);
+        const msgMap = {
+          "auth/invalid-credential": "ইমেইল বা পাসওয়ার্ড ভুল",
+          "auth/email-already-in-use": "এই ইমেইল দিয়ে আগেই অ্যাকাউন্ট আছে",
+          "auth/weak-password": "পাসওয়ার্ড অন্তত ৬ অক্ষরের হতে হবে",
+          "auth/invalid-email": "সঠিক ইমেইল লিখুন"
+        };
+        showToast(msgMap[err?.code] || "লগইন/রেজিস্ট্রেশন ব্যর্থ হয়েছে");
+      }
+    };
+
+    window.sendPasswordReset = async () => {
+      const email = document.getElementById("authEmail").value.trim();
+      if (!email) {
+        showToast("আগে ইমেইল বক্সে আপনার ইমেইল লিখুন");
+        return;
+      }
+      try {
+        await sendPasswordResetEmail(auth, email);
+        showToast("পাসওয়ার্ড রিসেট লিংক ইমেইলে পাঠানো হয়েছে");
+      } catch (err) {
+        console.error(err);
+        showToast("রিসেট ইমেইল পাঠানো যায়নি");
+      }
+    };
+
+    // --- Helpers ---
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function escapeRegExp(str) {
+      return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    }
+
+    function highlightText(text, query) {
+      const safeText = escapeHtml(text);
+      if (!query) return safeText;
+      const regex = new RegExp(`(${escapeRegExp(escapeHtml(query))})`, "gi");
+      return safeText.replace(regex, '<mark class="bg-amber-200 text-slate-900 rounded px-0.5">$1</mark>');
+    }
+
+    function parseNumOrNull(val) {
+      if (val === "" || val === null || val === undefined) return null;
+      const n = Number(String(val).trim());
+      return Number.isFinite(n) ? n : null;
+    }
+
+    function sanitizeProduct(item) {
+      const cat = CATEGORIES.includes(item?.category) && item.category !== "All"
+        ? item.category
+        : "Others";
+      return {
+        code: String(item?.code ?? "").trim(),
+        name: String(item?.name ?? "").trim(),
+        category: cat,
+        factor: parseNumOrNull(item?.factor),
+        dp: parseNumOrNull(item?.dp),
+        tp: parseNumOrNull(item?.tp),
+        mrp: parseNumOrNull(item?.mrp)
+      };
+    }
+
+    async function persistProducts(list, toastMessage = null) {
+      if (!requireLogin("ডাটা সেভ")) return;
+      products = list.map(sanitizeProduct).filter(p => p.name.length > 0);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(products));
+      renderCategoryTabs();
+      renderProducts();
+      setSyncStatus("ক্লাউডে সেভ হচ্ছে...");
+      try {
+        await setDoc(cloudDocRef, {
+          items: products,
+          updatedBy: currentUser.email || currentUser.uid,
+          updatedAt: new Date().toISOString()
+        });
+        setSyncStatus("Firestore লাইভ");
+        if (toastMessage) showToast(toastMessage);
+      } catch (err) {
+        console.error("Firestore save error:", err);
+        setSyncStatus("পারমিশন/এরর", true);
+        showToast("ক্লাউডে সেভ হয়নি (Firestore Rules চেক করুন)");
+      }
+    }
+
+    function startLiveListener() {
+      onSnapshot(cloudDocRef, (snap) => {
+        if (snap.exists()) {
+          const data = snap.data();
+          if (Array.isArray(data.items)) {
+            products = data.items.map(sanitizeProduct).filter(p => p.name.length > 0);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(products));
+            renderCategoryTabs();
+            renderProducts();
+            setSyncStatus("Firestore লাইভ");
+          }
+        } else {
+          setSyncStatus("খালি ক্যাটালগ");
+        }
+      }, (err) => {
+        console.error("Firestore listener error:", err);
+        setSyncStatus("সিঙ্ক বন্ধ", true);
+      });
+    }
+
+    function init() {
+      const savedData = localStorage.getItem(STORAGE_KEY);
+      if (savedData) {
+        try {
+          const parsed = JSON.parse(savedData);
+          products = Array.isArray(parsed) && parsed.length
+            ? parsed.map(sanitizeProduct)
+            : [...INITIAL_PRODUCTS];
+        } catch {
+          products = [...INITIAL_PRODUCTS];
+        }
+      } else {
+        products = [...INITIAL_PRODUCTS];
+      }
+
+      populateCategorySelect();
+      renderCategoryTabs();
+      renderProducts();
+      updateAuthUI();
+      lucide.createIcons();
+      startLiveListener();
+
+      onAuthStateChanged(auth, (user) => {
+        currentUser = user;
+        updateAuthUI();
+        lucide.createIcons();
+      });
+
+      const searchInput = document.getElementById("searchInput");
+      searchInput.addEventListener("input", (e) => {
+        searchQuery = e.target.value.trim();
+        document.getElementById("clearSearchBtn").classList.toggle("hidden", searchQuery === "");
+        renderProducts();
+      });
+    }
+
+    function populateCategorySelect() {
+      const select = document.getElementById("fieldCategory");
+      select.innerHTML = CATEGORIES.filter(c => c !== "All")
+        .map(cat => `<option value="${escapeHtml(cat)}">${escapeHtml(cat)}</option>`)
+        .join("");
+    }
+
+    function renderCategoryTabs() {
+      const container = document.getElementById("categoryTabs");
+      container.innerHTML = CATEGORIES.map(cat => {
+        const isActive = activeCategory === cat;
+        const count = cat === "All"
+          ? products.length
+          : products.filter(p => p.category === cat).length;
+
+        const label = cat === "All" ? `সব (${count})` : `${cat} (${count})`;
+        const activeClasses = isActive
+          ? "bg-red-600 text-white shadow-sm"
+          : "bg-slate-100 text-slate-700 hover:bg-slate-200";
+
+        return `<button onclick="selectCategory('${escapeHtml(cat)}')" class="whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all shrink-0 ${activeClasses}">${escapeHtml(label)}</button>`;
+      }).join("");
+    }
+
+    function formatVal(val, isCurrency = false) {
+      if (val === null || val === undefined || val === "" || Number.isNaN(Number(val))) {
+        return "-";
+      }
+      const num = Number(val);
+      const formatted = Number.isInteger(num) ? num.toString() : num.toFixed(2).replace(/\.?0+$/, "");
+      return isCurrency ? `৳${formatted}` : formatted;
+    }
+
+    function renderProducts() {
+      const container = document.getElementById("productContainer");
+      const emptyState = document.getElementById("emptyState");
+      const totalBadge = document.getElementById("totalBadge");
+      const resultCountText = document.getElementById("resultCountText");
+
+      totalBadge.textContent = products.length;
+
+      const q = searchQuery.toLowerCase();
+      const filtered = products
+        .map((item, originalIndex) => ({ ...item, originalIndex }))
+        .filter(item => {
+          const matchesCat = activeCategory === "All" || item.category === activeCategory;
+          if (!matchesCat) return false;
+          if (!q) return true;
+          return (item.name || "").toLowerCase().includes(q)
+            || (item.code || "").toLowerCase().includes(q)
+            || (item.category || "").toLowerCase().includes(q);
+        });
+
+      if (filtered.length === 0) {
+        container.innerHTML = "";
+        emptyState.classList.remove("hidden");
+        resultCountText.textContent = "০টি প্রোডাক্ট পাওয়া গেছে";
+        return;
+      }
+
+      emptyState.classList.add("hidden");
+      resultCountText.textContent = `${filtered.length}টি প্রোডাক্ট পাওয়া গেছে`;
+
+      container.innerHTML = filtered.map(item => `
+        <div onclick="openCalcModal(${item.originalIndex})" class="group bg-white hover:bg-slate-50/80 active:scale-[0.99] rounded-2xl border border-slate-200 hover:border-red-300 p-3.5 sm:p-4 shadow-2xs hover:shadow-md transition-all cursor-pointer flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <span class="text-[11px] font-mono font-semibold px-2 py-0.5 rounded-md ${item.code ? "bg-slate-100 text-slate-700" : "bg-slate-50 text-slate-400"}">
+                ${item.code ? `#${highlightText(item.code, searchQuery)}` : "কোড নেই"}
+              </span>
+              <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-red-50 text-red-700 border border-red-100">
+                ${escapeHtml(item.category)}
+              </span>
+            </div>
+            <h3 class="text-sm sm:text-[15px] font-bold text-slate-900 group-hover:text-red-700 transition-colors leading-snug mb-3">
+              ${highlightText(item.name, searchQuery)}
+            </h3>
+          </div>
+
+          <div class="grid grid-cols-4 gap-1.5 pt-2.5 border-t border-slate-100 text-center">
+            <div class="bg-slate-50 rounded-lg py-1.5 px-1">
+              <div class="text-[10px] text-slate-500 font-medium">ফ্যাক্টর</div>
+              <div class="text-xs sm:text-sm font-bold text-slate-800 mt-0.5">${formatVal(item.factor)}</div>
+            </div>
+            <div class="bg-blue-50/70 rounded-lg py-1.5 px-1">
+              <div class="text-[10px] text-blue-600 font-medium">DP রেট</div>
+              <div class="text-xs sm:text-sm font-bold text-blue-700 mt-0.5">${formatVal(item.dp)}</div>
+            </div>
+            <div class="bg-emerald-50/70 rounded-lg py-1.5 px-1">
+              <div class="text-[10px] text-emerald-600 font-medium">TP রেট</div>
+              <div class="text-xs sm:text-sm font-bold text-emerald-700 mt-0.5">${formatVal(item.tp)}</div>
+            </div>
+            <div class="bg-rose-50/70 rounded-lg py-1.5 px-1">
+              <div class="text-[10px] text-rose-600 font-medium">MRP</div>
+              <div class="text-xs sm:text-sm font-bold text-rose-700 mt-0.5">${formatVal(item.mrp)}</div>
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    // --- Backup & Restore ---
+    function downloadFile(content, filename, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function dateStamp() {
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    window.exportJSON = () => {
+      const payload = {
+        app: "PRAN Rate Finder",
+        exportedAt: new Date().toISOString(),
+        total: products.length,
+        items: products
+      };
+      downloadFile(JSON.stringify(payload, null, 2), `pran-products-backup-${dateStamp()}.json`, "application/json;charset=utf-8");
+      showToast("JSON ব্যাকআপ ডাউনলোড হয়েছে!");
+    };
+
+    function csvEscape(val) {
+      const str = val === null || val === undefined ? "" : String(val);
+      return `"${str.replace(/"/g, '""')}"`;
+    }
+
+    window.exportCSV = () => {
+      const headers = ["code", "name", "category", "factor", "dp", "tp", "mrp"];
+      const rows = products.map(p => headers.map(h => csvEscape(p[h])).join(","));
+      downloadFile("\uFEFF" + [headers.join(","), ...rows].join("\r\n"), `pran-products-backup-${dateStamp()}.csv`, "text/csv;charset=utf-8");
+      showToast("CSV ব্যাকআপ ডাউনলোড হয়েছে!");
+    };
+
+    function parseCSV(text) {
+      const clean = text.replace(/^\uFEFF/, "");
+      const rows = [];
+      let row = [];
+      let cell = "";
+      let inQuotes = false;
+
+      for (let i = 0; i < clean.length; i++) {
+        const ch = clean[i];
+        const next = clean[i + 1];
+        if (inQuotes) {
+          if (ch === '"' && next === '"') { cell += '"'; i++; }
+          else if (ch === '"') inQuotes = false;
+          else cell += ch;
+        } else {
+          if (ch === '"') inQuotes = true;
+          else if (ch === ",") { row.push(cell); cell = ""; }
+          else if (ch === "\n" || ch === "\r") {
+            if (ch === "\r" && next === "\n") i++;
+            row.push(cell);
+            if (row.some(c => c.trim() !== "")) rows.push(row);
+            row = []; cell = "";
+          } else cell += ch;
+        }
+      }
+      if (cell.length || row.length) {
+        row.push(cell);
+        if (row.some(c => c.trim() !== "")) rows.push(row);
+      }
+      if (!rows.length) return [];
+      const firstLower = rows[0].map(h => h.trim().toLowerCase());
+      const dataRows = (firstLower.includes("name") || firstLower.includes("code")) ? rows.slice(1) : rows;
+      return dataRows.map(r => ({
+        code: r[0] ?? "", name: r[1] ?? "", category: r[2] ?? "Others",
+        factor: r[3] ?? null, dp: r[4] ?? null, tp: r[5] ?? null, mrp: r[6] ?? null
+      }));
+    }
+
+    window.openBackupModal = () => {
+      document.getElementById("backupModal").classList.remove("hidden");
+      lucide.createIcons();
+    };
+
+    window.closeBackupModal = () => {
+      document.getElementById("backupModal").classList.add("hidden");
+    };
+
+    window.importBackupFile = async (mode) => {
+      if (!requireLogin("ব্যাকআপ ইমপোর্ট")) return;
+      const input = document.getElementById("backupFileInput");
+      const file = input?.files?.[0];
+      if (!file) { showToast("আগে একটি JSON বা CSV ফাইল সিলেক্ট করুন"); return; }
+
+      try {
+        const text = await file.text();
+        let imported = [];
+        if (file.name.toLowerCase().endsWith(".json") || text.trim().startsWith("{") || text.trim().startsWith("[")) {
+          const parsed = JSON.parse(text);
+          const list = Array.isArray(parsed) ? parsed : parsed?.items;
+          if (!Array.isArray(list)) throw new Error("Invalid JSON");
+          imported = list;
+        } else {
+          imported = parseCSV(text);
+        }
+
+        const cleaned = imported.map(sanitizeProduct).filter(p => p.name.length > 0);
+        if (!cleaned.length) { showToast("ফাইলে কোনো বৈধ প্রোডাক্ট পাওয়া যায়নি"); return; }
+
+        let nextList = cleaned;
+        if (mode === "merge") {
+          const map = new Map();
+          products.forEach(p => map.set(`${p.code}::${p.name}`.toLowerCase(), p));
+          cleaned.forEach(p => map.set(`${p.code}::${p.name}`.toLowerCase(), p));
+          nextList = Array.from(map.values());
+        }
+
+        input.value = "";
+        window.closeBackupModal();
+        await persistProducts(nextList, `${cleaned.length}টি প্রোডাক্ট ইমপোর্ট হয়েছে!`);
+      } catch (err) {
+        console.error(err);
+        showToast("ফাইল পড়তে সমস্যা হয়েছে");
+      }
+    };
+
+    // --- UI Actions ---
+    window.selectCategory = (cat) => { activeCategory = cat; renderCategoryTabs(); renderProducts(); };
+    window.clearSearch = () => {
+      const searchInput = document.getElementById("searchInput");
+      searchInput.value = ""; searchQuery = "";
+      document.getElementById("clearSearchBtn").classList.add("hidden");
+      searchInput.focus(); renderProducts();
+    };
+    window.resetFilters = () => { activeCategory = "All"; window.clearSearch(); };
+
+    window.openCalcModal = (index) => {
+      selectedProductIndex = index;
+      const p = products[index];
+      if (!p) return;
+      document.getElementById("modalCode").textContent = p.code ? `#${p.code}` : "No Code";
+      document.getElementById("modalCategory").textContent = p.category;
+      document.getElementById("modalName").textContent = p.name;
+      document.getElementById("modalFactor").textContent = formatVal(p.factor);
+      document.getElementById("modalDp").textContent = formatVal(p.dp, true);
+      document.getElementById("modalTp").textContent = formatVal(p.tp, true);
+      document.getElementById("modalMrp").textContent = formatVal(p.mrp, true);
+      document.getElementById("calcCarton").value = p.factor ? 1 : 0;
+      document.getElementById("calcLoose").value = p.factor ? 0 : 1;
+      window.updateCalculation();
+      document.getElementById("calcModal").classList.remove("hidden");
+      lucide.createIcons();
+    };
+
+    window.closeCalcModal = () => document.getElementById("calcModal").classList.add("hidden");
+
+    window.updateCalculation = () => {
+      if (selectedProductIndex === null) return;
+      const p = products[selectedProductIndex];
+      const cartons = Math.max(0, parseFloat(document.getElementById("calcCarton").value) || 0);
+      const loose = Math.max(0, parseFloat(document.getElementById("calcLoose").value) || 0);
+      const totalPcs = (cartons * (p.factor ? Number(p.factor) : 1)) + loose;
+      document.getElementById("calcTotalPcsBadge").textContent = `মোট: ${totalPcs} পিস`;
+      const calcTotal = (rate) => (rate === null || rate === undefined || Number.isNaN(Number(rate)))
+        ? "-" : `৳ ${(totalPcs * Number(rate)).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      document.getElementById("totalDpResult").textContent = calcTotal(p.dp);
+      document.getElementById("totalTpResult").textContent = calcTotal(p.tp);
+      document.getElementById("totalMrpResult").textContent = calcTotal(p.mrp);
+    };
+
+    window.copyProductInfo = () => {
+      if (selectedProductIndex === null) return;
+      const p = products[selectedProductIndex];
+      const text = `${p.name}${p.code ? ` (Code: ${p.code})` : ""}\nFactor: ${formatVal(p.factor)} | DP: ${formatVal(p.dp)} | TP: ${formatVal(p.tp)} | MRP: ${formatVal(p.mrp)}`;
+      navigator.clipboard?.writeText(text).catch(() => {});
+      showToast("প্রোডাক্টের তথ্য কপি করা হয়েছে!");
+    };
+
+    window.openAddModal = () => {
+      if (!requireLogin("নতুন প্রোডাক্ট যোগ")) return;
+      document.getElementById("editModalTitle").textContent = "নতুন প্রোডাক্ট যোগ করুন";
+      document.getElementById("editIndex").value = "-1";
+      document.getElementById("fieldCode").value = "";
+      document.getElementById("fieldCategory").value = activeCategory !== "All" ? activeCategory : "Beverages";
+      document.getElementById("fieldName").value = "";
+      document.getElementById("fieldFactor").value = "";
+      document.getElementById("fieldDp").value = "";
+      document.getElementById("fieldTp").value = "";
+      document.getElementById("fieldMrp").value = "";
+      document.getElementById("deleteProdBtn").classList.add("hidden");
+      document.getElementById("editModal").classList.remove("hidden");
+    };
+
+    window.openEditFromCalc = () => {
+      if (!requireLogin("রেট এডিট")) return;
+      if (selectedProductIndex === null) return;
+      const p = products[selectedProductIndex];
+      window.closeCalcModal();
+      document.getElementById("editModalTitle").textContent = "প্রোডাক্ট রেট এডিট করুন";
+      document.getElementById("editIndex").value = selectedProductIndex;
+      document.getElementById("fieldCode").value = p.code || "";
+      document.getElementById("fieldCategory").value = p.category || "Others";
+      document.getElementById("fieldName").value = p.name || "";
+      document.getElementById("fieldFactor").value = p.factor ?? "";
+      document.getElementById("fieldDp").value = p.dp ?? "";
+      document.getElementById("fieldTp").value = p.tp ?? "";
+      document.getElementById("fieldMrp").value = p.mrp ?? "";
+      document.getElementById("deleteProdBtn").classList.remove("hidden");
+      document.getElementById("editModal").classList.remove("hidden");
+    };
+
+    window.closeEditModal = () => document.getElementById("editModal").classList.add("hidden");
+
+    window.saveProduct = async (e) => {
+      e.preventDefault();
+      if (!requireLogin("প্রোডাক্ট সেভ")) return;
+      const idx = parseInt(document.getElementById("editIndex").value, 10);
+      const updatedObj = sanitizeProduct({
+        code: document.getElementById("fieldCode").value.trim(),
+        category: document.getElementById("fieldCategory").value,
+        name: document.getElementById("fieldName").value.trim(),
+        factor: document.getElementById("fieldFactor").value,
+        dp: document.getElementById("fieldDp").value,
+        tp: document.getElementById("fieldTp").value,
+        mrp: document.getElementById("fieldMrp").value
+      });
+      const next = [...products];
+      let msg = "নতুন প্রোডাক্ট যোগ করা হয়েছে!";
+      if (idx >= 0 && idx < next.length) { next[idx] = updatedObj; msg = "প্রোডাক্ট আপডেট করা হয়েছে!"; }
+      else next.unshift(updatedObj);
+      window.closeEditModal();
+      await persistProducts(next, msg);
+    };
+
+    window.deleteCurrentProduct = async () => {
+      if (!requireLogin("প্রোডাক্ট মুছতে")) return;
+      const idx = parseInt(document.getElementById("editIndex").value, 10);
+      if (idx >= 0 && idx < products.length) {
+        const next = products.filter((_, i) => i !== idx);
+        window.closeEditModal();
+        await persistProducts(next, "প্রোডাক্টটি মুছে ফেলা হয়েছে");
+      }
+    };
+
+    window.openResetModal = () => {
+      if (!requireLogin("ডাটা রিসেট")) return;
+      document.getElementById("resetModal").classList.remove("hidden");
+      lucide.createIcons();
+    };
+    window.closeResetModal = () => document.getElementById("resetModal").classList.add("hidden");
+    window.confirmResetData = async () => {
+      window.closeResetModal();
+      await persistProducts([...INITIAL_PRODUCTS], "মূল প্রোডাক্ট তালিকা রিসেট হয়েছে!");
+    };
+
+    let toastTimeout;
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      document.getElementById("toastMsg").textContent = msg;
+      toast.classList.remove("hidden");
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => toast.classList.add("hidden"), 2500);
+    }
+
+    window.addEventListener("click", (e) => {
+      if (e.target === document.getElementById("loginModal")) window.closeLoginModal();
+      if (e.target === document.getElementById("calcModal")) window.closeCalcModal();
+      if (e.target === document.getElementById("editModal")) window.closeEditModal();
+      if (e.target === document.getElementById("backupModal")) window.closeBackupModal();
+      if (e.target === document.getElementById("resetModal")) window.closeResetModal();
+    });
+
+    window.onload = init;
+  </script>
+</body>
+</html>
