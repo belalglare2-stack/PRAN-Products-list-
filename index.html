@@ -4,13 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>PRAN Product Price &amp; Rate Finder | প্রোডাক্ট রেট সার্চ</title>
-  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Inter & Hind Siliguri -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
   <style>
     body {
@@ -18,25 +15,16 @@
       background-color: #f8fafc;
       -webkit-tap-highlight-color: transparent;
     }
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
-    }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
-    }
-    .glass-header {
-      background: rgba(255, 255, 255, 0.95);
-      backdrop-filter: blur(10px);
-    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .glass-header { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); }
   </style>
 </head>
 <body class="text-slate-800 antialiased selection:bg-red-100 selection:text-red-900 pb-20">
 
-  <!-- Sticky Header & Search Bar -->
+  <!-- Header -->
   <header class="sticky top-0 z-30 glass-header border-b border-slate-200 shadow-sm">
     <div class="max-w-5xl mx-auto px-3 sm:px-6 pt-3 pb-2.5">
-      <!-- Top Row: Brand & Actions -->
       <div class="flex items-center justify-between gap-2 mb-2.5">
         <div class="flex items-center gap-2.5 min-w-0">
           <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-red-600 to-rose-700 flex items-center justify-center text-white font-bold shadow-sm shrink-0">
@@ -73,35 +61,23 @@
         </div>
       </div>
 
-      <!-- Search Input Box -->
+      <!-- Search -->
       <div class="relative">
         <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
           <i data-lucide="search" class="w-5 h-5"></i>
         </div>
-        <input
-          type="text"
-          id="searchInput"
-          placeholder="প্রোডাক্টের নাম বা কোড লিখুন (যেমন: Maxx, 31453, Sauce, Chinigura...)"
-          class="w-full pl-10 pr-10 py-2.5 sm:py-3 bg-slate-100/90 hover:bg-slate-100 focus:bg-white text-slate-900 placeholder-slate-400 text-sm sm:text-base rounded-xl border border-slate-200 focus:border-red-500 focus:ring-2 focus:ring-red-500/20 outline-none transition"
-          autocomplete="off"
-        >
-        <button
-          id="clearSearchBtn"
-          onclick="clearSearch()"
-          class="hidden absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-700"
-        >
-          <div class="bg-slate-200 hover:bg-slate-300 rounded-full p-1">
-            <i data-lucide="x" class="w-3.5 h-3.5"></i>
-          </div>
+        <input type="text" id="searchInput" placeholder="প্রোডাক্টের নাম বা কোড লিখুন (যেমন: Maxx, 31453, Sauce, Chinigura...)" class="w-full pl-10 pr-10 py-2.5 sm:py-3 bg-slate-100/90 hover:bg-slate-100 focus:bg-white text-slate-900 placeholder-slate-400 text-sm sm:text-base rounded-xl border border-slate-200 focus:border-red-500 focus:ring-2 focus:ring-red-500/20 outline-none transition" autocomplete="off">
+        <button id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-700">
+          <div class="bg-slate-200 hover:bg-slate-300 rounded-full p-1"><i data-lucide="x" class="w-3.5 h-3.5"></i></div>
         </button>
       </div>
 
-      <!-- Category Filter Pills -->
+      <!-- Category Tabs -->
       <div id="categoryTabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-2.5 pb-0.5"></div>
     </div>
   </header>
 
-  <!-- Main Content Area -->
+  <!-- Main Content -->
   <main class="max-w-5xl mx-auto px-3 sm:px-6 pt-4">
     <div class="flex items-center justify-between text-xs text-slate-500 mb-3 px-1">
       <span id="resultCountText">সবগুলো প্রোডাক্ট দেখানো হচ্ছে</span>
@@ -110,20 +86,17 @@
 
     <div id="productContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
 
-    <!-- Empty State -->
     <div id="emptyState" class="hidden text-center py-16 px-4 bg-white rounded-2xl border border-slate-200 shadow-sm mt-2">
       <div class="w-14 h-14 bg-slate-100 text-slate-400 rounded-full flex items-center justify-center mx-auto mb-3">
         <i data-lucide="package-search" class="w-7 h-7"></i>
       </div>
       <h3 class="text-base font-semibold text-slate-800">কোনো প্রোডাক্ট পাওয়া যায়নি</h3>
-      <p class="text-sm text-slate-500 mt-1 max-w-md mx-auto">আপনার সার্চ করা নাম বা কোডের সাথে কোনো প্রোডাক্ট মিলছে না। বানান পরিবর্তন করে দেখুন অথবা ফিল্টার রিসেট করুন।</p>
-      <button onclick="resetFilters()" class="mt-4 inline-flex items-center gap-1.5 px-4 py-2 bg-red-600 text-white text-sm font-medium rounded-xl hover:bg-red-700 transition">
-        সব প্রোডাক্ট দেখুন
-      </button>
+      <p class="text-sm text-slate-500 mt-1 max-w-md mx-auto">আপনার সার্চ করা নাম বা কোডের সাথে কোনো প্রোডাক্ট মিলছে না।</p>
+      <button onclick="resetFilters()" class="mt-4 inline-flex items-center gap-1.5 px-4 py-2 bg-red-600 text-white text-sm font-medium rounded-xl hover:bg-red-700 transition">সব প্রোডাক্ট দেখুন</button>
     </div>
   </main>
 
-  <!-- Login Modal (Email/Password + Google) -->
+  <!-- Login Modal -->
   <div id="loginModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
@@ -131,19 +104,12 @@
           <h3 id="loginModalTitle" class="text-base font-bold text-slate-900">অ্যাকাউন্টে লগইন করুন</h3>
           <p class="text-xs text-slate-500">রেট এডিট, যোগ বা ব্যাকআপ রিস্টোর করতে লগইন প্রয়োজন</p>
         </div>
-        <button onclick="closeLoginModal()" class="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
+        <button onclick="closeLoginModal()" class="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
 
       <div class="p-5 space-y-4">
         <button type="button" onclick="signInWithGoogle()" class="w-full inline-flex items-center justify-center gap-2.5 py-2.5 px-4 bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 rounded-xl text-sm font-semibold transition shadow-2xs">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" aria-hidden="true">
-            <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.5-1.14 2.77-2.4 3.62v3.01h3.88c2.27-2.09 3.54-5.17 3.54-8.87z"/>
-            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.01c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.26v3.1C3.23 21.3 7.31 24 12 24z"/>
-            <path fill="#FBBC05" d="M5.28 14.28c-.24-.72-.38-1.49-.38-2.28s.14-1.56.38-2.28V6.62H1.26A11.98 11.98 0 0 0 0 12c0 1.94.46 3.77 1.26 5.38l4.02-3.1z"/>
-            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.23 2.7 1.26 6.62l4.02 3.1c.95-2.85 3.6-4.97 6.72-4.97z"/>
-          </svg>
+          <svg class="w-4 h-4" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.5-1.14 2.77-2.4 3.62v3.01h3.88c2.27-2.09 3.54-5.17 3.54-8.87z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.01c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.26v3.1C3.23 21.3 7.31 24 12 24z"/><path fill="#FBBC05" d="M5.28 14.28c-.24-.72-.38-1.49-.38-2.28s.14-1.56.38-2.28V6.62H1.26A11.98 11.98 0 0 0 0 12c0 1.94.46 3.77 1.26 5.38l4.02-3.1z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.23 2.7 1.26 6.62l4.02 3.1c.95-2.85 3.6-4.97 6.72-4.97z"/></svg>
           Google দিয়ে লগইন করুন
         </button>
 
@@ -156,30 +122,24 @@
         <form id="emailAuthForm" onsubmit="submitEmailAuth(event)" class="space-y-3">
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">ইমেইল</label>
-            <input type="email" id="authEmail" required placeholder="you@example.com" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:border-red-500 outline-none">
+            <input type="email" id="authEmail" required placeholder="belal.glare2@gmail.com" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:border-red-500 outline-none">
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">পাসওয়ার্ড</label>
-            <input type="password" id="authPassword" required minlength="6" placeholder="কমপক্ষে ৬ অক্ষর" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:border-red-500 outline-none">
+            <input type="password" id="authPassword" required minlength="6" placeholder="আপনার পাসওয়ার্ড দিন" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:border-red-500 outline-none">
           </div>
-          <button type="submit" id="emailSubmitBtn" class="w-full py-2.5 bg-red-600 hover:bg-red-700 text-white rounded-xl text-sm font-semibold transition shadow-sm">
-            লগইন করুন
-          </button>
+          <button type="submit" id="emailSubmitBtn" class="w-full py-2.5 bg-red-600 hover:bg-red-700 text-white rounded-xl text-sm font-semibold transition shadow-sm">লগইন করুন</button>
         </form>
 
         <div class="flex items-center justify-between text-xs pt-1">
-          <button type="button" onclick="toggleAuthMode()" id="toggleAuthModeBtn" class="text-red-600 hover:underline font-medium">
-            নতুন অ্যাকাউন্ট তৈরি করুন
-          </button>
-          <button type="button" onclick="sendPasswordReset()" class="text-slate-500 hover:underline">
-            পাসওয়ার্ড ভুলে গেছেন?
-          </button>
+          <button type="button" onclick="toggleAuthMode()" id="toggleAuthModeBtn" class="text-red-600 hover:underline font-medium">নতুন অ্যাকাউন্ট তৈরি করুন</button>
+          <button type="button" onclick="sendPasswordReset()" class="text-slate-500 hover:underline">পাসওয়ার্ড ভুলে গেছেন?</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Calculator & Details Modal -->
+  <!-- Calculator Modal -->
   <div id="calcModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
       <div class="bg-slate-900 text-white px-5 py-4 flex items-start justify-between gap-3">
@@ -190,147 +150,75 @@
           </div>
           <h2 id="modalName" class="text-lg font-bold leading-snug">Product Name</h2>
         </div>
-        <button onclick="closeCalcModal()" class="p-1.5 bg-slate-800 hover:bg-slate-700 rounded-xl text-slate-300 hover:text-white transition">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
+        <button onclick="closeCalcModal()" class="p-1.5 bg-slate-800 hover:bg-slate-700 rounded-xl text-slate-300 hover:text-white transition"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
 
       <div class="p-5 space-y-4">
         <div class="grid grid-cols-4 gap-2 text-center bg-slate-50 p-3 rounded-xl border border-slate-200">
-          <div>
-            <div class="text-[11px] text-slate-500 font-medium">ফ্যাক্টর</div>
-            <div id="modalFactor" class="text-sm sm:text-base font-bold text-slate-800 mt-0.5">-</div>
-          </div>
-          <div class="border-l border-slate-200">
-            <div class="text-[11px] text-blue-600 font-medium">DP রেট</div>
-            <div id="modalDp" class="text-sm sm:text-base font-bold text-blue-700 mt-0.5">-</div>
-          </div>
-          <div class="border-l border-slate-200">
-            <div class="text-[11px] text-emerald-600 font-medium">TP রেট</div>
-            <div id="modalTp" class="text-sm sm:text-base font-bold text-emerald-700 mt-0.5">-</div>
-          </div>
-          <div class="border-l border-slate-200">
-            <div class="text-[11px] text-rose-600 font-medium">MRP</div>
-            <div id="modalMrp" class="text-sm sm:text-base font-bold text-rose-700 mt-0.5">-</div>
-          </div>
+          <div><div class="text-[11px] text-slate-500 font-medium">ফ্যাক্টর</div><div id="modalFactor" class="text-sm sm:text-base font-bold text-slate-800 mt-0.5">-</div></div>
+          <div class="border-l border-slate-200"><div class="text-[11px] text-blue-600 font-medium">DP রেট</div><div id="modalDp" class="text-sm sm:text-base font-bold text-blue-700 mt-0.5">-</div></div>
+          <div class="border-l border-slate-200"><div class="text-[11px] text-emerald-600 font-medium">TP রেট</div><div id="modalTp" class="text-sm sm:text-base font-bold text-emerald-700 mt-0.5">-</div></div>
+          <div class="border-l border-slate-200"><div class="text-[11px] text-rose-600 font-medium">MRP</div><div id="modalMrp" class="text-sm sm:text-base font-bold text-rose-700 mt-0.5">-</div></div>
         </div>
 
         <div class="bg-amber-50/60 border border-amber-200/80 rounded-xl p-3.5">
           <div class="flex items-center justify-between mb-2.5">
-            <span class="text-xs font-bold text-amber-900 flex items-center gap-1.5">
-              <i data-lucide="calculator" class="w-4 h-4 text-amber-600"></i>
-              কুইক হিসাব ক্যালকুলেটর
-            </span>
+            <span class="text-xs font-bold text-amber-900 flex items-center gap-1.5"><i data-lucide="calculator" class="w-4 h-4 text-amber-600"></i>কুইক হিসাব ক্যালকুলেটর</span>
             <span id="calcTotalPcsBadge" class="text-xs font-semibold bg-amber-200/80 text-amber-900 px-2 py-0.5 rounded-md">মোট: 0 পিস</span>
           </div>
 
           <div class="grid grid-cols-2 gap-3 mb-3">
-            <div>
-              <label class="block text-xs font-medium text-slate-700 mb-1">কার্টন / বক্স সংখ্যা</label>
-              <input type="number" id="calcCarton" min="0" value="1" oninput="updateCalculation()" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-sm font-semibold focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 outline-none">
-            </div>
-            <div>
-              <label class="block text-xs font-medium text-slate-700 mb-1">অতিরিক্ত পিস (Loose)</label>
-              <input type="number" id="calcLoose" min="0" value="0" oninput="updateCalculation()" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-sm font-semibold focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 outline-none">
-            </div>
+            <div><label class="block text-xs font-medium text-slate-700 mb-1">কার্টন / বক্স সংখ্যা</label><input type="number" id="calcCarton" min="0" value="1" oninput="updateCalculation()" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-sm font-semibold focus:border-amber-500 outline-none"></div>
+            <div><label class="block text-xs font-medium text-slate-700 mb-1">অতিরিক্ত পিস (Loose)</label><input type="number" id="calcLoose" min="0" value="0" oninput="updateCalculation()" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-sm font-semibold focus:border-amber-500 outline-none"></div>
           </div>
 
           <div class="space-y-1.5 pt-2 border-t border-amber-200/80 text-sm">
-            <div class="flex justify-between items-center">
-              <span class="text-slate-600">মোট DP মূল্য:</span>
-              <span id="totalDpResult" class="font-bold text-blue-700 text-base">৳ 0.00</span>
-            </div>
-            <div class="flex justify-between items-center">
-              <span class="text-slate-600">মোট TP মূল্য:</span>
-              <span id="totalTpResult" class="font-bold text-emerald-700 text-base">৳ 0.00</span>
-            </div>
-            <div class="flex justify-between items-center">
-              <span class="text-slate-600">মোট MRP মূল্য:</span>
-              <span id="totalMrpResult" class="font-bold text-rose-700 text-base">৳ 0.00</span>
-            </div>
+            <div class="flex justify-between items-center"><span class="text-slate-600">মোট DP মূল্য:</span><span id="totalDpResult" class="font-bold text-blue-700 text-base">৳ 0.00</span></div>
+            <div class="flex justify-between items-center"><span class="text-slate-600">মোট TP মূল্য:</span><span id="totalTpResult" class="font-bold text-emerald-700 text-base">৳ 0.00</span></div>
+            <div class="flex justify-between items-center"><span class="text-slate-600">মোট MRP মূল্য:</span><span id="totalMrpResult" class="font-bold text-rose-700 text-base">৳ 0.00</span></div>
           </div>
         </div>
 
         <div class="flex items-center gap-2 pt-1">
-          <button onclick="openEditFromCalc()" class="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 px-4 bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-sm rounded-xl transition">
-            <i data-lucide="edit-3" class="w-4 h-4"></i>
-            রেট এডিট করুন
-          </button>
-          <button onclick="copyProductInfo()" id="copyBtn" class="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 px-4 bg-red-600 hover:bg-red-700 text-white font-semibold text-sm rounded-xl transition shadow-sm">
-            <i data-lucide="copy" class="w-4 h-4"></i>
-            তথ্য কপি করুন
-          </button>
+          <button onclick="openEditFromCalc()" class="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 px-4 bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-sm rounded-xl transition"><i data-lucide="edit-3" class="w-4 h-4"></i>রেট এডিট করুন</button>
+          <button onclick="copyProductInfo()" class="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 px-4 bg-red-600 hover:bg-red-700 text-white font-semibold text-sm rounded-xl transition shadow-sm"><i data-lucide="copy" class="w-4 h-4"></i>তথ্য কপি করুন</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Add / Edit Product Modal -->
+  <!-- Add / Edit Modal -->
   <div id="editModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
         <h3 id="editModalTitle" class="text-base font-bold text-slate-900">প্রোডাক্ট রেট এডিট করুন</h3>
-        <button onclick="closeEditModal()" class="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
+        <button onclick="closeEditModal()" class="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
       <form id="productForm" onsubmit="saveProduct(event)" class="p-5 space-y-3.5">
         <input type="hidden" id="editIndex" value="-1">
-
         <div class="grid grid-cols-3 gap-3">
-          <div class="col-span-1">
-            <label class="block text-xs font-semibold text-slate-700 mb-1">কোড (Code)</label>
-            <input type="text" id="fieldCode" placeholder="31453" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:border-red-500 outline-none">
-          </div>
-          <div class="col-span-2">
-            <label class="block text-xs font-semibold text-slate-700 mb-1">ক্যাটাগরি *</label>
-            <select id="fieldCategory" required class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm bg-white focus:border-red-500 outline-none"></select>
-          </div>
+          <div class="col-span-1"><label class="block text-xs font-semibold text-slate-700 mb-1">কোড</label><input type="text" id="fieldCode" placeholder="31453" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:border-red-500 outline-none"></div>
+          <div class="col-span-2"><label class="block text-xs font-semibold text-slate-700 mb-1">ক্যাটাগরি *</label><select id="fieldCategory" required class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm bg-white focus:border-red-500 outline-none"></select></div>
         </div>
-
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">প্রোডাক্টের নাম *</label>
-          <input type="text" id="fieldName" required placeholder="যেমন: Maxx Cola 1000ml" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:border-red-500 outline-none">
-        </div>
-
+        <div><label class="block text-xs font-semibold text-slate-700 mb-1">প্রোডাক্টের নাম *</label><input type="text" id="fieldName" required placeholder="যেমন: Maxx Cola 1000ml" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:border-red-500 outline-none"></div>
         <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">ফ্যাক্টর (Factor)</label>
-            <input type="number" step="any" id="fieldFactor" placeholder="যেমন: 24" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:border-red-500 outline-none">
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-blue-700 mb-1">DP রেট</label>
-            <input type="number" step="any" id="fieldDp" placeholder="0.00" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:border-blue-500 outline-none">
-          </div>
+          <div><label class="block text-xs font-semibold text-slate-700 mb-1">ফ্যাক্টর</label><input type="number" step="any" id="fieldFactor" placeholder="24" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:border-red-500 outline-none"></div>
+          <div><label class="block text-xs font-semibold text-blue-700 mb-1">DP রেট</label><input type="number" step="any" id="fieldDp" placeholder="0.00" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:border-blue-500 outline-none"></div>
         </div>
-
         <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-semibold text-emerald-700 mb-1">TP রেট</label>
-            <input type="number" step="any" id="fieldTp" placeholder="0.00" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:border-emerald-500 outline-none">
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-rose-700 mb-1">MRP রেট</label>
-            <input type="number" step="any" id="fieldMrp" placeholder="0.00" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:border-rose-500 outline-none">
-          </div>
+          <div><label class="block text-xs font-semibold text-emerald-700 mb-1">TP রেট</label><input type="number" step="any" id="fieldTp" placeholder="0.00" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:border-emerald-500 outline-none"></div>
+          <div><label class="block text-xs font-semibold text-rose-700 mb-1">MRP রেট</label><input type="number" step="any" id="fieldMrp" placeholder="0.00" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:border-rose-500 outline-none"></div>
         </div>
-
         <div class="flex items-center gap-2 pt-2">
-          <button type="button" id="deleteProdBtn" onclick="deleteCurrentProduct()" class="hidden px-3.5 py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-xl text-sm font-semibold transition">
-            মুছুন
-          </button>
-          <button type="button" onclick="closeEditModal()" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-sm font-semibold transition">
-            বাতিল
-          </button>
-          <button type="submit" class="flex-1 py-2.5 bg-red-600 hover:bg-red-700 text-white rounded-xl text-sm font-semibold transition shadow-sm">
-            সেভ করুন
-          </button>
+          <button type="button" id="deleteProdBtn" onclick="deleteCurrentProduct()" class="hidden px-3.5 py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-xl text-sm font-semibold transition">মুছুন</button>
+          <button type="button" onclick="closeEditModal()" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-sm font-semibold transition">বাতিল</button>
+          <button type="submit" class="flex-1 py-2.5 bg-red-600 hover:bg-red-700 text-white rounded-xl text-sm font-semibold transition shadow-sm">সেভ করুন</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- CSV / JSON Backup & Restore Modal -->
+  <!-- Backup Modal -->
   <div id="backupModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
@@ -338,49 +226,30 @@
           <h3 class="text-base font-bold text-slate-900">JSON &amp; CSV ব্যাকআপ / রিস্টোর</h3>
           <p class="text-xs text-slate-500">ডাউনলোড সবার জন্য উন্মুক্ত; ইমপোর্টে লগইন লাগে</p>
         </div>
-        <button onclick="closeBackupModal()" class="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
+        <button onclick="closeBackupModal()" class="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
-
       <div class="p-5 space-y-4">
         <div class="grid grid-cols-2 gap-3">
-          <button onclick="exportJSON()" class="flex items-center justify-center gap-2 py-3 px-4 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-sm font-semibold transition">
-            <i data-lucide="file-json" class="w-4 h-4 text-amber-400"></i>
-            JSON ডাউনলোড
-          </button>
-          <button onclick="exportCSV()" class="flex items-center justify-center gap-2 py-3 px-4 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-semibold transition">
-            <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
-            CSV ডাউনলোড
-          </button>
+          <button onclick="exportJSON()" class="flex items-center justify-center gap-2 py-3 px-4 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-sm font-semibold transition"><i data-lucide="file-json" class="w-4 h-4 text-amber-400"></i>JSON ডাউনলোড</button>
+          <button onclick="exportCSV()" class="flex items-center justify-center gap-2 py-3 px-4 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-semibold transition"><i data-lucide="file-spreadsheet" class="w-4 h-4"></i>CSV ডাউনলোড</button>
         </div>
-
         <div class="bg-slate-50 border border-dashed border-slate-300 rounded-xl p-4">
           <label class="block text-xs font-semibold text-slate-700 mb-2">ফাইল থেকে রিস্টোর / ইমপোর্ট (.json বা .csv)</label>
           <input type="file" id="backupFileInput" accept=".json,.csv,application/json,text/csv" class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-red-50 file:text-red-700 hover:file:bg-red-100">
-
           <div class="flex items-center gap-2 mt-3">
-            <button type="button" onclick="importBackupFile('replace')" class="flex-1 py-2 px-3 bg-red-600 hover:bg-red-700 text-white text-xs font-semibold rounded-lg transition">
-              সম্পূর্ণ রিপ্লেস করুন
-            </button>
-            <button type="button" onclick="importBackupFile('merge')" class="flex-1 py-2 px-3 bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 text-xs font-semibold rounded-lg transition">
-              মার্জ (আপডেট + নতুন)
-            </button>
+            <button type="button" onclick="importBackupFile('replace')" class="flex-1 py-2 px-3 bg-red-600 hover:bg-red-700 text-white text-xs font-semibold rounded-lg transition">সম্পূর্ণ রিপ্লেস করুন</button>
+            <button type="button" onclick="importBackupFile('merge')" class="flex-1 py-2 px-3 bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 text-xs font-semibold rounded-lg transition">মার্জ (আপডেট + নতুন)</button>
           </div>
-          <p class="text-[11px] text-slate-500 mt-2">
-            CSV কলাম: <code>code,name,category,factor,dp,tp,mrp</code> (UTF-8 BOM যুক্ত)।
-          </p>
+          <p class="text-[11px] text-slate-500 mt-2">CSV কলাম: <code>code,name,category,factor,dp,tp,mrp</code> (UTF-8 BOM যুক্ত)।</p>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Reset Confirmation Modal -->
+  <!-- Reset Modal -->
   <div id="resetModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white w-full max-w-sm rounded-2xl shadow-2xl border border-slate-200 p-5 text-center">
-      <div class="w-12 h-12 bg-red-100 text-red-600 rounded-full flex items-center justify-center mx-auto mb-3">
-        <i data-lucide="alert-triangle" class="w-6 h-6"></i>
-      </div>
+      <div class="w-12 h-12 bg-red-100 text-red-600 rounded-full flex items-center justify-center mx-auto mb-3"><i data-lucide="alert-triangle" class="w-6 h-6"></i></div>
       <h3 class="text-base font-bold text-slate-900">সব ডাটা ডিফল্ট অবস্থায় ফিরিয়ে আনবেন?</h3>
       <p class="text-xs text-slate-500 mt-1.5">এটি ক্লাউড (Firebase) ও লোকাল উভয় জায়গায় মূল তালিকা ফিরিয়ে আনবে।</p>
       <div class="flex gap-2 mt-5">
@@ -390,7 +259,7 @@
     </div>
   </div>
 
-  <!-- Toast Notification -->
+  <!-- Toast -->
   <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2">
     <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
     <span id="toastMsg">সফলভাবে সম্পন্ন হয়েছে</span>
@@ -400,23 +269,19 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
     import {
-      getAuth,
-      onAuthStateChanged,
-      signInWithPopup,
-      GoogleAuthProvider,
-      signInWithEmailAndPassword,
-      createUserWithEmailAndPassword,
-      sendPasswordResetEmail,
-      signOut
+      getAuth, onAuthStateChanged, signInWithPopup, GoogleAuthProvider,
+      signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, signOut
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
+    // আপনার PRAN products list প্রজেক্টের সঠিক Config
     const firebaseConfig = {
-      apiKey: "AIzaSyAXX48A3I2uXgsMxgyvqXQaMxA5N59QIVA",
-      authDomain: "amar-hisab-khata-98ece.firebaseapp.com",
-      projectId: "amar-hisab-khata-98ece",
-      storageBucket: "amar-hisab-khata-98ece.firebasestorage.app",
-      messagingSenderId: "64588113309",
-      appId: "1:64588113309:web:ad3edb8afe272678237b74"
+      apiKey: "AIzaSyDbXlInxWf_vR6dE3sSJxNMQc9Q9znGF8E",
+      authDomain: "pran-products-list.firebaseapp.com",
+      projectId: "pran-products-list",
+      storageBucket: "pran-products-list.firebasestorage.app",
+      messagingSenderId: "475740527908",
+      appId: "1:475740527908:web:0db06b73320f7b42a7a7b1",
+      measurementId: "G-PQP86G6DS4"
     };
 
     const app = initializeApp(firebaseConfig);
@@ -681,8 +546,7 @@
       "Pran Chili Powder", "Vinegar"
     ];
 
-    const STORAGE_KEY = "pran_products_db_v2";
-
+    const STORAGE_KEY = "pran_products_db_v3";
     let products = [];
     let currentUser = null;
     let isRegisterMode = false;
@@ -700,20 +564,17 @@
     function updateAuthUI() {
       const statusEl = document.getElementById("authStatusText");
       const btnLabel = document.getElementById("authBtnLabel");
-      const headerBtn = document.getElementById("authHeaderBtn");
       const addBtn = document.getElementById("addProdBtn");
       const resetBtn = document.getElementById("resetDataBtn");
 
       if (currentUser) {
         statusEl.textContent = currentUser.email || "লগইন আছে";
         btnLabel.textContent = "লগআউট";
-        headerBtn.title = `লগআউট (${currentUser.email || ""})`;
         addBtn.classList.remove("opacity-60");
         resetBtn.classList.remove("opacity-50");
       } else {
-        statusEl.textContent = "গেস্ট মোড (শুধু দেখা যাবে)";
+        statusEl.textContent = "গেস্ট মোড";
         btnLabel.textContent = "লগইন";
-        headerBtn.title = "লগইন করুন";
         addBtn.classList.add("opacity-60");
         resetBtn.classList.add("opacity-50");
       }
@@ -726,16 +587,10 @@
       return false;
     }
 
-    // --- Auth Handlers ---
     window.handleAuthHeaderClick = async () => {
       if (currentUser) {
-        try {
-          await signOut(auth);
-          showToast("লগআউট সম্পন্ন হয়েছে");
-        } catch (err) {
-          console.error(err);
-          showToast("লগআউটে সমস্যা হয়েছে");
-        }
+        await signOut(auth);
+        showToast("লগআউট সম্পন্ন হয়েছে");
       } else {
         window.openLoginModal();
       }
@@ -748,26 +603,15 @@
       lucide.createIcons();
     };
 
-    window.closeLoginModal = () => {
-      document.getElementById("loginModal").classList.add("hidden");
-    };
+    window.closeLoginModal = () => document.getElementById("loginModal").classList.add("hidden");
 
     function syncLoginModalText() {
-      document.getElementById("loginModalTitle").textContent = isRegisterMode
-        ? "নতুন অ্যাকাউন্ট তৈরি করুন"
-        : "অ্যাকাউন্টে লগইন করুন";
-      document.getElementById("emailSubmitBtn").textContent = isRegisterMode
-        ? "রেজিস্টার করুন"
-        : "লগইন করুন";
-      document.getElementById("toggleAuthModeBtn").textContent = isRegisterMode
-        ? "আগে থেকেই অ্যাকাউন্ট আছে? লগইন"
-        : "নতুন অ্যাকাউন্ট তৈরি করুন";
+      document.getElementById("loginModalTitle").textContent = isRegisterMode ? "নতুন অ্যাকাউন্ট তৈরি করুন" : "অ্যাকাউন্টে লগইন করুন";
+      document.getElementById("emailSubmitBtn").textContent = isRegisterMode ? "রেজিস্টার করুন" : "লগইন করুন";
+      document.getElementById("toggleAuthModeBtn").textContent = isRegisterMode ? "আগে থেকেই অ্যাকাউন্ট আছে? লগইন" : "নতুন অ্যাকাউন্ট তৈরি করুন";
     }
 
-    window.toggleAuthMode = () => {
-      isRegisterMode = !isRegisterMode;
-      syncLoginModalText();
-    };
+    window.toggleAuthMode = () => { isRegisterMode = !isRegisterMode; syncLoginModalText(); };
 
     window.signInWithGoogle = async () => {
       try {
@@ -775,9 +619,9 @@
         window.closeLoginModal();
         showToast("Google দিয়ে লগইন সফল হয়েছে!");
       } catch (err) {
-        console.error("Google sign-in error:", err);
-        showToast(err?.code === "auth/popup-blocked"
-          ? "পপ-আপ ব্লক করা আছে, ব্রাউজারে অনুমতি দিন"
+        console.error(err);
+        showToast(err?.code === "auth/unauthorized-domain"
+          ? "Firebase Authorized domains-এ are2-stack.github.io যোগ করুন"
           : "Google লগইন ব্যর্থ হয়েছে");
       }
     };
@@ -786,7 +630,6 @@
       e.preventDefault();
       const email = document.getElementById("authEmail").value.trim();
       const password = document.getElementById("authPassword").value;
-
       try {
         if (isRegisterMode) {
           await createUserWithEmailAndPassword(auth, email, password);
@@ -797,63 +640,42 @@
         }
         window.closeLoginModal();
       } catch (err) {
-        console.error("Email auth error:", err);
+        console.error(err);
         const msgMap = {
           "auth/invalid-credential": "ইমেইল বা পাসওয়ার্ড ভুল",
           "auth/email-already-in-use": "এই ইমেইল দিয়ে আগেই অ্যাকাউন্ট আছে",
           "auth/weak-password": "পাসওয়ার্ড অন্তত ৬ অক্ষরের হতে হবে",
           "auth/invalid-email": "সঠিক ইমেইল লিখুন"
         };
-        showToast(msgMap[err?.code] || "লগইন/রেজিস্ট্রেশন ব্যর্থ হয়েছে");
+        showToast(msgMap[err?.code] || "লগইন ব্যর্থ হয়েছে");
       }
     };
 
     window.sendPasswordReset = async () => {
       const email = document.getElementById("authEmail").value.trim();
-      if (!email) {
-        showToast("আগে ইমেইল বক্সে আপনার ইমেইল লিখুন");
-        return;
-      }
+      if (!email) { showToast("আগে ইমেইল লিখুন"); return; }
       try {
         await sendPasswordResetEmail(auth, email);
         showToast("পাসওয়ার্ড রিসেট লিংক ইমেইলে পাঠানো হয়েছে");
-      } catch (err) {
-        console.error(err);
-        showToast("রিসেট ইমেইল পাঠানো যায়নি");
-      }
+      } catch { showToast("রিসেট ইমেইল পাঠানো যায়নি"); }
     };
 
-    // --- Helpers ---
     function escapeHtml(str) {
-      return String(str ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
+      return String(str ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
     }
-
-    function escapeRegExp(str) {
-      return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    }
-
+    function escapeRegExp(str) { return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
     function highlightText(text, query) {
       const safeText = escapeHtml(text);
       if (!query) return safeText;
-      const regex = new RegExp(`(${escapeRegExp(escapeHtml(query))})`, "gi");
-      return safeText.replace(regex, '<mark class="bg-amber-200 text-slate-900 rounded px-0.5">$1</mark>');
+      return safeText.replace(new RegExp(`(${escapeRegExp(escapeHtml(query))})`, "gi"), '<mark class="bg-amber-200 text-slate-900 rounded px-0.5">$1</mark>');
     }
-
     function parseNumOrNull(val) {
       if (val === "" || val === null || val === undefined) return null;
       const n = Number(String(val).trim());
       return Number.isFinite(n) ? n : null;
     }
-
     function sanitizeProduct(item) {
-      const cat = CATEGORIES.includes(item?.category) && item.category !== "All"
-        ? item.category
-        : "Others";
+      const cat = CATEGORIES.includes(item?.category) && item.category !== "All" ? item.category : "Others";
       return {
         code: String(item?.code ?? "").trim(),
         name: String(item?.name ?? "").trim(),
@@ -881,9 +703,9 @@
         setSyncStatus("Firestore লাইভ");
         if (toastMessage) showToast(toastMessage);
       } catch (err) {
-        console.error("Firestore save error:", err);
+        console.error(err);
         setSyncStatus("পারমিশন/এরর", true);
-        showToast("ক্লাউডে সেভ হয়নি (Firestore Rules চেক করুন)");
+        showToast("ক্লাউডে সেভ হয়নি (Firestore Rules দেখুন)");
       }
     }
 
@@ -899,10 +721,10 @@
             setSyncStatus("Firestore লাইভ");
           }
         } else {
-          setSyncStatus("খালি ক্যাটালগ");
+          setSyncStatus("লোকাল ডাটা চালু");
         }
       }, (err) => {
-        console.error("Firestore listener error:", err);
+        console.error(err);
         setSyncStatus("সিঙ্ক বন্ধ", true);
       });
     }
@@ -912,12 +734,8 @@
       if (savedData) {
         try {
           const parsed = JSON.parse(savedData);
-          products = Array.isArray(parsed) && parsed.length
-            ? parsed.map(sanitizeProduct)
-            : [...INITIAL_PRODUCTS];
-        } catch {
-          products = [...INITIAL_PRODUCTS];
-        }
+          products = Array.isArray(parsed) && parsed.length ? parsed.map(sanitizeProduct) : [...INITIAL_PRODUCTS];
+        } catch { products = [...INITIAL_PRODUCTS]; }
       } else {
         products = [...INITIAL_PRODUCTS];
       }
@@ -935,8 +753,7 @@
         lucide.createIcons();
       });
 
-      const searchInput = document.getElementById("searchInput");
-      searchInput.addEventListener("input", (e) => {
+      document.getElementById("searchInput").addEventListener("input", (e) => {
         searchQuery = e.target.value.trim();
         document.getElementById("clearSearchBtn").classList.toggle("hidden", searchQuery === "");
         renderProducts();
@@ -944,33 +761,22 @@
     }
 
     function populateCategorySelect() {
-      const select = document.getElementById("fieldCategory");
-      select.innerHTML = CATEGORIES.filter(c => c !== "All")
-        .map(cat => `<option value="${escapeHtml(cat)}">${escapeHtml(cat)}</option>`)
-        .join("");
+      document.getElementById("fieldCategory").innerHTML = CATEGORIES.filter(c => c !== "All")
+        .map(cat => `<option value="${escapeHtml(cat)}">${escapeHtml(cat)}</option>`).join("");
     }
 
     function renderCategoryTabs() {
-      const container = document.getElementById("categoryTabs");
-      container.innerHTML = CATEGORIES.map(cat => {
+      document.getElementById("categoryTabs").innerHTML = CATEGORIES.map(cat => {
         const isActive = activeCategory === cat;
-        const count = cat === "All"
-          ? products.length
-          : products.filter(p => p.category === cat).length;
-
+        const count = cat === "All" ? products.length : products.filter(p => p.category === cat).length;
         const label = cat === "All" ? `সব (${count})` : `${cat} (${count})`;
-        const activeClasses = isActive
-          ? "bg-red-600 text-white shadow-sm"
-          : "bg-slate-100 text-slate-700 hover:bg-slate-200";
-
+        const activeClasses = isActive ? "bg-red-600 text-white shadow-sm" : "bg-slate-100 text-slate-700 hover:bg-slate-200";
         return `<button onclick="selectCategory('${escapeHtml(cat)}')" class="whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all shrink-0 ${activeClasses}">${escapeHtml(label)}</button>`;
       }).join("");
     }
 
     function formatVal(val, isCurrency = false) {
-      if (val === null || val === undefined || val === "" || Number.isNaN(Number(val))) {
-        return "-";
-      }
+      if (val === null || val === undefined || val === "" || Number.isNaN(Number(val))) return "-";
       const num = Number(val);
       const formatted = Number.isInteger(num) ? num.toString() : num.toFixed(2).replace(/\.?0+$/, "");
       return isCurrency ? `৳${formatted}` : formatted;
@@ -979,10 +785,7 @@
     function renderProducts() {
       const container = document.getElementById("productContainer");
       const emptyState = document.getElementById("emptyState");
-      const totalBadge = document.getElementById("totalBadge");
-      const resultCountText = document.getElementById("resultCountText");
-
-      totalBadge.textContent = products.length;
+      document.getElementById("totalBadge").textContent = products.length;
 
       const q = searchQuery.toLowerCase();
       const filtered = products
@@ -996,15 +799,15 @@
             || (item.category || "").toLowerCase().includes(q);
         });
 
-      if (filtered.length === 0) {
+      if (!filtered.length) {
         container.innerHTML = "";
         emptyState.classList.remove("hidden");
-        resultCountText.textContent = "০টি প্রোডাক্ট পাওয়া গেছে";
+        document.getElementById("resultCountText").textContent = "০টি প্রোডাক্ট পাওয়া গেছে";
         return;
       }
 
       emptyState.classList.add("hidden");
-      resultCountText.textContent = `${filtered.length}টি প্রোডাক্ট পাওয়া গেছে`;
+      document.getElementById("resultCountText").textContent = `${filtered.length}টি প্রোডাক্ট পাওয়া গেছে`;
 
       container.innerHTML = filtered.map(item => `
         <div onclick="openCalcModal(${item.originalIndex})" class="group bg-white hover:bg-slate-50/80 active:scale-[0.99] rounded-2xl border border-slate-200 hover:border-red-300 p-3.5 sm:p-4 shadow-2xs hover:shadow-md transition-all cursor-pointer flex flex-col justify-between">
@@ -1013,70 +816,37 @@
               <span class="text-[11px] font-mono font-semibold px-2 py-0.5 rounded-md ${item.code ? "bg-slate-100 text-slate-700" : "bg-slate-50 text-slate-400"}">
                 ${item.code ? `#${highlightText(item.code, searchQuery)}` : "কোড নেই"}
               </span>
-              <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-red-50 text-red-700 border border-red-100">
-                ${escapeHtml(item.category)}
-              </span>
+              <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-red-50 text-red-700 border border-red-100">${escapeHtml(item.category)}</span>
             </div>
-            <h3 class="text-sm sm:text-[15px] font-bold text-slate-900 group-hover:text-red-700 transition-colors leading-snug mb-3">
-              ${highlightText(item.name, searchQuery)}
-            </h3>
+            <h3 class="text-sm sm:text-[15px] font-bold text-slate-900 group-hover:text-red-700 transition-colors leading-snug mb-3">${highlightText(item.name, searchQuery)}</h3>
           </div>
-
           <div class="grid grid-cols-4 gap-1.5 pt-2.5 border-t border-slate-100 text-center">
-            <div class="bg-slate-50 rounded-lg py-1.5 px-1">
-              <div class="text-[10px] text-slate-500 font-medium">ফ্যাক্টর</div>
-              <div class="text-xs sm:text-sm font-bold text-slate-800 mt-0.5">${formatVal(item.factor)}</div>
-            </div>
-            <div class="bg-blue-50/70 rounded-lg py-1.5 px-1">
-              <div class="text-[10px] text-blue-600 font-medium">DP রেট</div>
-              <div class="text-xs sm:text-sm font-bold text-blue-700 mt-0.5">${formatVal(item.dp)}</div>
-            </div>
-            <div class="bg-emerald-50/70 rounded-lg py-1.5 px-1">
-              <div class="text-[10px] text-emerald-600 font-medium">TP রেট</div>
-              <div class="text-xs sm:text-sm font-bold text-emerald-700 mt-0.5">${formatVal(item.tp)}</div>
-            </div>
-            <div class="bg-rose-50/70 rounded-lg py-1.5 px-1">
-              <div class="text-[10px] text-rose-600 font-medium">MRP</div>
-              <div class="text-xs sm:text-sm font-bold text-rose-700 mt-0.5">${formatVal(item.mrp)}</div>
-            </div>
+            <div class="bg-slate-50 rounded-lg py-1.5 px-1"><div class="text-[10px] text-slate-500 font-medium">ফ্যাক্টর</div><div class="text-xs sm:text-sm font-bold text-slate-800 mt-0.5">${formatVal(item.factor)}</div></div>
+            <div class="bg-blue-50/70 rounded-lg py-1.5 px-1"><div class="text-[10px] text-blue-600 font-medium">DP রেট</div><div class="text-xs sm:text-sm font-bold text-blue-700 mt-0.5">${formatVal(item.dp)}</div></div>
+            <div class="bg-emerald-50/70 rounded-lg py-1.5 px-1"><div class="text-[10px] text-emerald-600 font-medium">TP রেট</div><div class="text-xs sm:text-sm font-bold text-emerald-700 mt-0.5">${formatVal(item.tp)}</div></div>
+            <div class="bg-rose-50/70 rounded-lg py-1.5 px-1"><div class="text-[10px] text-rose-600 font-medium">MRP</div><div class="text-xs sm:text-sm font-bold text-rose-700 mt-0.5">${formatVal(item.mrp)}</div></div>
           </div>
         </div>
       `).join("");
     }
 
-    // --- Backup & Restore ---
+    // Backup & Restore
     function downloadFile(content, filename, mimeType) {
       const blob = new Blob([content], { type: mimeType });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
-      a.href = url;
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
+      a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
-
-    function dateStamp() {
-      return new Date().toISOString().slice(0, 10);
-    }
+    function dateStamp() { return new Date().toISOString().slice(0, 10); }
 
     window.exportJSON = () => {
-      const payload = {
-        app: "PRAN Rate Finder",
-        exportedAt: new Date().toISOString(),
-        total: products.length,
-        items: products
-      };
-      downloadFile(JSON.stringify(payload, null, 2), `pran-products-backup-${dateStamp()}.json`, "application/json;charset=utf-8");
+      downloadFile(JSON.stringify({ app: "PRAN Rate Finder", exportedAt: new Date().toISOString(), total: products.length, items: products }, null, 2), `pran-products-backup-${dateStamp()}.json`, "application/json;charset=utf-8");
       showToast("JSON ব্যাকআপ ডাউনলোড হয়েছে!");
     };
 
-    function csvEscape(val) {
-      const str = val === null || val === undefined ? "" : String(val);
-      return `"${str.replace(/"/g, '""')}"`;
-    }
-
+    function csvEscape(val) { return `"${(val === null || val === undefined ? "" : String(val)).replace(/"/g, '""')}"`; }
     window.exportCSV = () => {
       const headers = ["code", "name", "category", "factor", "dp", "tp", "mrp"];
       const rows = products.map(p => headers.map(h => csvEscape(p[h])).join(","));
@@ -1086,14 +856,9 @@
 
     function parseCSV(text) {
       const clean = text.replace(/^\uFEFF/, "");
-      const rows = [];
-      let row = [];
-      let cell = "";
-      let inQuotes = false;
-
+      const rows = []; let row = []; let cell = ""; let inQuotes = false;
       for (let i = 0; i < clean.length; i++) {
-        const ch = clean[i];
-        const next = clean[i + 1];
+        const ch = clean[i]; const next = clean[i + 1];
         if (inQuotes) {
           if (ch === '"' && next === '"') { cell += '"'; i++; }
           else if (ch === '"') inQuotes = false;
@@ -1109,34 +874,21 @@
           } else cell += ch;
         }
       }
-      if (cell.length || row.length) {
-        row.push(cell);
-        if (row.some(c => c.trim() !== "")) rows.push(row);
-      }
+      if (cell.length || row.length) { row.push(cell); if (row.some(c => c.trim() !== "")) rows.push(row); }
       if (!rows.length) return [];
       const firstLower = rows[0].map(h => h.trim().toLowerCase());
       const dataRows = (firstLower.includes("name") || firstLower.includes("code")) ? rows.slice(1) : rows;
-      return dataRows.map(r => ({
-        code: r[0] ?? "", name: r[1] ?? "", category: r[2] ?? "Others",
-        factor: r[3] ?? null, dp: r[4] ?? null, tp: r[5] ?? null, mrp: r[6] ?? null
-      }));
+      return dataRows.map(r => ({ code: r[0] ?? "", name: r[1] ?? "", category: r[2] ?? "Others", factor: r[3] ?? null, dp: r[4] ?? null, tp: r[5] ?? null, mrp: r[6] ?? null }));
     }
 
-    window.openBackupModal = () => {
-      document.getElementById("backupModal").classList.remove("hidden");
-      lucide.createIcons();
-    };
-
-    window.closeBackupModal = () => {
-      document.getElementById("backupModal").classList.add("hidden");
-    };
+    window.openBackupModal = () => { document.getElementById("backupModal").classList.remove("hidden"); lucide.createIcons(); };
+    window.closeBackupModal = () => document.getElementById("backupModal").classList.add("hidden");
 
     window.importBackupFile = async (mode) => {
       if (!requireLogin("ব্যাকআপ ইমপোর্ট")) return;
       const input = document.getElementById("backupFileInput");
       const file = input?.files?.[0];
       if (!file) { showToast("আগে একটি JSON বা CSV ফাইল সিলেক্ট করুন"); return; }
-
       try {
         const text = await file.text();
         let imported = [];
@@ -1148,10 +900,8 @@
         } else {
           imported = parseCSV(text);
         }
-
         const cleaned = imported.map(sanitizeProduct).filter(p => p.name.length > 0);
         if (!cleaned.length) { showToast("ফাইলে কোনো বৈধ প্রোডাক্ট পাওয়া যায়নি"); return; }
-
         let nextList = cleaned;
         if (mode === "merge") {
           const map = new Map();
@@ -1159,23 +909,18 @@
           cleaned.forEach(p => map.set(`${p.code}::${p.name}`.toLowerCase(), p));
           nextList = Array.from(map.values());
         }
-
         input.value = "";
         window.closeBackupModal();
         await persistProducts(nextList, `${cleaned.length}টি প্রোডাক্ট ইমপোর্ট হয়েছে!`);
-      } catch (err) {
-        console.error(err);
-        showToast("ফাইল পড়তে সমস্যা হয়েছে");
-      }
+      } catch { showToast("ফাইল পড়তে সমস্যা হয়েছে"); }
     };
 
-    // --- UI Actions ---
     window.selectCategory = (cat) => { activeCategory = cat; renderCategoryTabs(); renderProducts(); };
     window.clearSearch = () => {
-      const searchInput = document.getElementById("searchInput");
-      searchInput.value = ""; searchQuery = "";
+      const s = document.getElementById("searchInput");
+      s.value = ""; searchQuery = "";
       document.getElementById("clearSearchBtn").classList.add("hidden");
-      searchInput.focus(); renderProducts();
+      s.focus(); renderProducts();
     };
     window.resetFilters = () => { activeCategory = "All"; window.clearSearch(); };
 
@@ -1196,7 +941,6 @@
       document.getElementById("calcModal").classList.remove("hidden");
       lucide.createIcons();
     };
-
     window.closeCalcModal = () => document.getElementById("calcModal").classList.add("hidden");
 
     window.updateCalculation = () => {
@@ -1304,7 +1048,7 @@
       document.getElementById("toastMsg").textContent = msg;
       toast.classList.remove("hidden");
       clearTimeout(toastTimeout);
-      toastTimeout = setTimeout(() => toast.classList.add("hidden"), 2500);
+      toastTimeout = setTimeout(() => toast.classList.add("hidden"), 2800);
     }
 
     window.addEventListener("click", (e) => {
