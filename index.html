@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>PRAN Product Price &amp; Rate Finder | প্রোডাক্ট রেট সার্চ</title>
+  <title>PRAN products (Md. Belal Mahmud)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -18,9 +18,15 @@
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     .glass-header { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); }
+    @media print {
+      header, #calcModal, #editModal, #backupModal, #resetModal, #toast, .no-print { display: none !important; }
+      body { background: #fff; padding-bottom: 0; }
+      #orderDrawer { position: static !important; inset: auto !important; background: transparent !important; display: block !important; }
+      #orderPanel { max-width: 100% !important; box-shadow: none !important; border: none !important; }
+    }
   </style>
 </head>
-<body class="text-slate-800 antialiased selection:bg-red-100 selection:text-red-900 pb-20">
+<body class="text-slate-800 antialiased selection:bg-red-100 selection:text-red-900 pb-24">
 
   <!-- Header -->
   <header class="sticky top-0 z-30 glass-header border-b border-slate-200 shadow-sm">
@@ -31,8 +37,8 @@
             <i data-lucide="search-check" class="w-5 h-5"></i>
           </div>
           <div class="min-w-0">
-            <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight flex items-center gap-1.5">
-              <span class="truncate">PRAN রেট সার্চ</span>
+            <h1 class="text-sm sm:text-lg font-bold text-slate-900 leading-tight flex items-center gap-1.5">
+              <span class="truncate">PRAN products (Md. Belal Mahmud)</span>
               <span id="totalBadge" class="text-xs font-semibold bg-red-50 text-red-700 border border-red-200 px-2 py-0.5 rounded-full shrink-0">0</span>
             </h1>
             <p class="text-[11px] sm:text-xs text-slate-500 truncate">
@@ -42,6 +48,11 @@
         </div>
 
         <div class="flex items-center gap-1.5 shrink-0">
+          <button onclick="openOrderDrawer()" title="অর্ডার কার্ট" class="relative inline-flex items-center gap-1.5 bg-red-600 hover:bg-red-700 text-white text-xs sm:text-sm font-medium px-2.5 sm:px-3 py-2 rounded-xl transition shadow-sm">
+            <i data-lucide="clipboard-list" class="w-4 h-4"></i>
+            <span class="hidden sm:inline">অর্ডার</span>
+            <span id="orderCountBadge" class="text-[11px] font-bold bg-white text-red-700 px-1.5 py-0.2 rounded-full">0</span>
+          </button>
           <button onclick="openBackupModal()" title="JSON / CSV ব্যাকআপ ও রিস্টোর" class="inline-flex items-center gap-1 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-medium px-2.5 sm:px-3 py-2 rounded-xl transition border border-slate-200 shadow-sm">
             <i data-lucide="database-backup" class="w-4 h-4 text-emerald-600"></i>
             <span class="hidden md:inline">ব্যাকআপ</span>
@@ -77,7 +88,7 @@
   <main class="max-w-5xl mx-auto px-3 sm:px-6 pt-4">
     <div class="flex items-center justify-between text-xs text-slate-500 mb-3 px-1">
       <span id="resultCountText">সবগুলো প্রোডাক্ট দেখানো হচ্ছে</span>
-      <span class="hidden sm:inline text-slate-400">টিপস: যেকোনো কার্ডে ট্যাপ করলে কার্টন/পিস ক্যালকুলেটর খুলবে</span>
+      <span class="hidden sm:inline text-slate-400">টিপস: কার্ডে ট্যাপ করে কার্টন/পিস হিসাব ও TP অর্ডারে যোগ করুন</span>
     </div>
 
     <div id="productContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
@@ -91,6 +102,69 @@
       <button onclick="resetFilters()" class="mt-4 inline-flex items-center gap-1.5 px-4 py-2 bg-red-600 text-white text-sm font-medium rounded-xl hover:bg-red-700 transition">সব প্রোডাক্ট দেখুন</button>
     </div>
   </main>
+
+  <!-- Floating Order Bar -->
+  <div id="floatingOrderBar" class="no-print fixed bottom-4 left-1/2 -translate-x-1/2 z-30 hidden w-[calc(100%-1.5rem)] max-w-xl bg-slate-900 text-white rounded-2xl shadow-2xl px-4 py-3 flex items-center justify-between gap-3 border border-slate-700">
+    <div class="min-w-0">
+      <div class="text-[11px] text-slate-300">অর্ডার (শুধু TP): <span id="barItemCount" class="font-bold text-white">0</span> আইটেম</div>
+      <div id="barTpTotal" class="text-base font-bold text-emerald-400 truncate">৳ 0.00</div>
+    </div>
+    <button onclick="openOrderDrawer()" class="shrink-0 inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold px-4 py-2 rounded-xl transition">
+      <i data-lucide="eye" class="w-4 h-4"></i>অর্ডার দেখুন
+    </button>
+  </div>
+
+  <!-- Order Drawer / Memo Modal -->
+  <div id="orderDrawer" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex justify-end">
+    <div id="orderPanel" class="bg-white w-full max-w-lg h-full flex flex-col shadow-2xl">
+      <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between gap-3 shrink-0">
+        <div>
+          <h2 class="text-base font-bold">অর্ডার মেমো (শুধু TP হিসাব)</h2>
+          <p class="text-xs text-slate-300">PRAN products (Md. Belal Mahmud)</p>
+        </div>
+        <button onclick="closeOrderDrawer()" class="no-print p-1.5 bg-slate-800 hover:bg-slate-700 rounded-xl text-slate-300 hover:text-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-4 space-y-3 overflow-y-auto flex-1">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 bg-slate-50 p-3 rounded-xl border border-slate-200">
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1">দোকানের নাম</label>
+            <input type="text" id="orderShopName" oninput="saveOrderMeta()" placeholder="যেমন: বিসমিল্লাহ স্টোর" class="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-sm outline-none focus:border-red-500">
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1">মোবাইল / ঠিকানা</label>
+            <input type="text" id="orderShopPhone" oninput="saveOrderMeta()" placeholder="01XXXXXXXXX" class="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-sm outline-none focus:border-red-500">
+          </div>
+        </div>
+
+        <div id="orderItemsContainer" class="space-y-2.5"></div>
+
+        <div id="orderEmptyState" class="text-center py-10 text-slate-400 text-sm">
+          এখনো কোনো প্রোডাক্ট অর্ডারে যোগ করা হয়নি। যেকোনো প্রোডাক্টে ট্যাপ করে <strong>অর্ডারে যোগ করুন</strong> চাপুন।
+        </div>
+      </div>
+
+      <div class="border-t border-slate-200 bg-slate-50 p-4 space-y-3 shrink-0">
+        <div class="flex items-center justify-between text-sm">
+          <span class="text-slate-600 font-medium">মোট প্রোডাক্ট: <strong id="memoTotalItems">0</strong></span>
+          <span class="text-slate-600 font-medium">মোট TP: <strong id="memoTotalTp" class="text-emerald-700 text-base">৳ 0.00</strong></span>
+        </div>
+        <div class="no-print grid grid-cols-3 gap-2">
+          <button onclick="copyOrderMemo()" class="inline-flex items-center justify-center gap-1.5 py-2.5 px-3 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-semibold">
+            <i data-lucide="copy" class="w-4 h-4"></i>কপি
+          </button>
+          <button onclick="window.print()" class="inline-flex items-center justify-center gap-1.5 py-2.5 px-3 bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 rounded-xl text-xs font-semibold">
+            <i data-lucide="printer" class="w-4 h-4"></i>প্রিন্ট
+          </button>
+          <button onclick="clearOrderCart()" class="inline-flex items-center justify-center gap-1.5 py-2.5 px-3 bg-rose-50 hover:bg-rose-100 text-rose-700 rounded-xl text-xs font-semibold">
+            <i data-lucide="trash-2" class="w-4 h-4"></i>মুছুন
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- Calculator Modal -->
   <div id="calcModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
@@ -127,12 +201,16 @@
 
           <div class="space-y-1.5 pt-2 border-t border-amber-200/80 text-sm">
             <div class="flex justify-between items-center"><span class="text-slate-600">মোট DP মূল্য:</span><span id="totalDpResult" class="font-bold text-blue-700 text-base">৳ 0.00</span></div>
-            <div class="flex justify-between items-center"><span class="text-slate-600">মোট TP মূল্য:</span><span id="totalTpResult" class="font-bold text-emerald-700 text-base">৳ 0.00</span></div>
+            <div class="flex justify-between items-center"><span class="text-slate-600">মোট TP মূল্য (অর্ডারে যোগ হবে):</span><span id="totalTpResult" class="font-bold text-emerald-700 text-base">৳ 0.00</span></div>
             <div class="flex justify-between items-center"><span class="text-slate-600">মোট MRP মূল্য:</span><span id="totalMrpResult" class="font-bold text-rose-700 text-base">৳ 0.00</span></div>
           </div>
         </div>
 
-        <div class="flex items-center gap-2 pt-1">
+        <button onclick="addCalcToOrder()" class="w-full inline-flex items-center justify-center gap-1.5 py-2.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm rounded-xl transition shadow-sm">
+          <i data-lucide="plus-circle" class="w-4 h-4"></i>অর্ডারে যোগ করুন (শুধু TP)
+        </button>
+
+        <div class="flex items-center gap-2">
           <button onclick="openEditFromCalc()" class="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 px-4 bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-sm rounded-xl transition"><i data-lucide="edit-3" class="w-4 h-4"></i>রেট এডিট করুন</button>
           <button onclick="copyProductInfo()" class="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 px-4 bg-red-600 hover:bg-red-700 text-white font-semibold text-sm rounded-xl transition shadow-sm"><i data-lucide="copy" class="w-4 h-4"></i>তথ্য কপি করুন</button>
         </div>
@@ -204,7 +282,7 @@
     <div class="bg-white w-full max-w-sm rounded-2xl shadow-2xl border border-slate-200 p-5 text-center">
       <div class="w-12 h-12 bg-red-100 text-red-600 rounded-full flex items-center justify-center mx-auto mb-3"><i data-lucide="alert-triangle" class="w-6 h-6"></i></div>
       <h3 class="text-base font-bold text-slate-900">সব ডাটা ডিফল্ট অবস্থায় ফিরিয়ে আনবেন?</h3>
-      <p class="text-xs text-slate-500 mt-1.5">এটি ক্লাউড (Firebase) ও লোকাল উভয় জায়গায় মূল তালিকা ফিরিয়ে আনবে।</p>
+      <p class="text-xs text-slate-500 mt-1.5">সতর্কতা: এটি আপনার যুক্ত করা নতুন প্রোডাক্ট মুছে মূল তালিকায় ফিরিয়ে আনবে।</p>
       <div class="flex gap-2 mt-5">
         <button onclick="closeResetModal()" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-sm font-semibold">না, থাকুক</button>
         <button onclick="confirmResetData()" class="flex-1 py-2.5 bg-red-600 hover:bg-red-700 text-white rounded-xl text-sm font-semibold">হ্যাঁ, রিসেট করুন</button>
@@ -213,7 +291,7 @@
   </div>
 
   <!-- Toast -->
-  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2">
+  <div id="toast" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 hidden bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2">
     <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
     <span id="toastMsg">সফলভাবে সম্পন্ন হয়েছে</span>
   </div>
@@ -297,7 +375,6 @@
       { code: "31286", name: "Pran Frooto 500ml", category: "Beverages", factor: 24, dp: null, tp: null, mrp: 50 },
       { code: "31281", name: "Pran frooto 250 ml", category: "Beverages", factor: 24, dp: null, tp: 19, mrp: 25 },
       { code: "31586", name: "Frooto Juice 125 ml TP", category: "Beverages", factor: 80, dp: null, tp: null, mrp: 12 },
-
       { code: "31717", name: "Pata sauce 8gm", category: "Sauce", factor: 1000, dp: null, tp: 2000, mrp: 3000 },
       { code: "34417", name: "Pran sauce 5 litter", category: "Sauce", factor: 4, dp: null, tp: 700, mrp: 920 },
       { code: "31599", name: "paran sauce 3 litter", category: "Sauce", factor: 4, dp: null, tp: 440, mrp: 600 },
@@ -313,7 +390,6 @@
       { code: "", name: "Oyster Sauce 280ml", category: "Sauce", factor: null, dp: null, tp: null, mrp: 280 },
       { code: "32066", name: "Soya sauce 300", category: "Sauce", factor: null, dp: null, tp: null, mrp: 95 },
       { code: "52414", name: "Pran Kasundi 285g", category: "Sauce", factor: null, dp: null, tp: 57, mrp: 65 },
-
       { code: "31203", name: "Orange jelly 200ml", category: "Jam/Jelly", factor: null, dp: null, tp: null, mrp: null },
       { code: "31239", name: "Orange jelly 500g", category: "Jam/Jelly", factor: 12, dp: null, tp: 145, mrp: 185 },
       { code: "31274", name: "Orange Jelly 900gm plastic jar", category: "Jam/Jelly", factor: 12, dp: null, tp: null, mrp: 300 },
@@ -328,7 +404,6 @@
       { code: "31496", name: "Pineapple Jam 500g 12 pcs", category: "Jam/Jelly", factor: 12, dp: null, tp: null, mrp: null },
       { code: "31439", name: "Mixed fruit Jam 350", category: "Jam/Jelly", factor: 12, dp: null, tp: null, mrp: 150 },
       { code: "31498", name: "Mixed fruit Jam 500ml", category: "Jam/Jelly", factor: 12, dp: null, tp: null, mrp: null },
-
       { code: "31420", name: "Pickle Naga 300g glass", category: "Pran Pickle", factor: null, dp: null, tp: null, mrp: 350 },
       { code: "31427", name: "Mango pickle 1kg", category: "Pran Pickle", factor: null, dp: null, tp: null, mrp: 425 },
       { code: "31418", name: "Mango pickle 300", category: "Pran Pickle", factor: null, dp: null, tp: null, mrp: 160 },
@@ -346,7 +421,6 @@
       { code: "47854", name: "Naples Mayonnaise 170ml", category: "Pran Pickle", factor: 24, dp: null, tp: 120, mrp: 175 },
       { code: "47855", name: "Naples Mayonnaise 475ml", category: "Pran Pickle", factor: 12, dp: null, tp: 180, mrp: 275 },
       { code: "", name: "Naples Mayonnaise 1000ml", category: "Pran Pickle", factor: 12, dp: null, tp: 415, mrp: 550 },
-
       { code: "46257", name: "Potata Spice 100g", category: "Biscuits", factor: 16, dp: null, tp: 25, mrp: 30 },
       { code: "48586", name: "Potata spice 50g", category: "Biscuits", factor: 24, dp: null, tp: 16, mrp: 20 },
       { code: "", name: "Potata Cream & Onion", category: "Biscuits", factor: 24, dp: null, tp: 16, mrp: 20 },
@@ -385,7 +459,6 @@
       { code: "33054", name: "Delight Ghee toast", category: "Biscuits", factor: 12, dp: null, tp: 60, mrp: 70 },
       { code: "47642", name: "All time Premium Rusk", category: "Biscuits", factor: 6, dp: null, tp: 56, mrp: 70 },
       { code: "32844", name: "Sweet Toast 250g", category: "Biscuits", factor: 6, dp: null, tp: 56, mrp: 70 },
-
       { code: "31396", name: "Muri 500", category: "Others", factor: 16, dp: null, tp: 60, mrp: 75 },
       { code: "31395", name: "Muri 250", category: "Others", factor: null, dp: null, tp: 33, mrp: 40 },
       { code: "32147", name: "Cheera 250", category: "Others", factor: 40, dp: null, tp: 31, mrp: 40 },
@@ -410,7 +483,6 @@
       { code: "52437", name: "Wonder Smile Cake 72 PCS", category: "Others", factor: 72, dp: null, tp: 8, mrp: 10 },
       { code: "31601", name: "PRAN Rose Water 170ml", category: "Others", factor: 24, dp: null, tp: 16.66, mrp: 20 },
       { code: "48005", name: "Vinegar 6ltr", category: "Others", factor: null, dp: null, tp: null, mrp: null },
-
       { code: "32358", name: "Mr. Noodles Magic masala 62g*4pis", category: "Noodles", factor: 24, dp: null, tp: 80, mrp: 95 },
       { code: "32346", name: "Mr. Noodles Magic masala 8 pis", category: "Noodles", factor: 12, dp: null, tp: 154, mrp: 180 },
       { code: "33408", name: "Magic masala 12 pis", category: "Noodles", factor: 8, dp: null, tp: 231, mrp: 265 },
@@ -432,7 +504,6 @@
       { code: "34425", name: "Cup Magic masala", category: "Noodles", factor: 48, dp: null, tp: 28.5, mrp: 35 },
       { code: "34440", name: "Cup noodles Chicken", category: "Noodles", factor: 48, dp: null, tp: 28.5, mrp: 35 },
       { code: "", name: "Mugal Kacchi noodles 8p", category: "Noodles", factor: null, dp: null, tp: null, mrp: null },
-
       { code: "32102", name: "Chinigura 1kg", category: "Rice", factor: 40, dp: null, tp: 210, mrp: 230 },
       { code: "32149", name: "Chinigura 2 kg", category: "Rice", factor: 20, dp: null, tp: 376, mrp: 410 },
       { code: "48459", name: "Chinigura 5kg new pack", category: "Rice", factor: 8, dp: null, tp: 935, mrp: 1025 },
@@ -453,14 +524,12 @@
       { code: "32163", name: "Mug dal 500g", category: "Rice", factor: 40, dp: null, tp: 90, mrp: 100 },
       { code: "32164", name: "Mug dal 1000g", category: "Rice", factor: 40, dp: null, tp: 178, mrp: 195 },
       { code: "32503", name: "Lasch Semai 180g", category: "Rice", factor: null, dp: null, tp: null, mrp: null },
-
       { code: "32310", name: "Mustered oil 1000 ml", category: "Pran Mustered Oil", factor: 12, dp: null, tp: 307, mrp: 340 },
       { code: "32302", name: "Mustered oil 500ml", category: "Pran Mustered Oil", factor: 24, dp: null, tp: 152.5, mrp: 170 },
       { code: "32303", name: "Mustered oil 250 ml", category: "Pran Mustered Oil", factor: 24, dp: null, tp: 81, mrp: 90 },
       { code: "32306", name: "Mustered oil 200 ml", category: "Pran Mustered Oil", factor: 24, dp: null, tp: 64.6, mrp: 75 },
       { code: "32309", name: "Mustered oil 80ml", category: "Pran Mustered Oil", factor: 48, dp: null, tp: 31.5, mrp: 35 },
       { code: "32301", name: "Mustered oil 16kg Tin", category: "Pran Mustered Oil", factor: null, dp: null, tp: 3230, mrp: 3500 },
-
       { code: "31653", name: "Chili powder 200g pouch", category: "Pran Chili Powder", factor: null, dp: null, tp: null, mrp: null },
       { code: "32041", name: "Chili powder 200g jar", category: "Pran Chili Powder", factor: null, dp: null, tp: null, mrp: null },
       { code: "34331", name: "Chili powder 5kg new poly", category: "Pran Chili Powder", factor: null, dp: null, tp: null, mrp: null },
@@ -468,7 +537,6 @@
       { code: "32260", name: "16 Ana Turmeric powder 15kg bag", category: "Pran Chili Powder", factor: null, dp: null, tp: 4085, mrp: 4500 },
       { code: "32259", name: "16 Ana chili powder 15kg bag", category: "Pran Chili Powder", factor: null, dp: null, tp: 5180, mrp: 6000 },
       { code: "45833", name: "Coriander powder 50g", category: "Pran Chili Powder", factor: null, dp: null, tp: null, mrp: null },
-
       { code: "34101", name: "The chef white vinegar 330ml", category: "Vinegar", factor: null, dp: null, tp: null, mrp: null },
       { code: "34102", name: "The chef white vinegar 650 ml", category: "Vinegar", factor: null, dp: null, tp: null, mrp: null },
       { code: "34103", name: "The chef white vinegar 5liter", category: "Vinegar", factor: null, dp: null, tp: null, mrp: null },
@@ -481,8 +549,12 @@
       "Pran Chili Powder", "Vinegar"
     ];
 
-    const STORAGE_KEY = "pran_products_db_v4";
+    const STORAGE_KEYS = ["pran_products_db_v4", "pran_products_db_v3"];
+    const ORDER_KEY = "pran_order_cart_v1";
+    const ORDER_META_KEY = "pran_order_meta_v1";
+
     let products = [];
+    let orderCart = [];
     let activeCategory = "All";
     let searchQuery = "";
     let selectedProductIndex = null;
@@ -521,17 +593,22 @@
       };
     }
 
+    function formatMoney(num) {
+      return `৳ ${(Number(num) || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    }
+
+    function getProductKey(p) {
+      return `${(p.code || "").trim()}::${(p.name || "").trim()}`.toLowerCase();
+    }
+
     async function persistProducts(list, toastMessage = null) {
       products = list.map(sanitizeProduct).filter(p => p.name.length > 0);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(products));
+      localStorage.setItem(STORAGE_KEYS[0], JSON.stringify(products));
       renderCategoryTabs();
       renderProducts();
       setSyncStatus("ক্লাউডে সেভ হচ্ছে...");
       try {
-        await setDoc(cloudDocRef, {
-          items: products,
-          updatedAt: new Date().toISOString()
-        });
+        await setDoc(cloudDocRef, { items: products, updatedAt: new Date().toISOString() });
         setSyncStatus("Firestore লাইভ");
         if (toastMessage) showToast(toastMessage);
       } catch (err) {
@@ -547,7 +624,7 @@
           const data = snap.data();
           if (Array.isArray(data.items) && data.items.length) {
             products = data.items.map(sanitizeProduct).filter(p => p.name.length > 0);
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(products));
+            localStorage.setItem(STORAGE_KEYS[0], JSON.stringify(products));
             renderCategoryTabs();
             renderProducts();
             setSyncStatus("Firestore লাইভ");
@@ -555,26 +632,192 @@
         } else {
           setSyncStatus("লোকাল / সরাসরি এডিট");
         }
-      }, (err) => {
-        console.error(err);
-        setSyncStatus("লোকাল / সরাসরি এডিট");
-      });
+      }, () => setSyncStatus("লোকাল / সরাসরি এডিট"));
     }
 
-    function init() {
-      const savedData = localStorage.getItem(STORAGE_KEY);
-      if (savedData) {
+    function loadLocalProducts() {
+      for (const key of STORAGE_KEYS) {
+        const raw = localStorage.getItem(key);
+        if (!raw) continue;
         try {
-          const parsed = JSON.parse(savedData);
-          products = Array.isArray(parsed) && parsed.length ? parsed.map(sanitizeProduct) : [...INITIAL_PRODUCTS];
-        } catch { products = [...INITIAL_PRODUCTS]; }
-      } else {
-        products = [...INITIAL_PRODUCTS];
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length) return parsed.map(sanitizeProduct);
+        } catch {}
       }
+      return [...INITIAL_PRODUCTS];
+    }
 
+    // Order Cart (TP Only)
+    function loadOrderCart() {
+      try {
+        const raw = localStorage.getItem(ORDER_KEY);
+        orderCart = raw ? JSON.parse(raw) : [];
+        if (!Array.isArray(orderCart)) orderCart = [];
+      } catch { orderCart = []; }
+
+      try {
+        const meta = JSON.parse(localStorage.getItem(ORDER_META_KEY) || "{}");
+        document.getElementById("orderShopName").value = meta.shop || "";
+        document.getElementById("orderShopPhone").value = meta.phone || "";
+      } catch {}
+      renderOrderUI();
+    }
+
+    function saveOrderCart() {
+      localStorage.setItem(ORDER_KEY, JSON.stringify(orderCart));
+      renderOrderUI();
+    }
+
+    window.saveOrderMeta = () => {
+      localStorage.setItem(ORDER_META_KEY, JSON.stringify({
+        shop: document.getElementById("orderShopName").value,
+        phone: document.getElementById("orderShopPhone").value
+      }));
+    };
+
+    function calcItemTpTotal(item) {
+      const factor = item.factor ? Number(item.factor) : 1;
+      const totalUnits = (Number(item.carton) || 0) * factor + (Number(item.loose) || 0);
+      const tp = Number(item.tp) || 0;
+      return { totalUnits, totalTp: totalUnits * tp };
+    }
+
+    window.addCalcToOrder = () => {
+      if (selectedProductIndex === null) return;
+      const p = products[selectedProductIndex];
+      const carton = Math.max(0, parseFloat(document.getElementById("calcCarton").value) || 0);
+      const loose = Math.max(0, parseFloat(document.getElementById("calcLoose").value) || 0);
+      if (carton === 0 && loose === 0) { showToast("কার্টন বা পিস লিখুন"); return; }
+
+      const key = getProductKey(p);
+      const existing = orderCart.find(x => x.key === key);
+      if (existing) {
+        existing.carton = (Number(existing.carton) || 0) + carton;
+        existing.loose = (Number(existing.loose) || 0) + loose;
+        existing.tp = p.tp ?? existing.tp ?? 0;
+        existing.factor = p.factor ?? existing.factor ?? null;
+      } else {
+        orderCart.push({
+          key,
+          code: p.code || "",
+          name: p.name,
+          factor: p.factor ?? null,
+          tp: p.tp ?? 0,
+          carton,
+          loose
+        });
+      }
+      saveOrderCart();
+      window.closeCalcModal();
+      showToast("TP অর্ডারে যোগ হয়েছে!");
+    };
+
+    window.updateOrderQty = (index, field, val) => {
+      if (!orderCart[index]) return;
+      orderCart[index][field] = Math.max(0, parseFloat(val) || 0);
+      saveOrderCart();
+    };
+
+    window.removeOrderItem = (index) => {
+      orderCart.splice(index, 1);
+      saveOrderCart();
+    };
+
+    window.clearOrderCart = () => {
+      orderCart = [];
+      saveOrderCart();
+      showToast("অর্ডার লিস্ট মুছে ফেলা হয়েছে");
+    };
+
+    function renderOrderUI() {
+      const totalTpSum = orderCart.reduce((acc, it) => acc + calcItemTpTotal(it).totalTp, 0);
+      document.getElementById("orderCountBadge").textContent = orderCart.length;
+      document.getElementById("barItemCount").textContent = orderCart.length;
+      document.getElementById("barTpTotal").textContent = formatMoney(totalTpSum);
+      document.getElementById("memoTotalItems").textContent = orderCart.length;
+      document.getElementById("memoTotalTp").textContent = formatMoney(totalTpSum);
+
+      const bar = document.getElementById("floatingOrderBar");
+      bar.classList.toggle("hidden", orderCart.length === 0);
+
+      const container = document.getElementById("orderItemsContainer");
+      const empty = document.getElementById("orderEmptyState");
+      if (!orderCart.length) {
+        container.innerHTML = "";
+        empty.classList.remove("hidden");
+        return;
+      }
+      empty.classList.add("hidden");
+
+      container.innerHTML = orderCart.map((it, idx) => {
+        const { totalUnits, totalTp } = calcItemTpTotal(it);
+        return `
+          <div class="bg-white border border-slate-200 rounded-xl p-3 space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-slate-900 truncate">${escapeHtml(it.name)}</div>
+                <div class="text-[11px] text-slate-500">
+                  ${it.code ? `#${escapeHtml(it.code)} • ` : ""}TP: ৳${Number(it.tp || 0)} • ফ্যাক্টর: ${it.factor || 1}
+                </div>
+              </div>
+              <button onclick="removeOrderItem(${idx})" class="no-print text-slate-400 hover:text-rose-600 p-1">
+                <i data-lucide="x" class="w-4 h-4"></i>
+              </button>
+            </div>
+            <div class="grid grid-cols-3 gap-2 items-center text-xs">
+              <div>
+                <span class="text-[10px] text-slate-500">কার্টন</span>
+                <input type="number" min="0" value="${it.carton}" onchange="updateOrderQty(${idx}, 'carton', this.value)" class="w-full px-2 py-1 border border-slate-300 rounded-lg font-semibold">
+              </div>
+              <div>
+                <span class="text-[10px] text-slate-500">লুজ পিস</span>
+                <input type="number" min="0" value="${it.loose}" onchange="updateOrderQty(${idx}, 'loose', this.value)" class="w-full px-2 py-1 border border-slate-300 rounded-lg font-semibold">
+              </div>
+              <div class="text-right">
+                <div class="text-[10px] text-slate-500">মোট: ${totalUnits}</div>
+                <div class="font-bold text-emerald-700">${formatMoney(totalTp)}</div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+      lucide.createIcons();
+    }
+
+    window.copyOrderMemo = () => {
+      if (!orderCart.length) { showToast("অর্ডার খালি"); return; }
+      const shop = document.getElementById("orderShopName").value.trim();
+      const phone = document.getElementById("orderShopPhone").value.trim();
+      const lines = [
+        "PRAN products (Md. Belal Mahmud)",
+        "অর্ডার মেমো (শুধু TP)",
+        shop ? `দোকান: ${shop}` : "",
+        phone ? `ফোন/ঠিকানা: ${phone}` : "",
+        "-------------------"
+      ].filter(Boolean);
+
+      let grandTp = 0;
+      orderCart.forEach((it, i) => {
+        const { totalUnits, totalTp } = calcItemTpTotal(it);
+        grandTp += totalTp;
+        lines.push(`${i + 1}. ${it.name} (${it.carton}C + ${it.loose}L = ${totalUnits}) × TP ${Number(it.tp || 0)} = ৳${totalTp.toFixed(2)}`);
+      });
+      lines.push("-------------------");
+      lines.push(`মোট TP: ৳ ${grandTp.toFixed(2)}`);
+
+      navigator.clipboard?.writeText(lines.join("\n")).catch(() => {});
+      showToast("TP অর্ডার মেমো কপি হয়েছে!");
+    };
+
+    window.openOrderDrawer = () => { renderOrderUI(); document.getElementById("orderDrawer").classList.remove("hidden"); lucide.createIcons(); };
+    window.closeOrderDrawer = () => document.getElementById("orderDrawer").classList.add("hidden");
+
+    function init() {
+      products = loadLocalProducts();
       populateCategorySelect();
       renderCategoryTabs();
       renderProducts();
+      loadOrderCart();
       lucide.createIcons();
       startLiveListener();
 
@@ -666,7 +909,7 @@
     function dateStamp() { return new Date().toISOString().slice(0, 10); }
 
     window.exportJSON = () => {
-      downloadFile(JSON.stringify({ app: "PRAN Rate Finder", exportedAt: new Date().toISOString(), total: products.length, items: products }, null, 2), `pran-products-backup-${dateStamp()}.json`, "application/json;charset=utf-8");
+      downloadFile(JSON.stringify({ app: "PRAN products (Md. Belal Mahmud)", exportedAt: new Date().toISOString(), total: products.length, items: products }, null, 2), `pran-products-backup-${dateStamp()}.json`, "application/json;charset=utf-8");
       showToast("JSON ব্যাকআপ ডাউনলোড হয়েছে!");
     };
 
@@ -728,8 +971,8 @@
         let nextList = cleaned;
         if (mode === "merge") {
           const map = new Map();
-          products.forEach(p => map.set(`${p.code}::${p.name}`.toLowerCase(), p));
-          cleaned.forEach(p => map.set(`${p.code}::${p.name}`.toLowerCase(), p));
+          products.forEach(p => map.set(getProductKey(p), p));
+          cleaned.forEach(p => map.set(getProductKey(p), p));
           nextList = Array.from(map.values());
         }
         input.value = "";
@@ -774,7 +1017,7 @@
       const totalPcs = (cartons * (p.factor ? Number(p.factor) : 1)) + loose;
       document.getElementById("calcTotalPcsBadge").textContent = `মোট: ${totalPcs} পিস`;
       const calcTotal = (rate) => (rate === null || rate === undefined || Number.isNaN(Number(rate)))
-        ? "-" : `৳ ${(totalPcs * Number(rate)).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+        ? "-" : formatMoney(totalPcs * Number(rate));
       document.getElementById("totalDpResult").textContent = calcTotal(p.dp);
       document.getElementById("totalTpResult").textContent = calcTotal(p.tp);
       document.getElementById("totalMrpResult").textContent = calcTotal(p.mrp);
@@ -783,7 +1026,7 @@
     window.copyProductInfo = () => {
       if (selectedProductIndex === null) return;
       const p = products[selectedProductIndex];
-      const text = `${p.name}${p.code ? ` (Code: ${p.code})` : ""}\nFactor: ${formatVal(p.factor)} | DP: ${formatVal(p.dp)} | TP: ${formatVal(p.tp)} | MRP: ${formatVal(p.mrp)}`;
+      const text = `${p.name}${p.code ? ` (Code: ${p.code})` : ""}\nFactor: ${formatVal(p.factor)} | TP: ${formatVal(p.tp)} | MRP: ${formatVal(p.mrp)}`;
       navigator.clipboard?.writeText(text).catch(() => {});
       showToast("প্রোডাক্টের তথ্য কপি করা হয়েছে!");
     };
@@ -850,10 +1093,7 @@
       }
     };
 
-    window.openResetModal = () => {
-      document.getElementById("resetModal").classList.remove("hidden");
-      lucide.createIcons();
-    };
+    window.openResetModal = () => { document.getElementById("resetModal").classList.remove("hidden"); lucide.createIcons(); };
     window.closeResetModal = () => document.getElementById("resetModal").classList.add("hidden");
     window.confirmResetData = async () => {
       window.closeResetModal();
@@ -870,6 +1110,7 @@
     }
 
     window.addEventListener("click", (e) => {
+      if (e.target === document.getElementById("orderDrawer")) window.closeOrderDrawer();
       if (e.target === document.getElementById("calcModal")) window.closeCalcModal();
       if (e.target === document.getElementById("editModal")) window.closeEditModal();
       if (e.target === document.getElementById("backupModal")) window.closeBackupModal();
