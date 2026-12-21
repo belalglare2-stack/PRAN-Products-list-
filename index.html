@@ -48,6 +48,10 @@
         </div>
 
         <div class="flex items-center gap-1.5 shrink-0">
+          <button id="ownerLockBtn" onclick="toggleOwnerMode()" title="Owner PIN দিয়ে এডিট/ডিলিট আনলক করুন" class="inline-flex items-center gap-1 bg-amber-500 hover:bg-amber-600 text-white text-xs sm:text-sm font-medium px-2.5 py-2 rounded-xl transition shadow-sm">
+            <i id="ownerLockIcon" data-lucide="lock" class="w-4 h-4"></i>
+            <span id="ownerBtnText" class="hidden sm:inline">Owner লক</span>
+          </button>
           <button onclick="openOrderDrawer('memo')" title="অর্ডার কার্ট" class="relative inline-flex items-center gap-1.5 bg-red-600 hover:bg-red-700 text-white text-xs sm:text-sm font-medium px-2.5 sm:px-3 py-2 rounded-xl transition shadow-sm">
             <i data-lucide="clipboard-list" class="w-4 h-4"></i>
             <span class="hidden sm:inline">অর্ডার</span>
@@ -57,12 +61,12 @@
             <i data-lucide="database-backup" class="w-4 h-4 text-emerald-600"></i>
             <span class="hidden md:inline">ব্যাকআপ</span>
           </button>
-          <button id="addProdBtn" onclick="openAddModal()" class="inline-flex items-center gap-1 bg-slate-900 hover:bg-slate-800 active:scale-95 text-white text-xs sm:text-sm font-medium px-3 py-2 rounded-xl transition shadow-sm">
+          <button id="addProdBtn" onclick="openAddModal()" class="hidden inline-flex items-center gap-1 bg-slate-900 hover:bg-slate-800 active:scale-95 text-white text-xs sm:text-sm font-medium px-3 py-2 rounded-xl transition shadow-sm">
             <i data-lucide="plus" class="w-4 h-4"></i>
             <span class="hidden sm:inline">নতুন যোগ করুন</span>
             <span class="sm:hidden">যোগ</span>
           </button>
-          <button id="resetDataBtn" onclick="openResetModal()" title="ডিফল্ট ডাটা রিসেট করুন" class="p-2 text-slate-500 hover:text-red-600 hover:bg-red-50 rounded-xl transition border border-slate-200 bg-white">
+          <button id="resetDataBtn" onclick="openResetModal()" title="ডিফল্ট ডাটা রিসেট করুন" class="hidden p-2 text-slate-500 hover:text-red-600 hover:bg-red-50 rounded-xl transition border border-slate-200 bg-white">
             <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
           </button>
         </div>
@@ -265,7 +269,7 @@
         </button>
 
         <div class="flex items-center gap-2">
-          <button onclick="openEditFromCalc()" class="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 px-4 bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-sm rounded-xl transition"><i data-lucide="edit-3" class="w-4 h-4"></i>রেট এডিট করুন</button>
+          <button id="editRateBtn" onclick="openEditFromCalc()" class="hidden flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 px-4 bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-sm rounded-xl transition"><i data-lucide="edit-3" class="w-4 h-4"></i>রেট এডিট করুন</button>
           <button onclick="copyProductInfo()" class="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 px-4 bg-red-600 hover:bg-red-700 text-white font-semibold text-sm rounded-xl transition shadow-sm"><i data-lucide="copy" class="w-4 h-4"></i>তথ্য কপি করুন</button>
         </div>
       </div>
@@ -309,7 +313,7 @@
       <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
         <div>
           <h3 class="text-base font-bold text-slate-900">JSON &amp; CSV ব্যাকআপ / রিস্টোর</h3>
-          <p class="text-xs text-slate-500">সরাসরি ডাউনলোড ও ইমপোর্ট চালু আছে</p>
+          <p class="text-xs text-slate-500">ডাউনলোড সবার জন্য, ইমপোর্ট শুধু Owner-এর জন্য</p>
         </div>
         <button onclick="closeBackupModal()" class="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
@@ -318,7 +322,7 @@
           <button onclick="exportJSON()" class="flex items-center justify-center gap-2 py-3 px-4 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-sm font-semibold transition"><i data-lucide="file-json" class="w-4 h-4 text-amber-400"></i>JSON ডাউনলোড</button>
           <button onclick="exportCSV()" class="flex items-center justify-center gap-2 py-3 px-4 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-semibold transition"><i data-lucide="file-spreadsheet" class="w-4 h-4"></i>CSV ডাউনলোড</button>
         </div>
-        <div class="bg-slate-50 border border-dashed border-slate-300 rounded-xl p-4">
+        <div id="importBox" class="bg-slate-50 border border-dashed border-slate-300 rounded-xl p-4">
           <label class="block text-xs font-semibold text-slate-700 mb-2">ফাইল থেকে রিস্টোর / ইমপোর্ট (.json বা .csv)</label>
           <input type="file" id="backupFileInput" accept=".json,.csv,application/json,text/csv" class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-red-50 file:text-red-700 hover:file:bg-red-100">
           <div class="flex items-center gap-2 mt-3">
@@ -326,6 +330,9 @@
             <button type="button" onclick="importBackupFile('merge')" class="flex-1 py-2 px-3 bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 text-xs font-semibold rounded-lg transition">মার্জ (আপডেট + নতুন)</button>
           </div>
           <p class="text-[11px] text-slate-500 mt-2">CSV কলাম: <code>code,name,category,factor,dp,tp,mrp</code> (UTF-8 BOM যুক্ত)।</p>
+        </div>
+        <div id="importLockedNotice" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-900">
+          ফাইল থেকে ইমপোর্ট/রিস্টোর করতে উপরে <strong>Owner লক</strong>-এ ক্লিক করে PIN দিন।
         </div>
       </div>
     </div>
@@ -368,6 +375,10 @@
     const db = getFirestore(app);
     const cloudDocRef = doc(db, "pran_products", "catalog");
     const ordersColRef = collection(db, "pran_orders");
+
+    const OWNER_PIN = "B63235255H";
+    const OWNER_SESSION_KEY = "pran_owner_unlocked_v1";
+    let isOwner = sessionStorage.getItem(OWNER_SESSION_KEY) === "1";
 
     const INITIAL_SHOPS = [
       { name: "আলাদিন সুপার শপ (রূপায়ন সিটি)", phone: "01735579546", orderMan: "রথিন" },
@@ -636,6 +647,45 @@
     let searchQuery = "";
     let selectedProductIndex = null;
 
+    function applyOwnerPermissions() {
+      document.getElementById("addProdBtn")?.classList.toggle("hidden", !isOwner);
+      document.getElementById("resetDataBtn")?.classList.toggle("hidden", !isOwner);
+      document.getElementById("deleteProdBtn")?.classList.toggle("hidden", !isOwner);
+      document.getElementById("editRateBtn")?.classList.toggle("hidden", !isOwner);
+      document.getElementById("importBox")?.classList.toggle("hidden", !isOwner);
+      document.getElementById("importLockedNotice")?.classList.toggle("hidden", isOwner);
+
+      const lockBtn = document.getElementById("ownerLockBtn");
+      const btnText = document.getElementById("ownerBtnText");
+      if (lockBtn) {
+        lockBtn.className = isOwner
+          ? "inline-flex items-center gap-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-medium px-2.5 py-2 rounded-xl transition shadow-sm"
+          : "inline-flex items-center gap-1 bg-amber-500 hover:bg-amber-600 text-white text-xs sm:text-sm font-medium px-2.5 py-2 rounded-xl transition shadow-sm";
+      }
+      if (btnText) btnText.textContent = isOwner ? "Owner চালু" : "Owner লক";
+      if (typeof lucide !== "undefined") lucide.createIcons();
+    }
+
+    window.toggleOwnerMode = () => {
+      if (isOwner) {
+        isOwner = false;
+        sessionStorage.removeItem(OWNER_SESSION_KEY);
+        applyOwnerPermissions();
+        showToast("Owner মোড লক করা হয়েছে");
+        return;
+      }
+      const entered = prompt("Owner PIN লিখুন:");
+      if (entered === null) return;
+      if (entered.trim() === OWNER_PIN) {
+        isOwner = true;
+        sessionStorage.setItem(OWNER_SESSION_KEY, "1");
+        applyOwnerPermissions();
+        showToast("Owner মোড চালু হয়েছে");
+      } else {
+        showToast("ভুল PIN");
+      }
+    };
+
     function setSyncStatus(text, isError = false) {
       const el = document.getElementById("syncStatus");
       if (!el) return;
@@ -736,7 +786,6 @@
       return [...INITIAL_PRODUCTS];
     }
 
-    // Shops management
     function loadShops() {
       try {
         const raw = localStorage.getItem(SHOPS_KEY);
@@ -790,7 +839,6 @@
       showToast("নতুন দোকান যুক্ত হয়েছে!");
     };
 
-    // Order Cart (TP Only)
     function loadOrderCart() {
       try {
         const raw = localStorage.getItem(ORDER_KEY);
@@ -1057,6 +1105,7 @@
       renderProducts();
       loadShops();
       loadOrderCart();
+      applyOwnerPermissions();
       lucide.createIcons();
       startLiveListener();
 
@@ -1187,10 +1236,15 @@
       return dataRows.map(r => ({ code: r[0] ?? "", name: r[1] ?? "", category: r[2] ?? "Others", factor: r[3] ?? null, dp: r[4] ?? null, tp: r[5] ?? null, mrp: r[6] ?? null }));
     }
 
-    window.openBackupModal = () => { document.getElementById("backupModal").classList.remove("hidden"); lucide.createIcons(); };
+    window.openBackupModal = () => {
+      applyOwnerPermissions();
+      document.getElementById("backupModal").classList.remove("hidden");
+      lucide.createIcons();
+    };
     window.closeBackupModal = () => document.getElementById("backupModal").classList.add("hidden");
 
     window.importBackupFile = async (mode) => {
+      if (!isOwner) { showToast("শুধু Owner ইমপোর্ট করতে পারবেন"); return; }
       const input = document.getElementById("backupFileInput");
       const file = input?.files?.[0];
       if (!file) { showToast("আগে একটি JSON বা CSV ফাইল সিলেক্ট করুন"); return; }
@@ -1243,6 +1297,7 @@
       document.getElementById("calcCarton").value = p.factor ? 1 : 0;
       document.getElementById("calcLoose").value = p.factor ? 0 : 1;
       window.updateCalculation();
+      applyOwnerPermissions();
       document.getElementById("calcModal").classList.remove("hidden");
       lucide.createIcons();
     };
@@ -1271,6 +1326,7 @@
     };
 
     window.openAddModal = () => {
+      if (!isOwner) { showToast("শুধু Owner নতুন প্রোডাক্ট যোগ করতে পারবেন"); return; }
       document.getElementById("editModalTitle").textContent = "নতুন প্রোডাক্ট যোগ করুন";
       document.getElementById("editIndex").value = "-1";
       document.getElementById("fieldCode").value = "";
@@ -1285,6 +1341,7 @@
     };
 
     window.openEditFromCalc = () => {
+      if (!isOwner) { showToast("শুধু Owner রেট এডিট করতে পারবেন"); return; }
       if (selectedProductIndex === null) return;
       const p = products[selectedProductIndex];
       window.closeCalcModal();
@@ -1297,7 +1354,7 @@
       document.getElementById("fieldDp").value = p.dp ?? "";
       document.getElementById("fieldTp").value = p.tp ?? "";
       document.getElementById("fieldMrp").value = p.mrp ?? "";
-      document.getElementById("deleteProdBtn").classList.remove("hidden");
+      document.getElementById("deleteProdBtn").classList.toggle("hidden", !isOwner);
       document.getElementById("editModal").classList.remove("hidden");
     };
 
@@ -1305,6 +1362,7 @@
 
     window.saveProduct = async (e) => {
       e.preventDefault();
+      if (!isOwner) { showToast("শুধু Owner পরিবর্তন সেভ করতে পারবেন"); return; }
       const idx = parseInt(document.getElementById("editIndex").value, 10);
       const updatedObj = sanitizeProduct({
         code: document.getElementById("fieldCode").value.trim(),
@@ -1324,6 +1382,7 @@
     };
 
     window.deleteCurrentProduct = async () => {
+      if (!isOwner) { showToast("শুধু Owner ডিলিট করতে পারবেন"); return; }
       const idx = parseInt(document.getElementById("editIndex").value, 10);
       if (idx >= 0 && idx < products.length) {
         const next = products.filter((_, i) => i !== idx);
@@ -1332,9 +1391,14 @@
       }
     };
 
-    window.openResetModal = () => { document.getElementById("resetModal").classList.remove("hidden"); lucide.createIcons(); };
+    window.openResetModal = () => {
+      if (!isOwner) { showToast("শুধু Owner রিসেট করতে পারবেন"); return; }
+      document.getElementById("resetModal").classList.remove("hidden");
+      lucide.createIcons();
+    };
     window.closeResetModal = () => document.getElementById("resetModal").classList.add("hidden");
     window.confirmResetData = async () => {
+      if (!isOwner) { showToast("শুধু Owner রিসেট করতে পারবেন"); return; }
       window.closeResetModal();
       await persistProducts([...INITIAL_PRODUCTS], "মূল প্রোডাক্ট তালিকা রিসেট হয়েছে!");
     };
