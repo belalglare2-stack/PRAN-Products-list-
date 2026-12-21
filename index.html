@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>PRAN products (Md. Belal Mahmud)</title>
+  <title>PRAN products list</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -17,7 +17,7 @@
     }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    .glass-header { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); }
+    .glass-header { background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(10px); }
     @media print {
       header, #calcModal, #editModal, #backupModal, #resetModal, #toast, .no-print { display: none !important; }
       body { background: #fff; padding-bottom: 0; }
@@ -31,14 +31,14 @@
   <!-- Header -->
   <header class="sticky top-0 z-30 glass-header border-b border-slate-200 shadow-sm">
     <div class="max-w-5xl mx-auto px-3 sm:px-6 pt-3 pb-2.5">
-      <div class="flex items-center justify-between gap-2 mb-2.5">
+      <div class="flex items-center justify-between gap-2 mb-2">
         <div class="flex items-center gap-2.5 min-w-0">
           <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-red-600 to-rose-700 flex items-center justify-center text-white font-bold shadow-sm shrink-0">
             <i data-lucide="search-check" class="w-5 h-5"></i>
           </div>
           <div class="min-w-0">
             <h1 class="text-sm sm:text-lg font-bold text-slate-900 leading-tight flex items-center gap-1.5">
-              <span class="truncate">PRAN products (Md. Belal Mahmud)</span>
+              <span class="truncate">PRAN products list</span>
               <span id="totalBadge" class="text-xs font-semibold bg-red-50 text-red-700 border border-red-200 px-2 py-0.5 rounded-full shrink-0">0</span>
             </h1>
             <p class="text-[11px] sm:text-xs text-slate-500 truncate">
@@ -48,7 +48,7 @@
         </div>
 
         <div class="flex items-center gap-1.5 shrink-0">
-          <button onclick="openOrderDrawer()" title="অর্ডার কার্ট" class="relative inline-flex items-center gap-1.5 bg-red-600 hover:bg-red-700 text-white text-xs sm:text-sm font-medium px-2.5 sm:px-3 py-2 rounded-xl transition shadow-sm">
+          <button onclick="openOrderDrawer('memo')" title="অর্ডার কার্ট" class="relative inline-flex items-center gap-1.5 bg-red-600 hover:bg-red-700 text-white text-xs sm:text-sm font-medium px-2.5 sm:px-3 py-2 rounded-xl transition shadow-sm">
             <i data-lucide="clipboard-list" class="w-4 h-4"></i>
             <span class="hidden sm:inline">অর্ডার</span>
             <span id="orderCountBadge" class="text-[11px] font-bold bg-white text-red-700 px-1.5 py-0.2 rounded-full">0</span>
@@ -66,6 +66,14 @@
             <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
           </button>
         </div>
+      </div>
+
+      <!-- Green Owner Bar between Title and Search -->
+      <div class="mb-2.5 bg-emerald-600 text-white text-xs sm:text-sm font-semibold px-3.5 py-1.5 rounded-xl shadow-xs flex items-center justify-between gap-2">
+        <span class="truncate">Apps Owner: Md.Belal Mahmud(566914)</span>
+        <button onclick="openOrderDrawer('history')" class="shrink-0 text-[11px] bg-white/15 hover:bg-white/25 px-2.5 py-0.5 rounded-lg transition">
+          সেভড অর্ডার (<span id="savedOrdersCount">0</span>)
+        </button>
       </div>
 
       <!-- Search -->
@@ -109,33 +117,71 @@
       <div class="text-[11px] text-slate-300">অর্ডার (শুধু TP): <span id="barItemCount" class="font-bold text-white">0</span> আইটেম</div>
       <div id="barTpTotal" class="text-base font-bold text-emerald-400 truncate">৳ 0.00</div>
     </div>
-    <button onclick="openOrderDrawer()" class="shrink-0 inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold px-4 py-2 rounded-xl transition">
+    <button onclick="openOrderDrawer('memo')" class="shrink-0 inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold px-4 py-2 rounded-xl transition">
       <i data-lucide="eye" class="w-4 h-4"></i>অর্ডার দেখুন
     </button>
   </div>
 
-  <!-- Order Drawer / Memo Modal -->
+  <!-- Order Drawer / Memo + Saved Orders -->
   <div id="orderDrawer" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex justify-end">
     <div id="orderPanel" class="bg-white w-full max-w-lg h-full flex flex-col shadow-2xl">
       <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between gap-3 shrink-0">
         <div>
           <h2 class="text-base font-bold">অর্ডার মেমো (শুধু TP হিসাব)</h2>
-          <p class="text-xs text-slate-300">PRAN products (Md. Belal Mahmud)</p>
+          <p class="text-xs text-slate-300">Apps Owner: Md.Belal Mahmud(566914)</p>
         </div>
         <button onclick="closeOrderDrawer()" class="no-print p-1.5 bg-slate-800 hover:bg-slate-700 rounded-xl text-slate-300 hover:text-white">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
 
-      <div class="p-4 space-y-3 overflow-y-auto flex-1">
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 bg-slate-50 p-3 rounded-xl border border-slate-200">
-          <div>
-            <label class="block text-[11px] font-semibold text-slate-600 mb-1">দোকানের নাম</label>
-            <input type="text" id="orderShopName" oninput="saveOrderMeta()" placeholder="যেমন: বিসমিল্লাহ স্টোর" class="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-sm outline-none focus:border-red-500">
+      <!-- Tabs inside Drawer -->
+      <div class="no-print grid grid-cols-2 border-b border-slate-200 bg-slate-50 shrink-0">
+        <button id="tabMemoBtn" onclick="switchOrderTab('memo')" class="py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-red-600 text-red-700 bg-white">
+          বর্তমান অর্ডার
+        </button>
+        <button id="tabHistoryBtn" onclick="switchOrderTab('history')" class="py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-600 hover:text-slate-900">
+          সেভড অর্ডার (<span id="drawerSavedCount">0</span>)
+        </button>
+      </div>
+
+      <!-- Tab 1: Current Order Memo -->
+      <div id="memoTabPanel" class="p-4 space-y-3 overflow-y-auto flex-1">
+        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <label class="block text-[11px] font-semibold text-slate-700">দোকান নির্বাচন করুন</label>
+            <button type="button" onclick="toggleAddShopForm()" class="no-print text-[11px] font-semibold text-emerald-700 hover:underline">
+              + নতুন দোকান যোগ
+            </button>
           </div>
-          <div>
-            <label class="block text-[11px] font-semibold text-slate-600 mb-1">মোবাইল / ঠিকানা</label>
-            <input type="text" id="orderShopPhone" oninput="saveOrderMeta()" placeholder="01XXXXXXXXX" class="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-sm outline-none focus:border-red-500">
+
+          <select id="shopSelect" onchange="onShopSelectChange()" class="w-full px-2.5 py-2 bg-white border border-slate-300 rounded-lg text-sm outline-none focus:border-red-500"></select>
+
+          <div id="addShopBox" class="hidden bg-white border border-emerald-200 rounded-lg p-2.5 space-y-2">
+            <div class="text-[11px] font-bold text-emerald-800">নতুন দোকান / নাম্বার / অর্ডার ম্যান যোগ করুন</div>
+            <input type="text" id="newShopName" placeholder="দোকানের নাম (যেমন: আলফা ফার্মেসি)" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg text-xs outline-none focus:border-emerald-500">
+            <div class="grid grid-cols-2 gap-2">
+              <input type="text" id="newShopPhone" placeholder="মোবাইল নাম্বার" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg text-xs outline-none focus:border-emerald-500">
+              <input type="text" id="newShopOrderMan" placeholder="অর্ডার ম্যানের নাম" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg text-xs outline-none focus:border-emerald-500">
+            </div>
+            <button type="button" onclick="saveNewShop()" class="w-full py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg">
+              তালিকায় সেভ করুন
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <div>
+              <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">দোকানের নাম</label>
+              <input type="text" id="orderShopName" oninput="saveOrderMeta()" placeholder="দোকানের নাম" class="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-xs outline-none focus:border-red-500">
+            </div>
+            <div>
+              <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">মোবাইল নাম্বার</label>
+              <input type="text" id="orderShopPhone" oninput="saveOrderMeta()" placeholder="01XXXXXXXXX" class="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-xs outline-none focus:border-red-500">
+            </div>
+            <div>
+              <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">অর্ডার ম্যান</label>
+              <input type="text" id="orderManName" oninput="saveOrderMeta()" placeholder="অর্ডার ম্যান" class="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-xs outline-none focus:border-red-500">
+            </div>
           </div>
         </div>
 
@@ -146,14 +192,22 @@
         </div>
       </div>
 
-      <div class="border-t border-slate-200 bg-slate-50 p-4 space-y-3 shrink-0">
+      <!-- Tab 2: Saved Orders History -->
+      <div id="historyTabPanel" class="hidden p-4 space-y-3 overflow-y-auto flex-1">
+        <div id="savedOrdersList" class="space-y-2.5"></div>
+        <div id="savedOrdersEmpty" class="text-center py-12 text-slate-400 text-sm">
+          এখনো কোনো অর্ডার সেভ করা হয়নি।
+        </div>
+      </div>
+
+      <div id="memoFooter" class="border-t border-slate-200 bg-slate-50 p-4 space-y-3 shrink-0">
         <div class="flex items-center justify-between text-sm">
           <span class="text-slate-600 font-medium">মোট প্রোডাক্ট: <strong id="memoTotalItems">0</strong></span>
           <span class="text-slate-600 font-medium">মোট TP: <strong id="memoTotalTp" class="text-emerald-700 text-base">৳ 0.00</strong></span>
         </div>
         <div class="no-print grid grid-cols-3 gap-2">
-          <button onclick="copyOrderMemo()" class="inline-flex items-center justify-center gap-1.5 py-2.5 px-3 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-semibold">
-            <i data-lucide="copy" class="w-4 h-4"></i>কপি
+          <button onclick="saveCurrentOrderToHistory()" class="inline-flex items-center justify-center gap-1.5 py-2.5 px-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-semibold">
+            <i data-lucide="save" class="w-4 h-4"></i>অর্ডার সেভ
           </button>
           <button onclick="window.print()" class="inline-flex items-center justify-center gap-1.5 py-2.5 px-3 bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 rounded-xl text-xs font-semibold">
             <i data-lucide="printer" class="w-4 h-4"></i>প্রিন্ট
@@ -298,7 +352,7 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getFirestore, doc, setDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyDbXlInxWf_vR6dE3sSJxNMQc9Q9znGF8E",
@@ -313,6 +367,25 @@
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
     const cloudDocRef = doc(db, "pran_products", "catalog");
+    const ordersColRef = collection(db, "pran_orders");
+
+    const INITIAL_SHOPS = [
+      { name: "আলাদিন সুপার শপ (রূপায়ন সিটি)", phone: "01735579546", orderMan: "রথিন" },
+      { name: "চট্টোলা বেকারি (রুপায়ন সিটি)", phone: "01883-615960", orderMan: "" },
+      { name: "এনা মার্ট (সেক্টর-১২, রোড-৬/সি)", phone: "01684442959", orderMan: "বাপ্পি ভাই" },
+      { name: "সানমুন ফার্মা (খালপাড়)", phone: "", orderMan: "" },
+      { name: "নিউ আনজুম কাবাব রেস্টুরেন্ট (১২/১৩/১৪ মোড়)", phone: "+880 1812-249249", orderMan: "জামাল" },
+      { name: "আহম্মেদ ফার্মেসি (১২/১৩/২৪ মোড়)", phone: "", orderMan: "" },
+      { name: "লাজ ফার্মা (১২/১৩/২৪ মোড়)", phone: "", orderMan: "" },
+      { name: "লুবানা হাসপাতাল কেন্টিন (সিঙ্গারের মোড়)", phone: "+880 1322-892047", orderMan: "রাসেল ভাই" },
+      { name: "তামান্না ফার্মেসি (লুবানা হাসপাতালের পাশে)", phone: "", orderMan: "" },
+      { name: "লাজ ফার্মা (জমজম টাওয়ার)", phone: "", orderMan: "রিপন ভাই" },
+      { name: "হেরিটেজ ফুডস (সেক্টর-১৩, রোড-১৩, হাউজ-৪২)", phone: "+880 1318-119999", orderMan: "" },
+      { name: "সালমান মেডিসিন কর্নার (সেক্টর-১৩, রোড-১৩, হাউজ-৪২)", phone: "", orderMan: "" },
+      { name: "জেন ফার্মা (১২/১৩/১৪ মোড়)", phone: "", orderMan: "" },
+      { name: "ঢাকা উইমেন কলেজ (খালপাড়)", phone: "01700979957", orderMan: "সিহাব" },
+      { name: "গ্রামীণ ইউনিভার্সিটি (মেট্রো সেন্টার স্টেশন)", phone: "01540-107770", orderMan: "শহিদুল ইসলাম" }
+    ];
 
     const INITIAL_PRODUCTS = [
       { code: "32931", name: "Cristal 500 ml", category: "Beverages", factor: 24, dp: null, tp: 10, mrp: 20 },
@@ -552,9 +625,13 @@
     const STORAGE_KEYS = ["pran_products_db_v4", "pran_products_db_v3"];
     const ORDER_KEY = "pran_order_cart_v1";
     const ORDER_META_KEY = "pran_order_meta_v1";
+    const SHOPS_KEY = "pran_shops_list_v1";
+    const SAVED_ORDERS_KEY = "pran_saved_orders_v1";
 
     let products = [];
     let orderCart = [];
+    let shops = [];
+    let savedOrders = [];
     let activeCategory = "All";
     let searchQuery = "";
     let selectedProductIndex = null;
@@ -633,6 +710,18 @@
           setSyncStatus("লোকাল / সরাসরি এডিট");
         }
       }, () => setSyncStatus("লোকাল / সরাসরি এডিট"));
+
+      onSnapshot(ordersColRef, (snap) => {
+        const cloudOrders = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        if (cloudOrders.length) {
+          const map = new Map();
+          savedOrders.forEach(o => map.set(o.id, o));
+          cloudOrders.forEach(o => map.set(o.id, o));
+          savedOrders = Array.from(map.values()).sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
+          localStorage.setItem(SAVED_ORDERS_KEY, JSON.stringify(savedOrders));
+          renderSavedOrders();
+        }
+      }, () => {});
     }
 
     function loadLocalProducts() {
@@ -647,6 +736,60 @@
       return [...INITIAL_PRODUCTS];
     }
 
+    // Shops management
+    function loadShops() {
+      try {
+        const raw = localStorage.getItem(SHOPS_KEY);
+        shops = raw ? JSON.parse(raw) : [...INITIAL_SHOPS];
+        if (!Array.isArray(shops) || !shops.length) shops = [...INITIAL_SHOPS];
+      } catch { shops = [...INITIAL_SHOPS]; }
+      renderShopSelect();
+    }
+
+    function renderShopSelect() {
+      const sel = document.getElementById("shopSelect");
+      const currentName = document.getElementById("orderShopName").value.trim();
+      sel.innerHTML = `<option value="">-- তালিকা থেকে দোকান বেছে নিন --</option>` +
+        shops.map((s, i) => `<option value="${i}">${escapeHtml(s.name)}${s.orderMan ? ` (${escapeHtml(s.orderMan)})` : ""}</option>`).join("");
+      const matchedIdx = shops.findIndex(s => s.name === currentName);
+      if (matchedIdx >= 0) sel.value = String(matchedIdx);
+    }
+
+    window.onShopSelectChange = () => {
+      const idx = parseInt(document.getElementById("shopSelect").value, 10);
+      if (Number.isNaN(idx) || !shops[idx]) return;
+      const s = shops[idx];
+      document.getElementById("orderShopName").value = s.name || "";
+      document.getElementById("orderShopPhone").value = s.phone || "";
+      document.getElementById("orderManName").value = s.orderMan || "";
+      window.saveOrderMeta();
+    };
+
+    window.toggleAddShopForm = () => {
+      document.getElementById("addShopBox").classList.toggle("hidden");
+    };
+
+    window.saveNewShop = () => {
+      const name = document.getElementById("newShopName").value.trim();
+      const phone = document.getElementById("newShopPhone").value.trim();
+      const orderMan = document.getElementById("newShopOrderMan").value.trim();
+      if (!name) { showToast("দোকানের নাম লিখুন"); return; }
+
+      shops.unshift({ name, phone, orderMan });
+      localStorage.setItem(SHOPS_KEY, JSON.stringify(shops));
+      document.getElementById("newShopName").value = "";
+      document.getElementById("newShopPhone").value = "";
+      document.getElementById("newShopOrderMan").value = "";
+      document.getElementById("addShopBox").classList.add("hidden");
+
+      document.getElementById("orderShopName").value = name;
+      document.getElementById("orderShopPhone").value = phone;
+      document.getElementById("orderManName").value = orderMan;
+      window.saveOrderMeta();
+      renderShopSelect();
+      showToast("নতুন দোকান যুক্ত হয়েছে!");
+    };
+
     // Order Cart (TP Only)
     function loadOrderCart() {
       try {
@@ -659,8 +802,18 @@
         const meta = JSON.parse(localStorage.getItem(ORDER_META_KEY) || "{}");
         document.getElementById("orderShopName").value = meta.shop || "";
         document.getElementById("orderShopPhone").value = meta.phone || "";
+        document.getElementById("orderManName").value = meta.orderMan || "";
       } catch {}
+
+      try {
+        const savedRaw = localStorage.getItem(SAVED_ORDERS_KEY);
+        savedOrders = savedRaw ? JSON.parse(savedRaw) : [];
+        if (!Array.isArray(savedOrders)) savedOrders = [];
+      } catch { savedOrders = []; }
+
+      renderShopSelect();
       renderOrderUI();
+      renderSavedOrders();
     }
 
     function saveOrderCart() {
@@ -671,7 +824,8 @@
     window.saveOrderMeta = () => {
       localStorage.setItem(ORDER_META_KEY, JSON.stringify({
         shop: document.getElementById("orderShopName").value,
-        phone: document.getElementById("orderShopPhone").value
+        phone: document.getElementById("orderShopPhone").value,
+        orderMan: document.getElementById("orderManName").value
       }));
     };
 
@@ -729,6 +883,93 @@
       showToast("অর্ডার লিস্ট মুছে ফেলা হয়েছে");
     };
 
+    window.saveCurrentOrderToHistory = async () => {
+      if (!orderCart.length) { showToast("অর্ডার খালি"); return; }
+      const shop = document.getElementById("orderShopName").value.trim() || "নামহীন দোকান";
+      const phone = document.getElementById("orderShopPhone").value.trim();
+      const orderMan = document.getElementById("orderManName").value.trim();
+      const totalTp = orderCart.reduce((acc, it) => acc + calcItemTpTotal(it).totalTp, 0);
+      const now = new Date();
+      const orderId = `ord_${now.getTime()}`;
+
+      const record = {
+        id: orderId,
+        shop,
+        phone,
+        orderMan,
+        dateLabel: now.toLocaleString("bn-BD"),
+        createdAt: now.toISOString(),
+        totalItems: orderCart.length,
+        totalTp,
+        items: orderCart.map(x => ({ ...x }))
+      };
+
+      savedOrders.unshift(record);
+      localStorage.setItem(SAVED_ORDERS_KEY, JSON.stringify(savedOrders));
+      renderSavedOrders();
+
+      try {
+        await setDoc(doc(db, "pran_orders", orderId), record);
+        showToast("অর্ডার ক্লাউড ও ফোনে সেভ হয়েছে!");
+      } catch {
+        showToast("অর্ডার ফোনে সেভ হয়েছে!");
+      }
+    };
+
+    window.loadSavedOrderToCart = (id) => {
+      const found = savedOrders.find(o => o.id === id);
+      if (!found) return;
+      orderCart = (found.items || []).map(x => ({ ...x }));
+      document.getElementById("orderShopName").value = found.shop || "";
+      document.getElementById("orderShopPhone").value = found.phone || "";
+      document.getElementById("orderManName").value = found.orderMan || "";
+      window.saveOrderMeta();
+      saveOrderCart();
+      renderShopSelect();
+      window.switchOrderTab("memo");
+      showToast("সেভড অর্ডার লোড হয়েছে");
+    };
+
+    window.deleteSavedOrder = (id) => {
+      savedOrders = savedOrders.filter(o => o.id !== id);
+      localStorage.setItem(SAVED_ORDERS_KEY, JSON.stringify(savedOrders));
+      renderSavedOrders();
+      showToast("সেভড অর্ডার মুছে ফেলা হয়েছে");
+    };
+
+    function renderSavedOrders() {
+      document.getElementById("savedOrdersCount").textContent = savedOrders.length;
+      document.getElementById("drawerSavedCount").textContent = savedOrders.length;
+      const listEl = document.getElementById("savedOrdersList");
+      const emptyEl = document.getElementById("savedOrdersEmpty");
+
+      if (!savedOrders.length) {
+        listEl.innerHTML = "";
+        emptyEl.classList.remove("hidden");
+        return;
+      }
+      emptyEl.classList.add("hidden");
+
+      listEl.innerHTML = savedOrders.map(o => `
+        <div class="bg-white border border-slate-200 rounded-xl p-3 space-y-2">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-sm font-bold text-slate-900 truncate">${escapeHtml(o.shop)}</div>
+              <div class="text-[11px] text-slate-500">
+                ${o.phone ? `${escapeHtml(o.phone)} • ` : ""}${o.orderMan ? `অর্ডার ম্যান: ${escapeHtml(o.orderMan)} • ` : ""}${escapeHtml(o.dateLabel || "")}
+              </div>
+            </div>
+            <span class="text-xs font-bold text-emerald-700 shrink-0">${formatMoney(o.totalTp)}</span>
+          </div>
+          <div class="text-[11px] text-slate-600">${o.totalItems || (o.items?.length || 0)}টি প্রোডাক্ট</div>
+          <div class="flex items-center gap-2 pt-1">
+            <button onclick="loadSavedOrderToCart('${escapeHtml(o.id)}')" class="flex-1 py-1.5 bg-slate-900 hover:bg-slate-800 text-white rounded-lg text-xs font-semibold">মেমোতে খুলুন</button>
+            <button onclick="deleteSavedOrder('${escapeHtml(o.id)}')" class="px-3 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 rounded-lg text-xs font-semibold">মুছুন</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
     function renderOrderUI() {
       const totalTpSum = orderCart.reduce((acc, it) => acc + calcItemTpTotal(it).totalTp, 0);
       document.getElementById("orderCountBadge").textContent = orderCart.length;
@@ -784,32 +1025,29 @@
       lucide.createIcons();
     }
 
-    window.copyOrderMemo = () => {
-      if (!orderCart.length) { showToast("অর্ডার খালি"); return; }
-      const shop = document.getElementById("orderShopName").value.trim();
-      const phone = document.getElementById("orderShopPhone").value.trim();
-      const lines = [
-        "PRAN products (Md. Belal Mahmud)",
-        "অর্ডার মেমো (শুধু TP)",
-        shop ? `দোকান: ${shop}` : "",
-        phone ? `ফোন/ঠিকানা: ${phone}` : "",
-        "-------------------"
-      ].filter(Boolean);
+    window.switchOrderTab = (tab) => {
+      const isMemo = tab === "memo";
+      document.getElementById("memoTabPanel").classList.toggle("hidden", !isMemo);
+      document.getElementById("historyTabPanel").classList.toggle("hidden", isMemo);
+      document.getElementById("memoFooter").classList.toggle("hidden", !isMemo);
 
-      let grandTp = 0;
-      orderCart.forEach((it, i) => {
-        const { totalUnits, totalTp } = calcItemTpTotal(it);
-        grandTp += totalTp;
-        lines.push(`${i + 1}. ${it.name} (${it.carton}C + ${it.loose}L = ${totalUnits}) × TP ${Number(it.tp || 0)} = ৳${totalTp.toFixed(2)}`);
-      });
-      lines.push("-------------------");
-      lines.push(`মোট TP: ৳ ${grandTp.toFixed(2)}`);
-
-      navigator.clipboard?.writeText(lines.join("\n")).catch(() => {});
-      showToast("TP অর্ডার মেমো কপি হয়েছে!");
+      const memoBtn = document.getElementById("tabMemoBtn");
+      const histBtn = document.getElementById("tabHistoryBtn");
+      memoBtn.className = isMemo
+        ? "py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-red-600 text-red-700 bg-white"
+        : "py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-600 hover:text-slate-900";
+      histBtn.className = !isMemo
+        ? "py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-red-600 text-red-700 bg-white"
+        : "py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-600 hover:text-slate-900";
     };
 
-    window.openOrderDrawer = () => { renderOrderUI(); document.getElementById("orderDrawer").classList.remove("hidden"); lucide.createIcons(); };
+    window.openOrderDrawer = (tab = "memo") => {
+      renderOrderUI();
+      renderSavedOrders();
+      window.switchOrderTab(tab);
+      document.getElementById("orderDrawer").classList.remove("hidden");
+      lucide.createIcons();
+    };
     window.closeOrderDrawer = () => document.getElementById("orderDrawer").classList.add("hidden");
 
     function init() {
@@ -817,6 +1055,7 @@
       populateCategorySelect();
       renderCategoryTabs();
       renderProducts();
+      loadShops();
       loadOrderCart();
       lucide.createIcons();
       startLiveListener();
@@ -909,7 +1148,7 @@
     function dateStamp() { return new Date().toISOString().slice(0, 10); }
 
     window.exportJSON = () => {
-      downloadFile(JSON.stringify({ app: "PRAN products (Md. Belal Mahmud)", exportedAt: new Date().toISOString(), total: products.length, items: products }, null, 2), `pran-products-backup-${dateStamp()}.json`, "application/json;charset=utf-8");
+      downloadFile(JSON.stringify({ app: "PRAN products list", owner: "Md.Belal Mahmud(566914)", exportedAt: new Date().toISOString(), total: products.length, items: products }, null, 2), `pran-products-backup-${dateStamp()}.json`, "application/json;charset=utf-8");
       showToast("JSON ব্যাকআপ ডাউনলোড হয়েছে!");
     };
 
