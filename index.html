@@ -635,6 +635,7 @@
     ];
 
     const CATEGORIES_KEY = "pran_categories_v1";
+    const DELETED_CATEGORIES_KEY = "pran_deleted_categories_v1";
     const STORAGE_KEYS = ["pran_products_db_v4", "pran_products_db_v3"];
     const ORDER_KEY = "pran_order_cart_v1";
     const ORDER_META_KEY = "pran_order_meta_v1";
@@ -642,6 +643,7 @@
     const SAVED_ORDERS_KEY = "pran_saved_orders_v1";
 
     let categories = [...DEFAULT_CATEGORIES];
+    let deletedCategories = new Set();
     let products = [];
     let orderCart = [];
     let shops = [];
@@ -651,6 +653,16 @@
     let selectedProductIndex = null;
 
     function loadCategories() {
+      try {
+        const delRaw = localStorage.getItem(DELETED_CATEGORIES_KEY);
+        if (delRaw) {
+          const parsedDel = JSON.parse(delRaw);
+          if (Array.isArray(parsedDel)) {
+            deletedCategories = new Set(parsedDel.map(x => String(x).trim().toLowerCase()));
+          }
+        }
+      } catch {}
+
       let list = [...DEFAULT_CATEGORIES];
       try {
         const raw = localStorage.getItem(CATEGORIES_KEY);
@@ -660,18 +672,36 @@
         }
       } catch {}
       products.forEach(p => { if (p.category) list.push(p.category); });
+
       const seen = new Set();
       categories = ["All"];
       for (const c of list) {
         const clean = String(c || "").trim();
         if (!clean || clean === "All") continue;
         const key = clean.toLowerCase();
+        if (deletedCategories.has(key)) continue;
         if (!seen.has(key)) {
           seen.add(key);
           categories.push(clean);
         }
       }
       localStorage.setItem(CATEGORIES_KEY, JSON.stringify(categories.filter(c => c !== "All")));
+    }
+
+    async function syncCategoriesToCloud() {
+      const activeCats = categories.filter(c => c !== "All");
+      const delList = Array.from(deletedCategories);
+      localStorage.setItem(CATEGORIES_KEY, JSON.stringify(activeCats));
+      localStorage.setItem(DELETED_CATEGORIES_KEY, JSON.stringify(delList));
+      try {
+        await setDoc(cloudDocRef, {
+          categories: activeCats,
+          deletedCategories: delList,
+          updatedAt: new Date().toISOString()
+        }, { merge: true });
+      } catch (err) {
+        console.error(err);
+      }
     }
 
     window.addNewCategory = async () => {
@@ -681,18 +711,13 @@
       const clean = input.trim();
       if (!clean) { showToast("গ্রুপের নাম লিখুন"); return; }
 
+      deletedCategories.delete(clean.toLowerCase());
       const exists = categories.some(c => c.toLowerCase() === clean.toLowerCase());
       if (!exists) {
         categories.push(clean);
-        localStorage.setItem(CATEGORIES_KEY, JSON.stringify(categories.filter(c => c !== "All")));
         populateCategorySelect();
-        renderCategoryTabs();
-        try {
-          await setDoc(cloudDocRef, { categories: categories.filter(c => c !== "All"), updatedAt: new Date().toISOString() }, { merge: true });
-          showToast(`"${clean}" গ্রুপ যোগ ও সিঙ্ক হয়েছে!`);
-        } catch {
-          showToast(`"${clean}" গ্রুপ যোগ হয়েছে!`);
-        }
+        await syncCategoriesToCloud();
+        showToast(`"${clean}" গ্রুপ যোগ ও সিঙ্ক হয়েছে!`);
       }
       activeCategory = clean;
       renderCategoryTabs();
@@ -712,15 +737,39 @@
       const conflict = categories.some(c => c !== oldName && c.toLowerCase() === newName.toLowerCase());
       if (conflict) { showToast("এই নামে আগে থেকেই একটি হেডার আছে"); return; }
 
+      deletedCategories.add(oldName.toLowerCase());
+      deletedCategories.delete(newName.toLowerCase());
+
       const updatedProducts = products.map(p =>
         p.category === oldName ? { ...p, category: newName } : p
       );
 
       categories = categories.map(c => (c === oldName ? newName : c));
-      localStorage.setItem(CATEGORIES_KEY, JSON.stringify(categories.filter(c => c !== "All")));
       activeCategory = newName;
 
       await persistProducts(updatedProducts, `"${oldName}" বদলে "${newName}" করা হয়েছে!`);
+      await syncCategoriesToCloud();
+    };
+
+    window.deleteCategory = async () => {
+      if (!isOwner) { showToast("শুধু Owner হেডার ডিলিট করতে পারবেন"); return; }
+      if (!activeCategory || activeCategory === "All") { showToast("আগে একটি হেডার সিলেক্ট করুন"); return; }
+
+      const target = activeCategory;
+      const ok = confirm(`"${target}" হেডারটি ডিলিট করবেন? এর প্রোডাক্টগুলো Others-এ চলে যাবে।`);
+      if (!ok) return;
+
+      deletedCategories.add(target.toLowerCase());
+      const updatedProducts = products.map(p =>
+        p.category === target ? { ...p, category: "Others" } : p
+      );
+
+      categories = categories.filter(c => c !== target);
+      if (!categories.includes("Others")) categories.push("Others");
+      activeCategory = "All";
+
+      await persistProducts(updatedProducts, `"${target}" ডিলিট হয়েছে`);
+      await syncCategoriesToCloud();
     };
 
     function applyOwnerPermissions() {
@@ -818,6 +867,7 @@
         await setDoc(cloudDocRef, {
           items: products,
           categories: categories.filter(c => c !== "All"),
+          deletedCategories: Array.from(deletedCategories),
           updatedAt: new Date().toISOString()
         }, { merge: true });
         setSyncStatus("Firestore লাইভ");
@@ -834,6 +884,11 @@
         if (snap.exists()) {
           const data = snap.data();
           let changed = false;
+          if (Array.isArray(data.deletedCategories)) {
+            deletedCategories = new Set(data.deletedCategories.map(x => String(x).trim().toLowerCase()));
+            localStorage.setItem(DELETED_CATEGORIES_KEY, JSON.stringify(Array.from(deletedCategories)));
+            changed = true;
+          }
           if (Array.isArray(data.items) && data.items.length) {
             products = data.items.map(sanitizeProduct).filter(p => p.name.length > 0);
             localStorage.setItem(STORAGE_KEYS[0], JSON.stringify(products));
@@ -1230,7 +1285,10 @@
       const renameBtnHtml = (isOwner && activeCategory !== "All")
         ? `<button onclick="renameCategory()" class="whitespace-nowrap px-3 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-amber-50 text-amber-800 border border-amber-300 hover:bg-amber-100 transition-all shrink-0">রিনেম</button>`
         : "";
-      document.getElementById("categoryTabs").innerHTML = tabsHtml + addBtnHtml + renameBtnHtml;
+      const deleteBtnHtml = (isOwner && activeCategory !== "All" && activeCategory !== "Others")
+        ? `<button onclick="deleteCategory()" class="whitespace-nowrap px-3 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-rose-50 text-rose-700 border border-rose-300 hover:bg-rose-100 transition-all shrink-0">ডিলিট</button>`
+        : "";
+      document.getElementById("categoryTabs").innerHTML = tabsHtml + addBtnHtml + renameBtnHtml + deleteBtnHtml;
     }
 
     function formatVal(val, isCurrency = false) {
@@ -1299,7 +1357,7 @@
     function dateStamp() { return new Date().toISOString().slice(0, 10); }
 
     window.exportJSON = () => {
-      downloadFile(JSON.stringify({ app: "PRAN products list", owner: "Md.Belal Mahmud(566914)", exportedAt: new Date().toISOString(), total: products.length, categories: categories.filter(c => c !== "All"), items: products }, null, 2), `pran-products-backup-${dateStamp()}.json`, "application/json;charset=utf-8");
+      downloadFile(JSON.stringify({ app: "PRAN products list", owner: "Md.Belal Mahmud(566914)", exportedAt: new Date().toISOString(), total: products.length, categories: categories.filter(c => c !== "All"), deletedCategories: Array.from(deletedCategories), items: products }, null, 2), `pran-products-backup-${dateStamp()}.json`, "application/json;charset=utf-8");
       showToast("JSON ব্যাকআপ ডাউনলোড হয়েছে!");
     };
 
@@ -1503,28 +1561,6 @@
     window.closeResetModal = () => document.getElementById("resetModal").classList.add("hidden");
     window.confirmResetData = async () => {
       if (!isOwner) { showToast("শুধু Owner রিসেট করতে পারবেন"); return; }
-      window.closeResetModal();
-      await persistProducts([...INITIAL_PRODUCTS], "মূল প্রোডাক্ট তালিকা রিসেট হয়েছে!");
-    };
-
-    let toastTimeout;
-    function showToast(msg) {
-      const toast = document.getElementById("toast");
-      document.getElementById("toastMsg").textContent = msg;
-      toast.classList.remove("hidden");
-      clearTimeout(toastTimeout);
-      toastTimeout = setTimeout(() => toast.classList.add("hidden"), 2800);
-    }
-
-    window.addEventListener("click", (e) => {
-      if (e.target === document.getElementById("orderDrawer")) window.closeOrderDrawer();
-      if (e.target === document.getElementById("calcModal")) window.closeCalcModal();
-      if (e.target === document.getElementById("editModal")) window.closeEditModal();
-      if (e.target === document.getElementById("backupModal")) window.closeBackupModal();
-      if (e.target === document.getElementById("resetModal")) window.closeResetModal();
-    });
-
-    window.onload = init;
-  </script>
-</body>
-</html>
+      deletedCategories.clear();
+      localStorage.removeItem(DELETED_CATEGORIES_KEY);
+      window.closeRes
