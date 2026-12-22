@@ -1563,4 +1563,28 @@
       if (!isOwner) { showToast("শুধু Owner রিসেট করতে পারবেন"); return; }
       deletedCategories.clear();
       localStorage.removeItem(DELETED_CATEGORIES_KEY);
-      window.closeRes
+      window.closeResetModal();
+      await persistProducts([...INITIAL_PRODUCTS], "মূল প্রোডাক্ট তালিকা রিসেট হয়েছে!");
+    };
+
+    let toastTimeout;
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      document.getElementById("toastMsg").textContent = msg;
+      toast.classList.remove("hidden");
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => toast.classList.add("hidden"), 2800);
+    }
+
+    window.addEventListener("click", (e) => {
+      if (e.target === document.getElementById("orderDrawer")) window.closeOrderDrawer();
+      if (e.target === document.getElementById("calcModal")) window.closeCalcModal();
+      if (e.target === document.getElementById("editModal")) window.closeEditModal();
+      if (e.target === document.getElementById("backupModal")) window.closeBackupModal();
+      if (e.target === document.getElementById("resetModal")) window.closeResetModal();
+    });
+
+    window.onload = init;
+  </script>
+</body>
+</html>
