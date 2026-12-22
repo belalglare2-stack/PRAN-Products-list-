@@ -627,18 +627,21 @@
       { code: "", name: "The chef white vinegar 330ml", category: "Vinegar", factor: null, dp: null, tp: null, mrp: null }
     ];
 
-    const CATEGORIES = [
+    const DEFAULT_CATEGORIES = [
       "All", "Beverages", "Sauce", "Jam/Jelly", "Pran Pickle",
       "Biscuits", "Others", "Noodles", "Rice", "Pran Mustered Oil",
-      "Pran Chili Powder", "Vinegar"
+      "Pran Chili Powder", "Vinegar", "Dairy (Pasteurize)",
+      "Handwas/Glass cleanar(SBCL)", "All Time"
     ];
 
+    const CATEGORIES_KEY = "pran_categories_v1";
     const STORAGE_KEYS = ["pran_products_db_v4", "pran_products_db_v3"];
     const ORDER_KEY = "pran_order_cart_v1";
     const ORDER_META_KEY = "pran_order_meta_v1";
     const SHOPS_KEY = "pran_shops_list_v1";
     const SAVED_ORDERS_KEY = "pran_saved_orders_v1";
 
+    let categories = [...DEFAULT_CATEGORIES];
     let products = [];
     let orderCart = [];
     let shops = [];
@@ -646,6 +649,79 @@
     let activeCategory = "All";
     let searchQuery = "";
     let selectedProductIndex = null;
+
+    function loadCategories() {
+      let list = [...DEFAULT_CATEGORIES];
+      try {
+        const raw = localStorage.getItem(CATEGORIES_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) list = [...list, ...parsed];
+        }
+      } catch {}
+      products.forEach(p => { if (p.category) list.push(p.category); });
+      const seen = new Set();
+      categories = ["All"];
+      for (const c of list) {
+        const clean = String(c || "").trim();
+        if (!clean || clean === "All") continue;
+        const key = clean.toLowerCase();
+        if (!seen.has(key)) {
+          seen.add(key);
+          categories.push(clean);
+        }
+      }
+      localStorage.setItem(CATEGORIES_KEY, JSON.stringify(categories.filter(c => c !== "All")));
+    }
+
+    window.addNewCategory = async () => {
+      if (!isOwner) { showToast("শুধু Owner নতুন হেডার/গ্রুপ যোগ করতে পারবেন"); return; }
+      const input = prompt("নতুন গ্রুপ / হেডারের নাম লিখুন (যেমন: Snacks, Frozen):");
+      if (input === null) return;
+      const clean = input.trim();
+      if (!clean) { showToast("গ্রুপের নাম লিখুন"); return; }
+
+      const exists = categories.some(c => c.toLowerCase() === clean.toLowerCase());
+      if (!exists) {
+        categories.push(clean);
+        localStorage.setItem(CATEGORIES_KEY, JSON.stringify(categories.filter(c => c !== "All")));
+        populateCategorySelect();
+        renderCategoryTabs();
+        try {
+          await setDoc(cloudDocRef, { categories: categories.filter(c => c !== "All"), updatedAt: new Date().toISOString() }, { merge: true });
+          showToast(`"${clean}" গ্রুপ যোগ ও সিঙ্ক হয়েছে!`);
+        } catch {
+          showToast(`"${clean}" গ্রুপ যোগ হয়েছে!`);
+        }
+      }
+      activeCategory = clean;
+      renderCategoryTabs();
+      renderProducts();
+    };
+
+    window.renameCategory = async () => {
+      if (!isOwner) { showToast("শুধু Owner হেডার রিনেম করতে পারবেন"); return; }
+      if (!activeCategory || activeCategory === "All") { showToast("আগে একটি হেডার সিলেক্ট করুন"); return; }
+
+      const oldName = activeCategory;
+      const input = prompt(`"${oldName}" হেডারের নতুন নাম লিখুন:`, oldName);
+      if (input === null) return;
+      const newName = input.trim();
+      if (!newName || newName === oldName) return;
+
+      const conflict = categories.some(c => c !== oldName && c.toLowerCase() === newName.toLowerCase());
+      if (conflict) { showToast("এই নামে আগে থেকেই একটি হেডার আছে"); return; }
+
+      const updatedProducts = products.map(p =>
+        p.category === oldName ? { ...p, category: newName } : p
+      );
+
+      categories = categories.map(c => (c === oldName ? newName : c));
+      localStorage.setItem(CATEGORIES_KEY, JSON.stringify(categories.filter(c => c !== "All")));
+      activeCategory = newName;
+
+      await persistProducts(updatedProducts, `"${oldName}" বদলে "${newName}" করা হয়েছে!`);
+    };
 
     function applyOwnerPermissions() {
       document.getElementById("addProdBtn")?.classList.toggle("hidden", !isOwner);
@@ -663,6 +739,7 @@
           : "inline-flex items-center gap-1 bg-amber-500 hover:bg-amber-600 text-white text-xs sm:text-sm font-medium px-2.5 py-2 rounded-xl transition shadow-sm";
       }
       if (btnText) btnText.textContent = isOwner ? "Owner চালু" : "Owner লক";
+      renderCategoryTabs();
       if (typeof lucide !== "undefined") lucide.createIcons();
     }
 
@@ -708,7 +785,8 @@
       return Number.isFinite(n) ? n : null;
     }
     function sanitizeProduct(item) {
-      const cat = CATEGORIES.includes(item?.category) && item.category !== "All" ? item.category : "Others";
+      const rawCat = String(item?.category ?? "").trim();
+      const cat = rawCat || "Others";
       return {
         code: String(item?.code ?? "").trim(),
         name: String(item?.name ?? "").trim(),
@@ -731,11 +809,17 @@
     async function persistProducts(list, toastMessage = null) {
       products = list.map(sanitizeProduct).filter(p => p.name.length > 0);
       localStorage.setItem(STORAGE_KEYS[0], JSON.stringify(products));
+      loadCategories();
+      populateCategorySelect();
       renderCategoryTabs();
       renderProducts();
       setSyncStatus("ক্লাউডে সেভ হচ্ছে...");
       try {
-        await setDoc(cloudDocRef, { items: products, updatedAt: new Date().toISOString() });
+        await setDoc(cloudDocRef, {
+          items: products,
+          categories: categories.filter(c => c !== "All"),
+          updatedAt: new Date().toISOString()
+        }, { merge: true });
         setSyncStatus("Firestore লাইভ");
         if (toastMessage) showToast(toastMessage);
       } catch (err) {
@@ -749,9 +833,19 @@
       onSnapshot(cloudDocRef, (snap) => {
         if (snap.exists()) {
           const data = snap.data();
+          let changed = false;
           if (Array.isArray(data.items) && data.items.length) {
             products = data.items.map(sanitizeProduct).filter(p => p.name.length > 0);
             localStorage.setItem(STORAGE_KEYS[0], JSON.stringify(products));
+            changed = true;
+          }
+          if (Array.isArray(data.categories) && data.categories.length) {
+            localStorage.setItem(CATEGORIES_KEY, JSON.stringify(data.categories));
+            changed = true;
+          }
+          if (changed) {
+            loadCategories();
+            populateCategorySelect();
             renderCategoryTabs();
             renderProducts();
             setSyncStatus("Firestore লাইভ");
@@ -1100,6 +1194,7 @@
 
     function init() {
       products = loadLocalProducts();
+      loadCategories();
       populateCategorySelect();
       renderCategoryTabs();
       renderProducts();
@@ -1117,18 +1212,25 @@
     }
 
     function populateCategorySelect() {
-      document.getElementById("fieldCategory").innerHTML = CATEGORIES.filter(c => c !== "All")
+      document.getElementById("fieldCategory").innerHTML = categories.filter(c => c !== "All")
         .map(cat => `<option value="${escapeHtml(cat)}">${escapeHtml(cat)}</option>`).join("");
     }
 
     function renderCategoryTabs() {
-      document.getElementById("categoryTabs").innerHTML = CATEGORIES.map(cat => {
+      const tabsHtml = categories.map(cat => {
         const isActive = activeCategory === cat;
         const count = cat === "All" ? products.length : products.filter(p => p.category === cat).length;
         const label = cat === "All" ? `সব (${count})` : `${cat} (${count})`;
         const activeClasses = isActive ? "bg-red-600 text-white shadow-sm" : "bg-slate-100 text-slate-700 hover:bg-slate-200";
         return `<button onclick="selectCategory('${escapeHtml(cat)}')" class="whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all shrink-0 ${activeClasses}">${escapeHtml(label)}</button>`;
       }).join("");
+      const addBtnHtml = isOwner
+        ? `<button onclick="addNewCategory()" class="whitespace-nowrap px-3 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-emerald-50 text-emerald-700 border border-emerald-300 hover:bg-emerald-100 transition-all shrink-0">+ গ্রুপ</button>`
+        : "";
+      const renameBtnHtml = (isOwner && activeCategory !== "All")
+        ? `<button onclick="renameCategory()" class="whitespace-nowrap px-3 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-amber-50 text-amber-800 border border-amber-300 hover:bg-amber-100 transition-all shrink-0">রিনেম</button>`
+        : "";
+      document.getElementById("categoryTabs").innerHTML = tabsHtml + addBtnHtml + renameBtnHtml;
     }
 
     function formatVal(val, isCurrency = false) {
@@ -1197,7 +1299,7 @@
     function dateStamp() { return new Date().toISOString().slice(0, 10); }
 
     window.exportJSON = () => {
-      downloadFile(JSON.stringify({ app: "PRAN products list", owner: "Md.Belal Mahmud(566914)", exportedAt: new Date().toISOString(), total: products.length, items: products }, null, 2), `pran-products-backup-${dateStamp()}.json`, "application/json;charset=utf-8");
+      downloadFile(JSON.stringify({ app: "PRAN products list", owner: "Md.Belal Mahmud(566914)", exportedAt: new Date().toISOString(), total: products.length, categories: categories.filter(c => c !== "All"), items: products }, null, 2), `pran-products-backup-${dateStamp()}.json`, "application/json;charset=utf-8");
       showToast("JSON ব্যাকআপ ডাউনলোড হয়েছে!");
     };
 
@@ -1327,6 +1429,7 @@
 
     window.openAddModal = () => {
       if (!isOwner) { showToast("শুধু Owner নতুন প্রোডাক্ট যোগ করতে পারবেন"); return; }
+      populateCategorySelect();
       document.getElementById("editModalTitle").textContent = "নতুন প্রোডাক্ট যোগ করুন";
       document.getElementById("editIndex").value = "-1";
       document.getElementById("fieldCode").value = "";
@@ -1344,6 +1447,7 @@
       if (!isOwner) { showToast("শুধু Owner রেট এডিট করতে পারবেন"); return; }
       if (selectedProductIndex === null) return;
       const p = products[selectedProductIndex];
+      populateCategorySelect();
       window.closeCalcModal();
       document.getElementById("editModalTitle").textContent = "প্রোডাক্ট রেট এডিট করুন";
       document.getElementById("editIndex").value = selectedProductIndex;
