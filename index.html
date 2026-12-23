@@ -193,7 +193,7 @@
             <button type="button" onclick="saveNewShop()" class="w-full py-2 bg-emerald-600 text-white rounded-lg text-xs font-bold">দোকান সেভ করুন</button>
           </div>
 
-          <!-- Hidden Meta Fields (kept for JS compatibility without extra boxes in UI) -->
+          <!-- Hidden Meta Fields -->
           <input id="orderShopName" type="hidden" />
           <input id="orderShopPhone" type="hidden" />
           <input id="orderManName" type="hidden" />
@@ -364,7 +364,7 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getFirestore, doc, setDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getFirestore, doc, setDoc, deleteDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyDbXlInxWf_vR6dE3sSJxNMQc9Q9znGF8E",
@@ -428,9 +428,11 @@
     const ORDER_META_KEY = "pran_order_meta_v1";
     const SHOPS_KEY = "pran_shops_list_v1";
     const SAVED_ORDERS_KEY = "pran_saved_orders_v1";
+    const DELETED_ORDERS_KEY = "pran_deleted_orders_v1";
 
     let categories = [...DEFAULT_CATEGORIES];
     let deletedCategories = new Set();
+    let deletedOrderIds = new Set();
     let specialRates = {};
     let products = [];
     let orderCart = [];
@@ -439,6 +441,19 @@
     let activeCategory = "All";
     let searchQuery = "";
     let selectedProductIndex = null;
+
+    function loadDeletedOrderIds() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(DELETED_ORDERS_KEY) || "[]");
+        deletedOrderIds = new Set(Array.isArray(raw) ? raw.map(String) : []);
+      } catch {
+        deletedOrderIds = new Set();
+      }
+    }
+
+    function saveDeletedOrderIds() {
+      localStorage.setItem(DELETED_ORDERS_KEY, JSON.stringify(Array.from(deletedOrderIds)));
+    }
 
     function loadOwnerPhoto() { const saved = localStorage.getItem(OWNER_PHOTO_KEY); if (saved) document.getElementById("ownerAvatarImg").src = saved; }
     window.triggerOwnerPhotoUpload = () => { if (!isOwner) { showToast("পিন ছাড়া ছবি পরিবর্তন করা যাবে না"); return; } document.getElementById("ownerPhotoInput").click(); };
@@ -455,6 +470,7 @@
       const monthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
       let todaySum = 0, monthSum = 0;
       for (const o of savedOrders) {
+        if (deletedOrderIds.has(String(o.id))) continue;
         const iso = o.createdAt || ""; const val = Number(o.totalTp) || 0;
         if (iso.startsWith(todayKey)) todaySum += val;
         if (iso.startsWith(monthKey)) monthSum += val;
@@ -597,12 +613,20 @@
       }, () => setSyncStatus("অফলাইন", true));
 
       onSnapshot(ordersColRef, (snap) => {
-        const cloudOrders = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-        if (cloudOrders.length) {
-          const map = new Map(); savedOrders.forEach(o => map.set(o.id, o)); cloudOrders.forEach(o => map.set(o.id, o));
-          savedOrders = Array.from(map.values()).sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
-          localStorage.setItem(SAVED_ORDERS_KEY, JSON.stringify(savedOrders)); renderSavedOrders();
-        }
+        loadDeletedOrderIds();
+        const cloudOrders = snap.docs
+          .map(d => ({ id: d.id, ...d.data() }))
+          .filter(o => !deletedOrderIds.has(String(o.id)));
+
+        const map = new Map();
+        savedOrders
+          .filter(o => !deletedOrderIds.has(String(o.id)))
+          .forEach(o => map.set(o.id, o));
+        cloudOrders.forEach(o => map.set(o.id, o));
+
+        savedOrders = Array.from(map.values()).sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
+        localStorage.setItem(SAVED_ORDERS_KEY, JSON.stringify(savedOrders));
+        renderSavedOrders();
       }, () => {});
     }
 
@@ -767,7 +791,10 @@
     function loadOrderCart() {
       try { orderCart = JSON.parse(localStorage.getItem(ORDER_KEY) || "[]"); } catch { orderCart = []; }
       try { const meta = JSON.parse(localStorage.getItem(ORDER_META_KEY) || "{}"); document.getElementById("orderShopName").value = meta.shop || ""; document.getElementById("orderShopPhone").value = meta.phone || ""; document.getElementById("orderManName").value = meta.orderMan || ""; } catch {}
-      try { savedOrders = JSON.parse(localStorage.getItem(SAVED_ORDERS_KEY) || "[]"); } catch { savedOrders = []; }
+      try {
+        const rawSaved = JSON.parse(localStorage.getItem(SAVED_ORDERS_KEY) || "[]");
+        savedOrders = Array.isArray(rawSaved) ? rawSaved.filter(o => !deletedOrderIds.has(String(o.id))) : [];
+      } catch { savedOrders = []; }
       renderShopSelect(); renderShopChips(); renderOrderUI(); renderSavedOrders();
     }
     function saveOrderCart() { localStorage.setItem(ORDER_KEY, JSON.stringify(orderCart)); renderOrderUI(); }
@@ -826,10 +853,12 @@
         items: orderCart.map(x => ({ ...x }))
       };
 
+      deletedOrderIds.delete(String(orderId));
+      saveDeletedOrderIds();
+
       savedOrders.unshift(record);
       localStorage.setItem(SAVED_ORDERS_KEY, JSON.stringify(savedOrders));
 
-      // Clear current memo & shop selection after saving
       orderCart = [];
       localStorage.setItem(ORDER_KEY, JSON.stringify([]));
       localStorage.removeItem(ORDER_META_KEY);
@@ -861,17 +890,33 @@
       window.switchOrderTab("memo");
     };
 
-    window.deleteSavedOrder = (id) => { savedOrders = savedOrders.filter(o => o.id !== id); localStorage.setItem(SAVED_ORDERS_KEY, JSON.stringify(savedOrders)); renderSavedOrders(); };
+    window.deleteSavedOrder = async (id) => {
+      if (!id) return;
+      deletedOrderIds.add(String(id));
+      saveDeletedOrderIds();
+
+      savedOrders = savedOrders.filter(o => o.id !== id);
+      localStorage.setItem(SAVED_ORDERS_KEY, JSON.stringify(savedOrders));
+      renderSavedOrders();
+
+      try {
+        await deleteDoc(doc(db, "pran_orders", id));
+        showToast("অর্ডার স্থায়ীভাবে মুছে ফেলা হয়েছে");
+      } catch {
+        showToast("লোকালি মোছা হয়েছে; নেট পেলে ক্লাউড থেকেও মুছে যাবে");
+      }
+    };
 
     function renderSavedOrders() {
-      document.getElementById("savedOrdersCount").textContent = savedOrders.length;
-      document.getElementById("drawerSavedCount").textContent = savedOrders.length;
+      const visibleOrders = savedOrders.filter(o => !deletedOrderIds.has(String(o.id)));
+      document.getElementById("savedOrdersCount").textContent = visibleOrders.length;
+      document.getElementById("drawerSavedCount").textContent = visibleOrders.length;
       updateOrderTotalsDashboard();
       const listEl = document.getElementById("savedOrdersList");
       const emptyEl = document.getElementById("savedOrdersEmpty");
-      if (!savedOrders.length) { listEl.innerHTML = ""; emptyEl.classList.remove("hidden"); return; }
+      if (!visibleOrders.length) { listEl.innerHTML = ""; emptyEl.classList.remove("hidden"); return; }
       emptyEl.classList.add("hidden");
-      listEl.innerHTML = savedOrders.map(o => `<div class="bg-white border border-slate-200 rounded-xl p-3 space-y-2"><div class="flex items-start justify-between gap-2"><div class="min-w-0"><div class="text-sm font-bold text-slate-900 truncate">${escapeHtml(o.shop)}</div><div class="text-[11px] text-slate-500">${o.phone ? `${escapeHtml(o.phone)} • ` : ""}${escapeHtml(o.dateLabel || "")}</div></div><span class="text-xs font-extrabold text-red-600">${formatMoney(o.totalTp)}</span></div><div class="flex gap-2"><button onclick="loadSavedOrderToCart('${escapeHtml(o.id)}')" class="flex-1 py-1.5 bg-slate-900 text-white rounded-lg text-xs font-semibold">মেমোতে খুলুন</button><button onclick="deleteSavedOrder('${escapeHtml(o.id)}')" class="px-3 py-1.5 bg-rose-50 text-rose-700 rounded-lg text-xs font-semibold">মুছুন</button></div></div>`).join("");
+      listEl.innerHTML = visibleOrders.map(o => `<div class="bg-white border border-slate-200 rounded-xl p-3 space-y-2"><div class="flex items-start justify-between gap-2"><div class="min-w-0"><div class="text-sm font-bold text-slate-900 truncate">${escapeHtml(o.shop)}</div><div class="text-[11px] text-slate-500">${o.phone ? `${escapeHtml(o.phone)} • ` : ""}${escapeHtml(o.dateLabel || "")}</div></div><span class="text-xs font-extrabold text-red-600">${formatMoney(o.totalTp)}</span></div><div class="flex gap-2"><button onclick="loadSavedOrderToCart('${escapeHtml(o.id)}')" class="flex-1 py-1.5 bg-slate-900 text-white rounded-lg text-xs font-semibold">মেমোতে খুলুন</button><button onclick="deleteSavedOrder('${escapeHtml(o.id)}')" class="px-3 py-1.5 bg-rose-50 text-rose-700 rounded-lg text-xs font-semibold">মুছুন</button></div></div>`).join("");
     }
 
     function renderOrderUI() {
@@ -904,6 +949,7 @@
     window.closeOrderDrawer = () => document.getElementById("orderDrawer").classList.add("hidden");
 
     function init() {
+      loadDeletedOrderIds();
       products = loadLocalProducts(); loadOwnerPhoto(); loadSpecialRates(); loadCategories(); populateCategorySelect(); renderCategoryTabs(); renderProducts(); loadShops(); loadOrderCart(); applyOwnerPermissions(); lucide.createIcons(); startLiveListener();
       document.getElementById("searchInput").addEventListener("input", (e) => { searchQuery = e.target.value.trim(); document.getElementById("clearSearchBtn").classList.toggle("hidden", searchQuery === ""); renderProducts(); });
     }
