@@ -62,14 +62,17 @@
           <span id="photoBtnLabel" onclick="triggerOwnerPhotoUpload()" class="text-[11px] text-amber-300 cursor-pointer shrink-0">ছবি 🔒</span>
         </div>
 
-        <div class="grid grid-cols-3 gap-1.5 mt-2">
-          <button type="button" onclick="openBackupModal()" class="ctrl-btn backup text-white rounded-xl px-2 py-1.5 text-[11px] font-bold flex items-center justify-center gap-1 truncate">
-            ☁️ JSON/CSV
+        <div class="grid grid-cols-4 gap-1.5 mt-2">
+          <button type="button" onclick="openBackupModal()" class="ctrl-btn backup text-white rounded-xl px-1.5 py-1.5 text-[11px] font-bold flex items-center justify-center gap-1 truncate">
+            ☁️ ব্যাকআপ
           </button>
-          <button type="button" onclick="openAddModal()" class="ctrl-btn text-white rounded-xl px-2 py-1.5 text-[11px] font-bold flex items-center justify-center gap-1 truncate">
-            ➕ নতুন যোগ
+          <button type="button" onclick="openAddModal()" class="ctrl-btn text-white rounded-xl px-1.5 py-1.5 text-[11px] font-bold flex items-center justify-center gap-1 truncate">
+            ➕ নতুন
           </button>
-          <button type="button" onclick="openOrderDrawer('history')" class="ctrl-btn text-emerald-200 rounded-xl px-2 py-1.5 text-[11px] font-bold flex items-center justify-center gap-1 truncate">
+          <button type="button" onclick="openGroupManagerModal()" class="ctrl-btn text-amber-200 rounded-xl px-1.5 py-1.5 text-[11px] font-bold flex items-center justify-center gap-1 truncate">
+            🗂️ গ্রুপ
+          </button>
+          <button type="button" onclick="openOrderDrawer('history')" class="ctrl-btn text-emerald-200 rounded-xl px-1.5 py-1.5 text-[11px] font-bold flex items-center justify-center gap-1 truncate">
             📋 সেভড (<span id="savedOrdersCount">0</span>)
           </button>
         </div>
@@ -115,7 +118,12 @@
 
   <!-- Main Content -->
   <main class="max-w-5xl mx-auto px-3 pt-3.5 space-y-3">
-    <div id="categoryTabs" class="no-print flex items-center gap-2 overflow-x-auto pb-1"></div>
+    <div class="no-print flex items-center gap-2">
+      <div id="categoryTabs" class="flex-1 flex items-center gap-2 overflow-x-auto pb-1"></div>
+      <button type="button" onclick="openGroupManagerModal()" class="px-2.5 py-1.5 bg-slate-900 hover:bg-slate-800 border border-amber-400/60 text-amber-300 rounded-full text-xs font-bold shrink-0" title="গ্রুপ যোগ / রিনেম">
+        + গ্রুপ
+      </button>
+    </div>
 
     <div class="flex items-center justify-between text-xs text-slate-400">
       <span id="resultCountText">লোড হচ্ছে...</span>
@@ -231,7 +239,63 @@
         <div class="grid grid-cols-3 gap-2">
           <button type="button" onclick="clearOrderCart()" class="py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-xl text-xs font-bold">ক্লিয়ার</button>
           <button type="button" onclick="saveCurrentOrderToHistory()" class="py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold">সেভ</button>
-          <button type="button" onclick="window.print()" class="py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold">প্রিন্ট</button>
+          <button type="button" onclick="shareCurrentMemoAsJPG()" class="py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-extrabold flex items-center justify-center gap-1">
+            <span>📤</span>
+            <span>শেয়ার JPG</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- JPG Share Preview Modal (Fallback if Web Share files unsupported) -->
+  <div id="jpgPreviewModal" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white text-slate-900 w-full max-w-md rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-4 py-3 bg-slate-900 text-white flex items-center justify-between">
+        <h3 class="text-sm font-bold">অর্ডার মেমো JPG ছবি</h3>
+        <button type="button" onclick="closeJpgPreviewModal()" class="p-1 text-slate-300 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="p-4 space-y-3 max-h-[80vh] overflow-y-auto">
+        <img id="jpgPreviewImg" src="" alt="Memo JPG" class="w-full rounded-xl border border-slate-300 shadow" />
+        <div class="grid grid-cols-2 gap-2">
+          <a id="jpgDownloadLink" href="#" download="pran-order-memo.jpg" class="py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold text-center">JPG ডাউনলোড</a>
+          <button type="button" onclick="closeJpgPreviewModal()" class="py-2.5 bg-slate-200 hover:bg-slate-300 text-slate-800 rounded-xl text-xs font-bold">বন্ধ করুন</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Group Add / Rename Modal -->
+  <div id="groupModal" class="fixed inset-0 z-50 hidden bg-slate-900/75 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white text-slate-900 w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <h3 class="text-base font-bold">গ্রুপ যোগ ও রিনেম</h3>
+        <button type="button" onclick="closeGroupManagerModal()" class="p-1 text-slate-300 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="p-5 space-y-4 max-h-[80vh] overflow-y-auto">
+        <!-- Add New Group -->
+        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 space-y-2">
+          <label class="block text-xs font-bold text-emerald-950">নতুন গ্রুপ যোগ করুন</label>
+          <div class="flex gap-2">
+            <input id="newGroupNameInput" type="text" placeholder="যেমন: Noodles, Tea, Water..." class="flex-1 px-3 py-2 border border-emerald-300 rounded-xl text-xs bg-white font-semibold" />
+            <button type="button" onclick="addNewGroup()" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shrink-0">যোগ করুন</button>
+          </div>
+        </div>
+
+        <!-- Rename Existing Group -->
+        <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 space-y-2">
+          <label class="block text-xs font-bold text-amber-950">পুরনো গ্রুপ রিনেম করুন (সব প্রোডাক্টসহ আপডেট হবে)</label>
+          <select id="renameGroupSelect" class="w-full px-3 py-2 border border-amber-300 rounded-xl text-xs bg-white font-semibold"></select>
+          <div class="flex gap-2">
+            <input id="renameGroupNewInput" type="text" placeholder="নতুন নাম লিখুন" class="flex-1 px-3 py-2 border border-amber-300 rounded-xl text-xs bg-white font-semibold" />
+            <button type="button" onclick="renameSelectedGroup()" class="px-3.5 py-2 bg-amber-500 hover:bg-amber-600 text-slate-950 rounded-xl text-xs font-extrabold shrink-0">রিনেম</button>
+          </div>
+        </div>
+
+        <!-- Current Groups List -->
+        <div class="space-y-1.5">
+          <div class="text-xs font-bold text-slate-700">বর্তমান গ্রুপসমূহ (<span id="groupCountBadge">0</span>)</div>
+          <div id="groupListContainer" class="max-h-48 overflow-y-auto divide-y divide-slate-100 border border-slate-200 rounded-xl bg-slate-50"></div>
         </div>
       </div>
     </div>
@@ -349,6 +413,7 @@
     <div class="bg-white text-slate-900 w-full max-w-sm rounded-2xl shadow-2xl border border-slate-200 p-5 text-center">
       <div class="w-12 h-12 bg-red-100 text-red-600 rounded-full flex items-center justify-center mx-auto mb-3"><i data-lucide="alert-triangle" class="w-6 h-6"></i></div>
       <h3 class="text-base font-bold text-slate-900">সব ডাটা ডিফল্ট অবস্থায় ফিরিয়ে আনবেন?</h3>
+      <p class="text-xs text-slate-500 mt-1">Sheet 2-এর ৪২০টি প্রোডাক্ট ও ৩১টি গ্রুপ রিস্টোর হবে।</p>
       <div class="flex gap-2 mt-5">
         <button type="button" onclick="closeResetModal()" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-sm font-semibold">না, থাকুক</button>
         <button type="button" onclick="confirmResetData()" class="flex-1 py-2.5 bg-red-600 hover:bg-red-700 text-white rounded-xl text-sm font-semibold">হ্যাঁ, রিসেট করুন</button>
@@ -406,24 +471,435 @@
     ];
 
     const INITIAL_PRODUCTS = [
-      { code: "32931", name: "Cristal 500 ml", category: "Beverages", factor: 24, dp: null, tp: 10, mrp: 20 },
-      { code: "31760", name: "Pran pani 2000 ml (spot)", category: "Beverages", factor: 6, dp: null, tp: 90, mrp: 120 },
-      { code: "31598", name: "Pran sauce 1 litter", category: "Sauce", factor: 12, dp: null, tp: 241, mrp: 310 },
-      { code: "32358", name: "Mr. Noodles Magic masala 62g*4pis", category: "Noodles", factor: 24, dp: null, tp: 80, mrp: 95 },
-      { code: "32102", name: "Chinigura 1kg", category: "Rice", factor: 40, dp: null, tp: 210, mrp: 230 }
-    ];
+  {"code": "32731", "name": "Full Cream Milk Powder 1000gm", "category": "Milk-Powder", "factor": 12, "dp": 851.15, "tp": 893.7, "mrp": 950},
+  {"code": "47091", "name": "Full Cream Milk Powder 12gm Chain", "category": "Milk-Powder", "factor": 120, "dp": 8, "tp": 8.2, "mrp": 10},
+  {"code": "32729", "name": "Full Cream Milk Powder 200gm", "category": "Milk-Powder", "factor": 30, "dp": 180.6, "tp": 189.1, "mrp": 205},
+  {"code": "32733", "name": "Full Cream Milk Powder 400gm", "category": "Milk-Powder", "factor": 24, "dp": 343.1, "tp": 360.25, "mrp": 400},
+  {"code": "32706", "name": "Full Cream Milk Powder 500gm", "category": "Milk-Powder", "factor": 24, "dp": 425.25, "tp": 446.5, "mrp": 480},
+  {"code": "32735", "name": "Full Cream Milk Powder 75gm Chain", "category": "Milk-Powder", "factor": 60, "dp": 60, "tp": 63, "mrp": 75},
+  {"code": "47092", "name": "Super Milk Powder 1000gm", "category": "Milk-Powder", "factor": 12, "dp": 642, "tp": 673, "mrp": 740},
+  {"code": "47838", "name": "Super Milk Powder 500gm", "category": "Milk-Powder", "factor": 24, "dp": 330, "tp": 345, "mrp": 390},
+  {"code": "32744", "name": "Premium Ghee 100gm", "category": "Ghee", "factor": 36, "dp": 166, "tp": 176, "mrp": 205},
+  {"code": "32745", "name": "Premium Ghee 200gm", "category": "Ghee", "factor": 40, "dp": 325, "tp": 342, "mrp": 390},
+  {"code": "32746", "name": "Premium Ghee 400gm", "category": "Ghee", "factor": 24, "dp": 576, "tp": 605, "mrp": 670},
+  {"code": "32747", "name": "Premium Ghee 900gm", "category": "Ghee", "factor": 12, "dp": 1278, "tp": 1342, "mrp": 1450},
+  {"code": "32256", "name": "Black Pepper Powder 150gm Jar", "category": "Spice-Powder", "factor": 24, "dp": 350, "tp": 370, "mrp": 430},
+  {"code": "32259", "name": "Chilli Powder (16 Ana) 15Kg", "category": "Spice-Powder", "factor": 1, "dp": 5030, "tp": 5180, "mrp": 6000},
+  {"code": "45834", "name": "Chilli Powder 100gm", "category": "Spice-Powder", "factor": 96, "dp": 46, "tp": 48.77, "mrp": 75},
+  {"code": "32232", "name": "Chilli Powder 1kg", "category": "Spice-Powder", "factor": 10, "dp": 542.45, "tp": 575, "mrp": 665},
+  {"code": "31653", "name": "Chilli Powder 200gm", "category": "Spice-Powder", "factor": 50, "dp": 114.62, "tp": 121.5, "mrp": 145},
+  {"code": "32041", "name": "Chilli Powder 200gm Jar", "category": "Spice-Powder", "factor": 24, "dp": 130.66, "tp": 138.5, "mrp": 160},
+  {"code": "51283", "name": "Chilli Powder 500gm Pouch", "category": "Spice-Powder", "factor": 24, "dp": 280.19, "tp": 297, "mrp": 345},
+  {"code": "45830", "name": "Chilli Powder 50gm", "category": "Spice-Powder", "factor": 192, "dp": 30.9, "tp": 32.75, "mrp": 40},
+  {"code": "45836", "name": "Coriander Powder 100gm", "category": "Spice-Powder", "factor": 96, "dp": 33.52, "tp": 35.54, "mrp": 60},
+  {"code": "31679", "name": "Coriander Powder 200gm", "category": "Spice-Powder", "factor": 50, "dp": 89.62, "tp": 95, "mrp": 110},
+  {"code": "32239", "name": "Coriander Powder 200gm Jar", "category": "Spice-Powder", "factor": 24, "dp": 101.88, "tp": 108, "mrp": 125},
+  {"code": "32242", "name": "Coriander Powder 500gm", "category": "Spice-Powder", "factor": 20, "dp": 120, "tp": 128, "mrp": 145},
+  {"code": "45833", "name": "Coriander Powder 50gm", "category": "Spice-Powder", "factor": 192, "dp": 25.94, "tp": 27.5, "mrp": 32},
+  {"code": "45837", "name": "Cumin Seed  Powder 100gm", "category": "Spice-Powder", "factor": 96, "dp": 106.65, "tp": 113.08, "mrp": 160},
+  {"code": "34311", "name": "Cumin Seed  Powder 200gm", "category": "Spice-Powder", "factor": 50, "dp": 262.25, "tp": 278, "mrp": 310},
+  {"code": "32039", "name": "Cumin Seed  Powder 200gm jar", "category": "Spice-Powder", "factor": 24, "dp": 278.3, "tp": 295, "mrp": 330},
+  {"code": "45832", "name": "Cumin Seed  Powder 50gm", "category": "Spice-Powder", "factor": 168, "dp": 70.75, "tp": 75, "mrp": 85},
+  {"code": "33352", "name": "Garlic Paste 250gm", "category": "Spice-Powder", "factor": 24, "dp": 116.04, "tp": 123, "mrp": 150},
+  {"code": "32258", "name": "Garlic Powder 150gm Jar", "category": "Spice-Powder", "factor": 24, "dp": 56.53, "tp": 59.5, "mrp": 70},
+  {"code": "33353", "name": "Ginger Paste 250gm", "category": "Spice-Powder", "factor": 24, "dp": 172, "tp": 182.4, "mrp": 220},
+  {"code": "32257", "name": "Ginger Powder 130gm Jar", "category": "Spice-Powder", "factor": 24, "dp": 203, "tp": 215, "mrp": 250},
+  {"code": "32260", "name": "Turmeric Powder (16 Ana) 15Kg", "category": "Spice-Powder", "factor": 1, "dp": 3970, "tp": 4085, "mrp": 4500},
+  {"code": "45835", "name": "Turmeric Powder 100gm", "category": "Spice-Powder", "factor": 96, "dp": 39.99, "tp": 43.38, "mrp": 70},
+  {"code": "32231", "name": "Turmeric Powder 1kg", "category": "Spice-Powder", "factor": 10, "dp": 478.3, "tp": 507, "mrp": 580},
+  {"code": "31659", "name": "Turmeric Powder 200gm", "category": "Spice-Powder", "factor": 50, "dp": 106.6, "tp": 113, "mrp": 130},
+  {"code": "32040", "name": "Turmeric Powder 200gm Jar", "category": "Spice-Powder", "factor": 24, "dp": 116.04, "tp": 123, "mrp": 140},
+  {"code": "51284", "name": "Turmeric Powder 500gm", "category": "Spice-Powder", "factor": 24, "dp": 250, "tp": 265, "mrp": 310},
+  {"code": "45831", "name": "Turmeric Powder 50gm", "category": "Spice-Powder", "factor": 192, "dp": 28.53, "tp": 30.25, "mrp": 35},
+  {"code": "45825", "name": "BBQ Masala 50gm (Sheekh Kabab)", "category": "Spice-Mix", "factor": 12, "dp": 68, "tp": 72.08, "mrp": 85},
+  {"code": "45839", "name": "Beef Masala 20gm Foil", "category": "Spice-Mix", "factor": 144, "dp": 16.1, "tp": 17, "mrp": 20},
+  {"code": "45818", "name": "Biryani Masala 40gm", "category": "Spice-Mix", "factor": 12, "dp": 48, "tp": 50.88, "mrp": 60},
+  {"code": "45819", "name": "Bombay Biryani Masla 40gm", "category": "Spice-Mix", "factor": 12, "dp": 60, "tp": 63.6, "mrp": 75},
+  {"code": "45823", "name": "Borhani Masala 50gm", "category": "Spice-Mix", "factor": 12, "dp": 29.5, "tp": 31.5, "mrp": 40},
+  {"code": "45828", "name": "Chatpati Masala 45gm", "category": "Spice-Mix", "factor": 12, "dp": 36.79, "tp": 39, "mrp": 45},
+  {"code": "45840", "name": "Chicken Masala 20gm Foil", "category": "Spice-Mix", "factor": 144, "dp": 16.1, "tp": 17, "mrp": 20},
+  {"code": "45815", "name": "Chicken Masala Mix 100gm", "category": "Spice-Mix", "factor": 12, "dp": 76.65, "tp": 81.25, "mrp": 95},
+  {"code": "45816", "name": "Chicken Roast Masala 35gm", "category": "Spice-Mix", "factor": 12, "dp": 51.88, "tp": 55, "mrp": 65},
+  {"code": "45817", "name": "Firni Mix 150gm", "category": "Spice-Mix", "factor": 12, "dp": 57, "tp": 61, "mrp": 70},
+  {"code": "45826", "name": "Fish Masala 100gm", "category": "Spice-Mix", "factor": 12, "dp": 56, "tp": 59.36, "mrp": 70},
+  {"code": "45851", "name": "Fish Masala 20gm Foil", "category": "Spice-Mix", "factor": 144, "dp": 14.15, "tp": 15, "mrp": 18},
+  {"code": "48639", "name": "Garam Masala 15gm Foil Pack", "category": "Spice-Mix", "factor": 144, "dp": 28.53, "tp": 30.25, "mrp": 35},
+  {"code": "45822", "name": "Haleem Mix 200gm", "category": "Spice-Mix", "factor": 12, "dp": 59.8, "tp": 62.5, "mrp": 80},
+  {"code": "45824", "name": "Kabab Masala 50gm", "category": "Spice-Mix", "factor": 12, "dp": 70.75, "tp": 75, "mrp": 90},
+  {"code": "45820", "name": "Kacchi Biryani Mix 45gm", "category": "Spice-Mix", "factor": 12, "dp": 55.15, "tp": 58.5, "mrp": 70},
+  {"code": "45813", "name": "Meat Masala 100gm", "category": "Spice-Mix", "factor": 12, "dp": 79.25, "tp": 84, "mrp": 95},
+  {"code": "45838", "name": "Meat Masala 20gm Foil", "category": "Spice-Mix", "factor": 144, "dp": 16.1, "tp": 17, "mrp": 20},
+  {"code": "50261", "name": "Pran Chicken Stock Cube 20gm", "category": "Spice-Mix", "factor": 288, "dp": 17.45, "tp": 18.5, "mrp": 25},
+  {"code": "52277", "name": "PRAN Shader Masala 4gm Pouch", "category": "Spice-Mix", "factor": 720, "dp": 4, "tp": 4.25, "mrp": 5},
+  {"code": "34346", "name": "Shader Masala Combo Box  4gmx12pcs", "category": "Spice-Mix", "factor": 27, "dp": 48, "tp": 51, "mrp": 60},
+  {"code": "45814", "name": "Tehari Masala 40gm", "category": "Spice-Mix", "factor": 12, "dp": 45.88, "tp": 48.64, "mrp": 60},
+  {"code": "52401", "name": "Pran Golap Jam 1Kg Tin", "category": "RTE", "factor": 12, "dp": 320, "tp": 345, "mrp": 400},
+  {"code": "52543", "name": "Pran Quick Meal Gurer Halwa (Jaggery Sweet Suji halwa) 100g", "category": "RTE", "factor": 24, "dp": 90, "tp": 95, "mrp": 110},
+  {"code": "52540", "name": "Pran Quick Meal Masala Upma 80g", "category": "RTE", "factor": 24, "dp": 80.17, "tp": 85, "mrp": 100},
+  {"code": "52538", "name": "Pran Quick Meal Poha 80g", "category": "RTE", "factor": 24, "dp": 50.93, "tp": 54, "mrp": 65},
+  {"code": "52539", "name": "Pran Quick Meal Tok Mishti Poha 80g", "category": "RTE", "factor": 24, "dp": 50.93, "tp": 54, "mrp": 65},
+  {"code": "52541", "name": "Pran Quick Meal Upma 80g", "category": "RTE", "factor": 24, "dp": 80.12, "tp": 85, "mrp": 100},
+  {"code": "32328", "name": "Kernel Sunflower oil 1 ltr", "category": "Oil", "factor": 15, "dp": 334.9, "tp": 355, "mrp": 450},
+  {"code": "32330", "name": "Kernel Sunflower oil 5 ltr", "category": "Oil", "factor": 3, "dp": 1610, "tp": 1675, "mrp": 2200},
+  {"code": "32310", "name": "Pran Mustard Oil 1000ml", "category": "Oil", "factor": 12, "dp": 289.6, "tp": 307, "mrp": 340},
+  {"code": "32301", "name": "Pran Mustard Oil 16kg Tin", "category": "Oil", "factor": 1, "dp": 3220, "tp": 3260, "mrp": 3450},
+  {"code": "46880", "name": "Pran Mustard Oil 2000ml", "category": "Oil", "factor": 6, "dp": 555.65, "tp": 589, "mrp": 655},
+  {"code": "32306", "name": "Pran Mustard Oil 200ml", "category": "Oil", "factor": 24, "dp": 60.95, "tp": 64.6, "mrp": 75},
+  {"code": "32303", "name": "Pran Mustard Oil 250ml", "category": "Oil", "factor": 24, "dp": 76.4, "tp": 81, "mrp": 90},
+  {"code": "32302", "name": "Pran Mustard Oil 500ml", "category": "Oil", "factor": 24, "dp": 143.85, "tp": 152.5, "mrp": 170},
+  {"code": "32669", "name": "Pran Mustard Oil 5ltr", "category": "Oil", "factor": 4, "dp": 1050, "tp": 1080, "mrp": 1400},
+  {"code": "32309", "name": "Pran Mustard Oil 80ml", "category": "Oil", "factor": 48, "dp": 29.7, "tp": 31.5, "mrp": 35},
+  {"code": "51196", "name": "PRAN Super Palm Olein 1ltr Pouch", "category": "Oil", "factor": 16, "dp": 134, "tp": 138, "mrp": 150},
+  {"code": "34045", "name": "Pran Iodized Salt 1kg", "category": "Salt, Sugar, Atta, Maida", "factor": 25, "dp": 35.4, "tp": 36.4, "mrp": 42},
+  {"code": "34044", "name": "PRAN Salt 500gm", "category": "Salt, Sugar, Atta, Maida", "factor": 50, "dp": 18.2, "tp": 18.7, "mrp": 22},
+  {"code": "33031", "name": "PRAN Sugar 1kg", "category": "Salt, Sugar, Atta, Maida", "factor": 50, "dp": 122, "tp": 122, "mrp": 125},
+  {"code": "47891", "name": "Tasting Salt 100gm Pouch", "category": "Salt, Sugar, Atta, Maida", "factor": 96, "dp": 40.1, "tp": 42.5, "mrp": 50},
+  {"code": "52246", "name": "Tasting Salt 450gm Pouch", "category": "Salt, Sugar, Atta, Maida", "factor": 24, "dp": 150, "tp": 158, "mrp": 200},
+  {"code": "32931", "name": "Crystal Drinking Water 500ml", "category": "DW", "factor": 24, "dp": 9.19, "tp": 10.08, "mrp": 20},
+  {"code": "34591", "name": "Drinking Water 1000ml", "category": "DW", "factor": 12, "dp": 15.83, "tp": 17.4, "mrp": 30},
+  {"code": "31765", "name": "Drinking Water 1500ml", "category": "DW", "factor": 6, "dp": 20.32, "tp": 22.25, "mrp": 35},
+  {"code": "31768", "name": "Drinking Water 2000ml (AMCL)", "category": "DW", "factor": 6, "dp": 25, "tp": 27.5, "mrp": 40},
+  {"code": "31760", "name": "Drinking Water 2000ml (PBL)", "category": "DW", "factor": 6, "dp": 25, "tp": 27.5, "mrp": 40},
+  {"code": "31761", "name": "Drinking Water 250ml", "category": "DW", "factor": 24, "dp": 5.6, "tp": 6.15, "mrp": 10},
+  {"code": "50677", "name": "Drinking Water 250ml CUP", "category": "DW", "factor": 24, "dp": 3.55, "tp": 3.8, "mrp": 5},
+  {"code": "47093", "name": "Drinking Water 5000ml", "category": "DW", "factor": 4, "dp": 68, "tp": 75, "mrp": 90},
+  {"code": "31756", "name": "Drinking Water 500ml", "category": "DW", "factor": 24, "dp": 9.19, "tp": 10.08, "mrp": 20},
+  {"code": "31591", "name": "Drinking Water 500ml (AMCL)", "category": "DW", "factor": 24, "dp": 9.19, "tp": 10.08, "mrp": 20},
+  {"code": "33789", "name": "Braver Malt Beverage 250ml", "category": "CSD", "factor": 24, "dp": 24.15, "tp": 25.62, "mrp": 30},
+  {"code": "32537", "name": "Braver Malt Beverage 330ml", "category": "CSD", "factor": 24, "dp": 29.05, "tp": 30.55, "mrp": 35},
+  {"code": "33790", "name": "Braver Malt Beverage Can 250ml", "category": "CSD", "factor": 24, "dp": 39.06, "tp": 42, "mrp": 50},
+  {"code": "33784", "name": "Bulldozer Carbonated Beverage 250ml", "category": "CSD", "factor": 24, "dp": 20.8, "tp": 21.87, "mrp": 25},
+  {"code": "46421", "name": "Bulldozer Carbonated Beverage Can 250ml", "category": "CSD", "factor": 24, "dp": 38, "tp": 42, "mrp": 50},
+  {"code": "34742", "name": "Cheer Up 1000ml", "category": "CSD", "factor": 12, "dp": 57.39, "tp": 60.83, "mrp": 70},
+  {"code": "32530", "name": "Cheer Up 2000ml", "category": "CSD", "factor": 6, "dp": 94.34, "tp": 100, "mrp": 120},
+  {"code": "32529", "name": "Cheer Up 250ml", "category": "CSD", "factor": 24, "dp": 17.1, "tp": 18, "mrp": 20},
+  {"code": "32528", "name": "Cheer Up 500ml", "category": "CSD", "factor": 24, "dp": 33.5, "tp": 35.41, "mrp": 40},
+  {"code": "34793", "name": "Color Cola 250ml", "category": "CSD", "factor": 24, "dp": 17.1, "tp": 18, "mrp": 20},
+  {"code": "31453", "name": "Maxx Cola 1000ml", "category": "CSD", "factor": 12, "dp": 57.39, "tp": 60.83, "mrp": 70},
+  {"code": "31491", "name": "Maxx Cola 250ml", "category": "CSD", "factor": 24, "dp": 17.1, "tp": 18, "mrp": 20},
+  {"code": "31456", "name": "Maxx Cola 500ml", "category": "CSD", "factor": 24, "dp": 33.5, "tp": 35.41, "mrp": 40},
+  {"code": "32934", "name": "ODY Orange Drink 250ml", "category": "CSD", "factor": 24, "dp": 17.1, "tp": 18, "mrp": 20},
+  {"code": "33759", "name": "OSCAR  Malt Beverage (Lemon) 330ml", "category": "CSD", "factor": 24, "dp": 29.05, "tp": 30.55, "mrp": 35},
+  {"code": "33762", "name": "OSCAR  Malt Beverage 330 ml", "category": "CSD", "factor": 24, "dp": 29.05, "tp": 30.55, "mrp": 35},
+  {"code": "46018", "name": "OSCAR  Malt Beverage Classic Can 250ml", "category": "CSD", "factor": 24, "dp": 33.7, "tp": 36, "mrp": 40},
+  {"code": "33761", "name": "OSCAR Malt Beverage 250 ml", "category": "CSD", "factor": 24, "dp": 24.15, "tp": 25.62, "mrp": 30},
+  {"code": "31278", "name": "Power Carbonated Bevarage 250ml", "category": "CSD", "factor": 24, "dp": 20.8, "tp": 21.87, "mrp": 25},
+  {"code": "34763", "name": "Power Carbonated Bevarage Can 250ml", "category": "CSD", "factor": 24, "dp": 38, "tp": 42, "mrp": 50},
+  {"code": "52468", "name": "Power Energy Drinks 200ml", "category": "CSD", "factor": 24, "dp": 17.12, "tp": 18, "mrp": 20},
+  {"code": "47497", "name": "Pran Lemon 400ml", "category": "CSD", "factor": 24, "dp": 24, "tp": 25, "mrp": 30},
+  {"code": "31452", "name": "Pran Up (Pet) 1000ml", "category": "CSD", "factor": 12, "dp": 57.39, "tp": 60.83, "mrp": 70},
+  {"code": "34892", "name": "Pran Up (Pet) 2000ml", "category": "CSD", "factor": 6, "dp": 94.34, "tp": 100, "mrp": 120},
+  {"code": "31475", "name": "Pran UP (Pet) 250ml", "category": "CSD", "factor": 24, "dp": 17.1, "tp": 18, "mrp": 20},
+  {"code": "31455", "name": "Pran Up (Pet) 500ml", "category": "CSD", "factor": 24, "dp": 33.5, "tp": 35.41, "mrp": 40},
+  {"code": "34516", "name": "Tango Clear Lemon 250ml", "category": "CSD", "factor": 24, "dp": 17.1, "tp": 18, "mrp": 20},
+  {"code": "31460", "name": "Tango Orange Drink 1000ml", "category": "CSD", "factor": 12, "dp": 57.39, "tp": 60.83, "mrp": 70},
+  {"code": "31458", "name": "Tango Orange Drink 250ml", "category": "CSD", "factor": 24, "dp": 17.1, "tp": 18, "mrp": 20},
+  {"code": "31459", "name": "Tango Orange Drink 500ml", "category": "CSD", "factor": 24, "dp": 28.1, "tp": 29.9, "mrp": 35},
+  {"code": "47428", "name": "Apple Fizz 250ml", "category": "Juice-PET & CAN", "factor": 24, "dp": 20.76, "tp": 21.88, "mrp": 25},
+  {"code": "31556", "name": "Drinko Float Litchi Drink 250ml", "category": "Juice-PET & CAN", "factor": 24, "dp": 23.48, "tp": 25, "mrp": 30},
+  {"code": "45697", "name": "Drinko Float Mango Drink 250ml", "category": "Juice-PET & CAN", "factor": 24, "dp": 23.48, "tp": 25, "mrp": 30},
+  {"code": "51149", "name": "Drinko Float Orange Drink 250ml", "category": "Juice-PET & CAN", "factor": 24, "dp": 23.48, "tp": 25, "mrp": 30},
+  {"code": "45698", "name": "Drinko Float Pineapple Drink 250ml", "category": "Juice-PET & CAN", "factor": 24, "dp": 23.48, "tp": 25, "mrp": 30},
+  {"code": "45699", "name": "Drinko Float Stawberry Drink 250ml", "category": "Juice-PET & CAN", "factor": 24, "dp": 23.48, "tp": 25, "mrp": 30},
+  {"code": "31282", "name": "Frooto Mango Fruit Drink 1000ml", "category": "Juice-PET & CAN", "factor": 12, "dp": 67.5, "tp": 72.5, "mrp": 90},
+  {"code": "34790", "name": "Frooto Mango Fruit Drink 200ml", "category": "Juice-PET & CAN", "factor": 24, "dp": 16.67, "tp": 17.71, "mrp": 20},
+  {"code": "31281", "name": "Frooto Mango Fruit Drink 250ml", "category": "Juice-PET & CAN", "factor": 24, "dp": 19.8, "tp": 21.04, "mrp": 25},
+  {"code": "31286", "name": "Frooto Mango Fruit Drink 500ml", "category": "Juice-PET & CAN", "factor": 24, "dp": 36.67, "tp": 38.75, "mrp": 50},
+  {"code": "31017", "name": "Litchi Drink 150ml", "category": "Juice-PET & CAN", "factor": 72, "dp": 7.93, "tp": 8, "mrp": 10},
+  {"code": "31021", "name": "Mango Fruit Drink  (Glass Bottle) 250ml", "category": "Juice-PET & CAN", "factor": 24, "dp": 13, "tp": 15, "mrp": 25},
+  {"code": "33770", "name": "Mango Fruit Drink (Pet) 250ml", "category": "Juice-PET & CAN", "factor": 24, "dp": 19.8, "tp": 21.04, "mrp": 25},
+  {"code": "31531", "name": "Mango Fruit Drink 250ml Can (Lavila)", "category": "Juice-PET & CAN", "factor": 24, "dp": 38, "tp": 40, "mrp": 50},
+  {"code": "33776", "name": "Pran Fruitix Mango Fruit Drink (Pet) 1000ml", "category": "Juice-PET & CAN", "factor": 12, "dp": 67.5, "tp": 72.5, "mrp": 90},
+  {"code": "57052", "name": "PRAN Pomegranate Fruit Drink 250ml Can", "category": "Juice-PET & CAN", "factor": 24, "dp": 38, "tp": 40, "mrp": 50},
+  {"code": "39561", "name": "PRAN Tamarind Drink 150ml Can", "category": "Juice-PET & CAN", "factor": 24, "dp": 38, "tp": 40, "mrp": 50},
+  {"code": "31548", "name": "Sundrop Mango Fruit Drink (Pet) 1000ml", "category": "Juice-PET & CAN", "factor": 12, "dp": 67.5, "tp": 72.5, "mrp": 90},
+  {"code": "31546", "name": "Sundrop Mango Fruit Drink (Pet) 250ml", "category": "Juice-PET & CAN", "factor": 24, "dp": 19.8, "tp": 21.04, "mrp": 25},
+  {"code": "31547", "name": "Sundrop Mango Fruit Drink (Pet) 500ml", "category": "Juice-PET & CAN", "factor": 24, "dp": 36.67, "tp": 38.75, "mrp": 50},
+  {"code": "34540", "name": "Pran Lassi 200ml", "category": "Lassi", "factor": 24, "dp": 16.78, "tp": 17.75, "mrp": 20},
+  {"code": "31263", "name": "Pran Lassi 200ml Tetra Pack", "category": "Lassi", "factor": 48, "dp": 20.68, "tp": 21.88, "mrp": 25},
+  {"code": "48892", "name": "Pran Lassi 250ml pet", "category": "Lassi", "factor": 24, "dp": 23.48, "tp": 25, "mrp": 30},
+  {"code": "52590", "name": "PRAN Flavored Milk Badam 200ml", "category": "Milk-Drink", "factor": 24, "dp": 28.5, "tp": 30.35, "mrp": 35},
+  {"code": "52524", "name": "PRAN Flavored Milk Chocolate 200ml", "category": "Milk-Drink", "factor": 24, "dp": 28.5, "tp": 30.35, "mrp": 35},
+  {"code": "52596", "name": "PRAN Flavored Milk Kulfi 200ml", "category": "Milk-Drink", "factor": 24, "dp": 28.5, "tp": 30.35, "mrp": 35},
+  {"code": "50273", "name": "Pran Mango Milk Drink 180ml", "category": "Milk-Drink", "factor": 48, "dp": 24.3, "tp": 26, "mrp": 30},
+  {"code": "31586", "name": "Frooto Juice Pack Tetra 125ml", "category": "Juice-Tetra", "factor": 80, "dp": 9.4, "tp": 10, "mrp": 12},
+  {"code": "31178", "name": "Fruit Drink Mango 250ml (Combi Tetra)", "category": "Juice-Tetra", "factor": 48, "dp": 18.7, "tp": 20, "mrp": 25},
+  {"code": "31745", "name": "Joy Fruit Drink Mango 200ml Tetra", "category": "Juice-Tetra", "factor": 48, "dp": 15, "tp": 16, "mrp": 20},
+  {"code": "31121", "name": "Junior Mango Fruit Drink 125ml", "category": "Juice-Tetra", "factor": 80, "dp": 9.4, "tp": 10, "mrp": 12},
+  {"code": "31124", "name": "Junior Mixed Fruit Drink 125ml", "category": "Juice-Tetra", "factor": 80, "dp": 9.4, "tp": 10, "mrp": 12},
+  {"code": "45692", "name": "Mango Fruit Drink Tetra Pack 1000ml", "category": "Juice-Tetra", "factor": 12, "dp": 64.5, "tp": 68.25, "mrp": 80},
+  {"code": "31179", "name": "Mango Fruit Drink Tetra Pack 200ml", "category": "Juice-Tetra", "factor": 48, "dp": 15, "tp": 16, "mrp": 20},
+  {"code": "31002", "name": "Mango Fruit Drink Tetra Pack 250ml", "category": "Juice-Tetra", "factor": 48, "dp": 18.7, "tp": 20, "mrp": 25},
+  {"code": "33479", "name": "PRAN Fruit Drink Pomegranate 1000ml  Tetra", "category": "Juice-Tetra", "factor": 12, "dp": 80, "tp": 84.5, "mrp": 100},
+  {"code": "52249", "name": "AktivPlus Electrolyte Drink Lemon 200ml", "category": "Juice-Tetra", "factor": 24, "dp": 22.5, "tp": 24, "mrp": 30},
+  {"code": "52250", "name": "AktivPlus Electrolyte Drink Orange 200ml", "category": "Juice-Tetra", "factor": 24, "dp": 22.5, "tp": 24, "mrp": 30},
+  {"code": "33490", "name": "Latina 100% Juice Apple 1000ml", "category": "Juice-Tetra-Latina", "factor": 12, "dp": 215, "tp": 230, "mrp": 285},
+  {"code": "33492", "name": "Latina 100% Juice Mango 1000ml", "category": "Juice-Tetra-Latina", "factor": 12, "dp": 215, "tp": 230, "mrp": 285},
+  {"code": "33493", "name": "Latina 100% Juice Orange 1000ml", "category": "Juice-Tetra-Latina", "factor": 12, "dp": 215, "tp": 230, "mrp": 285},
+  {"code": "33435", "name": "Chicken Corn Soup- 4 Pcs Container", "category": "Soup, Koffee", "factor": 24, "dp": 112, "tp": 119, "mrp": 140},
+  {"code": "48091", "name": "Kofi House 2in1 Suger Free Coffee 800gm", "category": "Soup, Koffee", "factor": 8, "dp": 630, "tp": 670, "mrp": 700},
+  {"code": "52475", "name": "Kofi house 3in1 14gm (50pcs pack)", "category": "Soup, Koffee", "factor": 800, "dp": 8.55, "tp": 9, "mrp": 10},
+  {"code": "34730", "name": "Kofi House 3in1 Instant Coffee 14gm", "category": "Soup, Koffee", "factor": 400, "dp": 10.26, "tp": 10.8, "mrp": 12},
+  {"code": "32091", "name": "Kofi House 3in1 Instant Coffee 1kg", "category": "Soup, Koffee", "factor": 8, "dp": 470, "tp": 500, "mrp": 600},
+  {"code": "33795", "name": "Kofi House Raw Jar 100gm", "category": "Soup, Koffee", "factor": 12, "dp": 385, "tp": 404, "mrp": 440},
+  {"code": "33436", "name": "Thai Soup 4 Pcs Container", "category": "Soup, Koffee", "factor": 24, "dp": 112, "tp": 119, "mrp": 140},
+  {"code": "31912", "name": "Orange Plus Powder Drinks 200gm", "category": "Juice-Others", "factor": 30, "dp": 75, "tp": 80, "mrp": 100},
+  {"code": "31163", "name": "Ping Pong Pop 45pcs", "category": "Juice-Others", "factor": 270, "dp": 4.02, "tp": 4.25, "mrp": 5},
+  {"code": "34255", "name": "PRAN Glucose D 200gm box", "category": "Juice-Others", "factor": 18, "dp": 62, "tp": 66, "mrp": 80},
+  {"code": "34248", "name": "PRAN Glucose D 400gm box", "category": "Juice-Others", "factor": 12, "dp": 115, "tp": 125, "mrp": 150},
+  {"code": "51259", "name": "PRAN Litchi 125ml", "category": "Juice-Others", "factor": 24, "dp": 7.93, "tp": 8.5, "mrp": 10},
+  {"code": "51260", "name": "PRAN LitchiGo 125ml", "category": "Juice-Others", "factor": 24, "dp": 7.93, "tp": 8.5, "mrp": 10},
+  {"code": "51142", "name": "Pran Robo 60ml", "category": "Juice-Others", "factor": 144, "dp": 3.8, "tp": 4, "mrp": 5},
+  {"code": "47580", "name": "Bisk Club Cashew Nut (Family Pack)", "category": "Biscuit", "factor": 6, "dp": 31.8, "tp": 33.5, "mrp": 40},
+  {"code": "50531", "name": "Bisk Club Egg Biscuits Medium (Jar)", "category": "Biscuit", "factor": 12, "dp": 75, "tp": 80, "mrp": 100},
+  {"code": "51392", "name": "Bisk Club Fruit Fun Chocolate (Family Pack)", "category": "Biscuit", "factor": 12, "dp": 31.3, "tp": 33.33, "mrp": 40},
+  {"code": "51374", "name": "Bisk Club Fruit Fun Chocolate Cream Biscuit", "category": "Biscuit", "factor": 36, "dp": 8, "tp": 8.5, "mrp": 10},
+  {"code": "51395", "name": "Bisk Club Fruit Fun Pineapple Biscuit (Family Pack)", "category": "Biscuit", "factor": 12, "dp": 31.3, "tp": 33.33, "mrp": 40},
+  {"code": "51003", "name": "Bisk Club Hatrick Chocolate & Milk Biscuit", "category": "Biscuit", "factor": 72, "dp": 4.04, "tp": 4.25, "mrp": 5},
+  {"code": "45583", "name": "Bisk Club Kheer Cookies (Family Pack)", "category": "Biscuit", "factor": 6, "dp": 52.5, "tp": 56, "mrp": 70},
+  {"code": "52121", "name": "Bisk Club Lexus Biscuit", "category": "Biscuit", "factor": 36, "dp": 15.5, "tp": 16.5, "mrp": 20},
+  {"code": "47673", "name": "Bisk Club Lexus Biscuit 10 Pcs (Family Pack)", "category": "Biscuit", "factor": 10, "dp": 75, "tp": 80, "mrp": 100},
+  {"code": "51353", "name": "Bisk Club Mellow Chocolate Biscuit", "category": "Biscuit", "factor": 36, "dp": 8, "tp": 8.5, "mrp": 10},
+  {"code": "52123", "name": "Bisk Club Mellow Orange 8 pcs Family Pack", "category": "Biscuit", "factor": 8, "dp": 39.62, "tp": 42, "mrp": 50},
+  {"code": "51399", "name": "Bisk Club Mellow Orange Biscuit", "category": "Biscuit", "factor": 36, "dp": 8, "tp": 8.5, "mrp": 10},
+  {"code": "51376", "name": "Bisk Club Milkies Biscuit", "category": "Biscuit", "factor": 36, "dp": 8, "tp": 8.5, "mrp": 10},
+  {"code": "51364", "name": "Bisk Club Nice Biscuit", "category": "Biscuit", "factor": 72, "dp": 4.04, "tp": 4.25, "mrp": 5},
+  {"code": "52124", "name": "Bisk Club Orange Cream Biscuit", "category": "Biscuit", "factor": 36, "dp": 8, "tp": 8.5, "mrp": 10},
+  {"code": "47644", "name": "Bisk Club Rusk Premium Bake (Family Pack)", "category": "Biscuit", "factor": 6, "dp": 52.09, "tp": 56, "mrp": 70},
+  {"code": "51356", "name": "Bisk Club Salty Salted Biscuit 95gm", "category": "Biscuit", "factor": 24, "dp": 15.5, "tp": 16.5, "mrp": 20},
+  {"code": "52134", "name": "Bisk Club Shero Biscuit", "category": "Biscuit", "factor": 24, "dp": 22.43, "tp": 24, "mrp": 30},
+  {"code": "51358", "name": "Bisk Club Sugar Free Biscuit 180 gm", "category": "Biscuit", "factor": 12, "dp": 56.86, "tp": 60.84, "mrp": 75},
+  {"code": "52110", "name": "Champion Chocolate Coated Biscuit", "category": "Biscuit", "factor": 24, "dp": 11.25, "tp": 12, "mrp": 15},
+  {"code": "52125", "name": "Fit Cracker (Milk Flavour) Big", "category": "Biscuit", "factor": 12, "dp": 27.2, "tp": 29, "mrp": 35},
+  {"code": "52114", "name": "Fit Cracker (Milk Flavour) Medium Pack", "category": "Biscuit", "factor": 36, "dp": 15.5, "tp": 16.5, "mrp": 20},
+  {"code": "52113", "name": "Fit Cracker (Pizza Flavour) Small Pack", "category": "Biscuit", "factor": 36, "dp": 15.5, "tp": 16.5, "mrp": 20},
+  {"code": "51300", "name": "Fit Crackers (Coconut) Biscuit", "category": "Biscuit", "factor": 36, "dp": 15.5, "tp": 16.5, "mrp": 20},
+  {"code": "51378", "name": "Fit Crackers (Masala Flavour)", "category": "Biscuit", "factor": 36, "dp": 15.5, "tp": 16.5, "mrp": 20},
+  {"code": "52132", "name": "Fit Crackers (Masala Flavour) Small Pack", "category": "Biscuit", "factor": 48, "dp": 11.25, "tp": 12, "mrp": 15},
+  {"code": "32482", "name": "Fit Crackers Biscuit (Masala) 60 gm", "category": "Biscuit", "factor": 24, "dp": 15.5, "tp": 16.5, "mrp": 20},
+  {"code": "52117", "name": "Oliver Delite Crackers Biscuit", "category": "Biscuit", "factor": 36, "dp": 8, "tp": 8.5, "mrp": 10},
+  {"code": "51112", "name": "Pran Butter Delight Biscuit 70gm", "category": "Biscuit", "factor": 96, "dp": 15.5, "tp": 16.5, "mrp": 20},
+  {"code": "52130", "name": "Pran Delight Pineapple Cream Biscuit", "category": "Biscuit", "factor": 36, "dp": 8, "tp": 8.5, "mrp": 10},
+  {"code": "51111", "name": "Pran Peanut Biscuit 70gm", "category": "Biscuit", "factor": 96, "dp": 15.5, "tp": 16.5, "mrp": 20},
+  {"code": "46257", "name": "Pran Potata Spicy Biscuit 100 gm", "category": "Biscuit", "factor": 12, "dp": 23.5, "tp": 25, "mrp": 30},
+  {"code": "51372", "name": "Pran Potata Spicy Biscuit 100gm", "category": "Biscuit", "factor": 24, "dp": 27.2, "tp": 29, "mrp": 35},
+  {"code": "51373", "name": "Pran Potata Spicy Biscuit 50gm", "category": "Biscuit", "factor": 36, "dp": 15.5, "tp": 16.5, "mrp": 20},
+  {"code": "52146", "name": "Pran Potata Spicy Biscuit Box", "category": "Biscuit", "factor": 8, "dp": 112.5, "tp": 120, "mrp": 144},
+  {"code": "45875", "name": "Bisk Club Booster Cookies (Family Pack)", "category": "Biscuit - Cookies", "factor": 6, "dp": 52.5, "tp": 56, "mrp": 70},
+  {"code": "45582", "name": "Bisk Club Butter Cookies (Family Pack)", "category": "Biscuit - Cookies", "factor": 6, "dp": 52.5, "tp": 56, "mrp": 70},
+  {"code": "45885", "name": "BakeMaster Delight Toast 250 gm", "category": "Biscuit-Toast & Dry Cake", "factor": 12, "dp": 52, "tp": 55, "mrp": 65},
+  {"code": "51139", "name": "BakeMaster Special Toast 250 gm", "category": "Biscuit-Toast & Dry Cake", "factor": 12, "dp": 52, "tp": 55, "mrp": 65},
+  {"code": "46467", "name": "Bisco Dry Cake 40gm (2pcs)", "category": "Biscuit-Toast & Dry Cake", "factor": 48, "dp": 8, "tp": 8.5, "mrp": 10},
+  {"code": "51385", "name": "Bisk Club Dry Cake 350gm", "category": "Biscuit-Toast & Dry Cake", "factor": 6, "dp": 112.25, "tp": 120, "mrp": 150},
+  {"code": "32487", "name": "Garlic Toast 250gm", "category": "Biscuit-Toast & Dry Cake", "factor": 6, "dp": 38, "tp": 40, "mrp": 45},
+  {"code": "33054", "name": "Pran Delight Ghee Toast 250gm", "category": "Biscuit-Toast & Dry Cake", "factor": 12, "dp": 56, "tp": 59.5, "mrp": 70},
+  {"code": "48405", "name": "PRAN Delight Tea Toast  400gm", "category": "Biscuit-Toast & Dry Cake", "factor": 12, "dp": 56, "tp": 59.5, "mrp": 70},
+  {"code": "33056", "name": "Pran Delight Toast 250gm", "category": "Biscuit-Toast & Dry Cake", "factor": 12, "dp": 56, "tp": 59.5, "mrp": 70},
+  {"code": "33062", "name": "Pran Dry Cake 160gm", "category": "Biscuit-Toast & Dry Cake", "factor": 12, "dp": 60, "tp": 64, "mrp": 75},
+  {"code": "33061", "name": "Pran Dry Cake 350gm", "category": "Biscuit-Toast & Dry Cake", "factor": 6, "dp": 112.5, "tp": 120, "mrp": 150},
+  {"code": "52429", "name": "PRAN Garlic Toast 200 gm", "category": "Biscuit-Toast & Dry Cake", "factor": 12, "dp": 37.6, "tp": 40, "mrp": 50},
+  {"code": "32416", "name": "PRAN Special  Toast Family Pack 200gm", "category": "Biscuit-Toast & Dry Cake", "factor": 6, "dp": 45, "tp": 48, "mrp": 60},
+  {"code": "33060", "name": "Pran special Dry Cake (40 gm) 2 pcs", "category": "Biscuit-Toast & Dry Cake", "factor": 48, "dp": 8, "tp": 8.5, "mrp": 10},
+  {"code": "32512", "name": "PRAN Toast Soft & Crunchy Family Pack", "category": "Biscuit-Toast & Dry Cake", "factor": 6, "dp": 52.09, "tp": 56, "mrp": 70},
+  {"code": "32470", "name": "Sweet Toast 180gm", "category": "Biscuit-Toast & Dry Cake", "factor": 12, "dp": 37.5, "tp": 40, "mrp": 50},
+  {"code": "48475", "name": "Wonder Kids Panda & Dora Mia", "category": "Bread & Cake", "factor": 24, "dp": 75.2, "tp": 80, "mrp": 100},
+  {"code": "33697", "name": "WONDER Muffin Cake", "category": "Bread & Cake", "factor": 72, "dp": 8, "tp": 8.5, "mrp": 10},
+  {"code": "34625", "name": "Wonder Muffin Cake (20 pcs ATC)", "category": "Bread & Cake", "factor": 8, "dp": 165, "tp": 175, "mrp": 200},
+  {"code": "34716", "name": "Wonder Smile Vanilla Cake Chocolate Cream", "category": "Bread & Cake", "factor": 48, "dp": 11.6, "tp": 12.5, "mrp": 15},
+  {"code": "45180", "name": "Jaggy Wafer", "category": "Biscuit-Wafer", "factor": 240, "dp": 4, "tp": 4.25, "mrp": 5},
+  {"code": "32518", "name": "Mama Creamy Crunchy Chocolate Wafer 110 gm", "category": "Biscuit-Wafer", "factor": 36, "dp": 26.5, "tp": 28.5, "mrp": 35},
+  {"code": "32475", "name": "Mama Creamy Crunchy Strawberry Wafer 110 gm", "category": "Biscuit-Wafer", "factor": 36, "dp": 26.5, "tp": 28.5, "mrp": 35},
+  {"code": "50515", "name": "Mama Roll Wafer 250 gm Jar", "category": "Biscuit-Wafer", "factor": 12, "dp": 56.1, "tp": 60, "mrp": 70},
+  {"code": "50553", "name": "Mama Roll Wafer Chocolate 13 gm", "category": "Biscuit-Wafer", "factor": 12, "dp": 75, "tp": 80, "mrp": 100},
+  {"code": "46252", "name": "Mama Wafer Chocolate Flavored 30 gm", "category": "Biscuit-Wafer", "factor": 80, "dp": 8, "tp": 8.5, "mrp": 10},
+  {"code": "32435", "name": "Mama Wafer Milk 18 gm ATC", "category": "Biscuit-Wafer", "factor": 72, "dp": 4.04, "tp": 4.25, "mrp": 5},
+  {"code": "31350", "name": "Mango Bar 14gm (10pcs Poly)", "category": "Bar-Mango, Peanut & Seasme", "factor": 400, "dp": 8, "tp": 8.5, "mrp": 10},
+  {"code": "31340", "name": "Mango Bar 14gm (30pcs Box)", "category": "Bar-Mango, Peanut & Seasme", "factor": 360, "dp": 8, "tp": 8.5, "mrp": 10},
+  {"code": "31383", "name": "Mango Bar 14gm (30pcs Jar)", "category": "Bar-Mango, Peanut & Seasme", "factor": 360, "dp": 8, "tp": 8.5, "mrp": 10},
+  {"code": "51067", "name": "Peanut Bar 10gm (40pcs Jar)", "category": "Bar-Mango, Peanut & Seasme", "factor": 480, "dp": 3.86, "tp": 4.1, "mrp": 5},
+  {"code": "31298", "name": "Peanut Bar 30gm (24pcs Box)", "category": "Bar-Mango, Peanut & Seasme", "factor": 288, "dp": 7.6, "tp": 8.1, "mrp": 10},
+  {"code": "52271", "name": "PRAN Choco Peanut Bar 25gm x 24 Pcs Jar", "category": "Bar-Mango, Peanut & Seasme", "factor": 288, "dp": 15.2, "tp": 16, "mrp": 20},
+  {"code": "33363", "name": "Run Energy Bar", "category": "Bar-Mango, Peanut & Seasme", "factor": 144, "dp": 15, "tp": 16, "mrp": 20},
+  {"code": "45279", "name": "Babylon 8gm (26pcs box)", "category": "Chocolate", "factor": 312, "dp": 4, "tp": 4.25, "mrp": 5},
+  {"code": "48879", "name": "Chocolord  Double Twist - 16 Pcs Gift Box", "category": "Chocolate", "factor": 24, "dp": 172.64, "tp": 183, "mrp": 220},
+  {"code": "50510", "name": "Chocolord  Umbrella - 24 Pcs Jar", "category": "Chocolate", "factor": 192, "dp": 18.86, "tp": 20, "mrp": 25},
+  {"code": "48416", "name": "Chocolord 55 gm 4pcs Gift Box", "category": "Chocolate", "factor": 30, "dp": 150.95, "tp": 160, "mrp": 200},
+  {"code": "45278", "name": "Chocolord Bar 12.5gm - 24 Pcs box", "category": "Chocolate", "factor": 576, "dp": 8.01, "tp": 8.5, "mrp": 10},
+  {"code": "48063", "name": "Chocolord Bar 31gm  - 4pcs Gift box", "category": "Chocolate", "factor": 48, "dp": 75.47, "tp": 80, "mrp": 100},
+  {"code": "48415", "name": "Chocolord Bar 31gm - 12pcs Container", "category": "Chocolate", "factor": 288, "dp": 20.55, "tp": 22, "mrp": 30},
+  {"code": "48417", "name": "Chocolord Double Twist 30 Pcs Gift Box", "category": "Chocolate", "factor": 12, "dp": 273.59, "tp": 290, "mrp": 350},
+  {"code": "48498", "name": "Chocolord DoubleTwist - Stand Pack", "category": "Chocolate", "factor": 18, "dp": 188, "tp": 200, "mrp": 250},
+  {"code": "50594", "name": "Chocolord Lolly Pop - 24 Pcs Jar", "category": "Chocolate", "factor": 288, "dp": 7.9, "tp": 8.3, "mrp": 10},
+  {"code": "50500", "name": "Chocolord Single Twist - 26  Pcs Gft Box", "category": "Chocolate", "factor": 12, "dp": 273.58, "tp": 290, "mrp": 350},
+  {"code": "51271", "name": "Divino Chocolate 180gm Box", "category": "Chocolate", "factor": 20, "dp": 188, "tp": 200, "mrp": 250},
+  {"code": "50260", "name": "Divino Chocolate 25pcs box", "category": "Chocolate", "factor": 300, "dp": 7.55, "tp": 8, "mrp": 10},
+  {"code": "52303", "name": "Divino Chocolate 30pcs jar", "category": "Chocolate", "factor": 450, "dp": 7.55, "tp": 8, "mrp": 10},
+  {"code": "51017", "name": "Divino Chocolate Little Angel", "category": "Chocolate", "factor": 20, "dp": 116, "tp": 123, "mrp": 160},
+  {"code": "50669", "name": "Divino Smile Box", "category": "Chocolate", "factor": 20, "dp": 165, "tp": 176, "mrp": 220},
+  {"code": "45173", "name": "Éclair Gift box Licorice flavor", "category": "Chocolate", "factor": 30, "dp": 82.72, "tp": 88, "mrp": 130},
+  {"code": "52270", "name": "PRAN Chocolord Milk Bar 12.5g 20pcs", "category": "Chocolate", "factor": 480, "dp": 7.9, "tp": 8.3, "mrp": 10},
+  {"code": "33210", "name": "PRAN Éclair Gift box", "category": "Chocolate", "factor": 24, "dp": 65.8, "tp": 70, "mrp": 90},
+  {"code": "48443", "name": "Sixers 15gm - 12pcs box", "category": "Chocolate", "factor": 144, "dp": 7.55, "tp": 8, "mrp": 10},
+  {"code": "45171", "name": "Sixers 15gm - 25pcs box", "category": "Chocolate", "factor": 300, "dp": 7.55, "tp": 8, "mrp": 10},
+  {"code": "47310", "name": "Sixers 30 gm", "category": "Chocolate", "factor": 240, "dp": 14, "tp": 15, "mrp": 20},
+  {"code": "48478", "name": "Treat Celebration Pack", "category": "Chocolate", "factor": 12, "dp": 165, "tp": 176, "mrp": 220},
+  {"code": "48800", "name": "Treat Chocolate Cute Box", "category": "Chocolate", "factor": 40, "dp": 52.64, "tp": 56, "mrp": 70},
+  {"code": "50555", "name": "Treat Chocolate Family Pack 220gm - 30pcs box", "category": "Chocolate", "factor": 30, "dp": 150, "tp": 160, "mrp": 200},
+  {"code": "50460", "name": "Treat Chocolate Oval Gift Box 140gm - 12pcs box", "category": "Chocolate", "factor": 12, "dp": 122, "tp": 132, "mrp": 190},
+  {"code": "45220", "name": "Treat Chocolate Sweet Heart", "category": "Chocolate", "factor": 12, "dp": 122, "tp": 132, "mrp": 190},
+  {"code": "48414", "name": "Treat Coffee Chocolate Bar", "category": "Chocolate", "factor": 240, "dp": 14, "tp": 15, "mrp": 20},
+  {"code": "31632", "name": "Treat Dairy Milk 12.5gm", "category": "Chocolate", "factor": 216, "dp": 8, "tp": 8.5, "mrp": 10},
+  {"code": "33188", "name": "Treat Dairy Milk 12.5gm - 30pcs Jar", "category": "Chocolate", "factor": 360, "dp": 8, "tp": 8.5, "mrp": 10},
+  {"code": "45373", "name": "Treat Éclair Gift box", "category": "Chocolate", "factor": 24, "dp": 65.8, "tp": 70, "mrp": 90},
+  {"code": "47281", "name": "Treat Gold Chocolate Bar", "category": "Chocolate", "factor": 432, "dp": 4, "tp": 4.25, "mrp": 5},
+  {"code": "46340", "name": "Treat Milky Bar 15 gm", "category": "Chocolate", "factor": 216, "dp": 8, "tp": 8.5, "mrp": 10},
+  {"code": "47747", "name": "Treat Twist Chocolate", "category": "Chocolate", "factor": 240, "dp": 4, "tp": 4.25, "mrp": 5},
+  {"code": "45207", "name": "Treat Twist Chocolate 75pcs Jar", "category": "Chocolate", "factor": 450, "dp": 4, "tp": 4.25, "mrp": 5},
+  {"code": "47797", "name": "Treat Yummy Mini Love box", "category": "Chocolate", "factor": 30, "dp": 65.8, "tp": 70, "mrp": 90},
+  {"code": "50463", "name": "Treat Yummy Octagonal box", "category": "Chocolate", "factor": 24, "dp": 82.72, "tp": 88, "mrp": 110},
+  {"code": "33738", "name": "Treat Yummy Round box", "category": "Chocolate", "factor": 12, "dp": 156.24, "tp": 168, "mrp": 240},
+  {"code": "32173", "name": "Chcobean Tube 40 gm", "category": "Candy, Cho, Gum, Lichi", "factor": 120, "dp": 18.9, "tp": 20, "mrp": 25},
+  {"code": "34404", "name": "Chocobean Ball Toy - 9 Pcs Jar", "category": "Candy, Cho, Gum, Lichi", "factor": 54, "dp": 37.7, "tp": 40, "mrp": 50},
+  {"code": "34392", "name": "Chocobean Feeder Toy - 35 gm", "category": "Candy, Cho, Gum, Lichi", "factor": 120, "dp": 22.64, "tp": 24, "mrp": 30},
+  {"code": "47792", "name": "Fix candy", "category": "Candy, Cho, Gum, Lichi", "factor": 56, "dp": 37.5, "tp": 40, "mrp": 50},
+  {"code": "31233", "name": "Fruit Magic 18pcs Pouch", "category": "Candy, Cho, Gum, Lichi", "factor": 432, "dp": 2.25, "tp": 2.39, "mrp": 3},
+  {"code": "32170", "name": "Gems 11gm (12pcs chain)", "category": "Candy, Cho, Gum, Lichi", "factor": 288, "dp": 4, "tp": 4.25, "mrp": 5},
+  {"code": "45258", "name": "Gummy Candy Small Bucket", "category": "Candy, Cho, Gum, Lichi", "factor": 600, "dp": 1.56, "tp": 1.66, "mrp": 2},
+  {"code": "45740", "name": "Happy Cup Red 20gm", "category": "Candy, Cho, Gum, Lichi", "factor": 120, "dp": 10.5, "tp": 11.25, "mrp": 15},
+  {"code": "46345", "name": "Humty Dumty 20 gm", "category": "Candy, Cho, Gum, Lichi", "factor": 72, "dp": 37, "tp": 40, "mrp": 50},
+  {"code": "47290", "name": "Humty Dumty 20 gm ATC Box", "category": "Candy, Cho, Gum, Lichi", "factor": 128, "dp": 37, "tp": 40, "mrp": 50},
+  {"code": "45735", "name": "Layer Plus Square Gift Box", "category": "Candy, Cho, Gum, Lichi", "factor": 20, "dp": 98.7, "tp": 105, "mrp": 130},
+  {"code": "31862", "name": "Lollipop-100 pcs (Jar)", "category": "Candy, Cho, Gum, Lichi", "factor": 600, "dp": 3.75, "tp": 4, "mrp": 5},
+  {"code": "47446", "name": "LOP LOP", "category": "Candy, Cho, Gum, Lichi", "factor": 36, "dp": 75.2, "tp": 80, "mrp": 100},
+  {"code": "33562", "name": "M&S Teddy Bear-20pcs", "category": "Candy, Cho, Gum, Lichi", "factor": 120, "dp": 22.5, "tp": 24, "mrp": 30},
+  {"code": "31846", "name": "Milk Candy (50 Pcs Poly)", "category": "Candy, Cho, Gum, Lichi", "factor": 2800, "dp": 0.85, "tp": 0.9, "mrp": 1},
+  {"code": "31996", "name": "Mr. Mango (50pcs Poly)", "category": "Candy, Cho, Gum, Lichi", "factor": 2800, "dp": 0.85, "tp": 0.9, "mrp": 1},
+  {"code": "46323", "name": "PRAN Lollipop Giga Small", "category": "Candy, Cho, Gum, Lichi", "factor": 40, "dp": 52.64, "tp": 56, "mrp": 70},
+  {"code": "31995", "name": "Pran Lollipop Mega Surprise", "category": "Candy, Cho, Gum, Lichi", "factor": 20, "dp": 75, "tp": 80, "mrp": 100},
+  {"code": "31971", "name": "Whistle Lollipop (100pcs Jar)", "category": "Candy, Cho, Gum, Lichi", "factor": 600, "dp": 4, "tp": 4.25, "mrp": 5},
+  {"code": "46344", "name": "Wonder Kids 20 gm", "category": "Candy, Cho, Gum, Lichi", "factor": 72, "dp": 37, "tp": 40, "mrp": 50},
+  {"code": "47289", "name": "Wonder Kids 20 gm ATC Box", "category": "Candy, Cho, Gum, Lichi", "factor": 128, "dp": 37, "tp": 40, "mrp": 50},
+  {"code": "47349", "name": "Wonder Kids Mighty Egg", "category": "Candy, Cho, Gum, Lichi", "factor": 36, "dp": 75.2, "tp": 80, "mrp": 100},
+  {"code": "31729", "name": "Badam Bhaja", "category": "Snacks", "factor": 288, "dp": 7.52, "tp": 8, "mrp": 10},
+  {"code": "45776", "name": "Boom Boom Chips", "category": "Snacks", "factor": 200, "dp": 7.83, "tp": 8.3, "mrp": 10},
+  {"code": "31727", "name": "Dal Bhaja Big", "category": "Snacks", "factor": 288, "dp": 7.52, "tp": 8, "mrp": 10},
+  {"code": "33548", "name": "Fried Peas", "category": "Snacks", "factor": 384, "dp": 3.93, "tp": 4.17, "mrp": 5},
+  {"code": "52214", "name": "Jhal Muri", "category": "Snacks", "factor": 144, "dp": 8.02, "tp": 8.5, "mrp": 10},
+  {"code": "46902", "name": "Koreana Fried Snacks", "category": "Snacks", "factor": 288, "dp": 3.92, "tp": 4.16, "mrp": 5},
+  {"code": "32443", "name": "Mithai Soanpapdi Elachi 200 gm", "category": "Snacks", "factor": 18, "dp": 97.22, "tp": 105, "mrp": 130},
+  {"code": "31596", "name": "Papar 100gm", "category": "Snacks", "factor": 60, "dp": 32.55, "tp": 35, "mrp": 45},
+  {"code": "33574", "name": "Potato Sticks Play Time Toy 18gm", "category": "Snacks", "factor": 120, "dp": 7.78, "tp": 8.25, "mrp": 10},
+  {"code": "32675", "name": "PRAN Chanachur", "category": "Snacks", "factor": 48, "dp": 68.8, "tp": 72.92, "mrp": 100},
+  {"code": "52230", "name": "Pran Chanachur 140gm", "category": "Snacks", "factor": 80, "dp": 33.91, "tp": 35.94, "mrp": 50},
+  {"code": "52234", "name": "Pran Chanachur 280gm", "category": "Snacks", "factor": 48, "dp": 56.6, "tp": 60, "mrp": 70},
+  {"code": "50670", "name": "Pran Family Mix Chanachur 300gm", "category": "Snacks", "factor": 48, "dp": 68.8, "tp": 72.92, "mrp": 100},
+  {"code": "32678", "name": "PRAN Hot Chanachur", "category": "Snacks", "factor": 48, "dp": 72.2, "tp": 76.5, "mrp": 100},
+  {"code": "52232", "name": "Pran Hot Chanachur 1400gm", "category": "Snacks", "factor": 80, "dp": 35.38, "tp": 37.5, "mrp": 50},
+  {"code": "52236", "name": "Pran Hot Chanachur 280gm", "category": "Snacks", "factor": 48, "dp": 56.6, "tp": 60, "mrp": 70},
+  {"code": "48505", "name": "Pran Hot Chanachur 40gm", "category": "Snacks", "factor": 288, "dp": 7.52, "tp": 8, "mrp": 10},
+  {"code": "51016", "name": "PRAN Jhalmuri Classic Masala", "category": "Snacks", "factor": 144, "dp": 8.02, "tp": 8.5, "mrp": 10},
+  {"code": "47770", "name": "Pran Popcorn Cup 60gm", "category": "Snacks", "factor": 24, "dp": 72.65, "tp": 77, "mrp": 100},
+  {"code": "33509", "name": "PRAN Potato Cracker", "category": "Snacks", "factor": 120, "dp": 7.38, "tp": 7.75, "mrp": 10},
+  {"code": "47762", "name": "PRAN Spicy Chanachur", "category": "Snacks", "factor": 48, "dp": 72.2, "tp": 76.5, "mrp": 100},
+  {"code": "52229", "name": "PRAN Spicy Chanachur 140gm", "category": "Snacks", "factor": 80, "dp": 35.38, "tp": 37.5, "mrp": 50},
+  {"code": "48432", "name": "Raw Chips 150gm", "category": "Snacks", "factor": 48, "dp": 26, "tp": 28, "mrp": 35},
+  {"code": "34339", "name": "The Chef Fuska 200gm", "category": "Snacks", "factor": 24, "dp": 120, "tp": 127, "mrp": 145},
+  {"code": "34475", "name": "Zeros Chips Onion Flavor", "category": "Snacks", "factor": 120, "dp": 7.74, "tp": 8.2, "mrp": 10},
+  {"code": "46919", "name": "Zeros Chips Original Flavor", "category": "Snacks", "factor": 120, "dp": 7.74, "tp": 8.2, "mrp": 10},
+  {"code": "47874", "name": "Ghee Fried Lachcha Semai 200gm", "category": "Semai", "factor": 24, "dp": 97.5, "tp": 103.8, "mrp": 130},
+  {"code": "33058", "name": "Ghee Fried Metro Lachcha Semai 400gm", "category": "Semai", "factor": 6, "dp": 150, "tp": 165, "mrp": 200},
+  {"code": "32503", "name": "Lachcha Semai (Fried Vermichili) 200gm", "category": "Semai", "factor": 25, "dp": 40.56, "tp": 43, "mrp": 50},
+  {"code": "32507", "name": "Metro Lachcha Semai 200gm", "category": "Semai", "factor": 25, "dp": 40, "tp": 43, "mrp": 50},
+  {"code": "51059", "name": "PRAN Chui Semai 200gm", "category": "Semai", "factor": 24, "dp": 39.5, "tp": 42, "mrp": 50},
+  {"code": "48406", "name": "Pran Vermicelli 200gm", "category": "Semai", "factor": 24, "dp": 36, "tp": 38, "mrp": 45},
+  {"code": "31601", "name": "Rose Water 170ml", "category": "Vinegar & R Water", "factor": 24, "dp": 15.45, "tp": 16.66, "mrp": 20},
+  {"code": "34125", "name": "The Chef Kewra Water 200ml", "category": "Vinegar & R Water", "factor": 24, "dp": 16, "tp": 17, "mrp": 25},
+  {"code": "34101", "name": "The Chef White Vinager 330ml", "category": "Vinegar & R Water", "factor": 24, "dp": 31.13, "tp": 33, "mrp": 45},
+  {"code": "34102", "name": "The Chef White Vinager 650ml", "category": "Vinegar & R Water", "factor": 12, "dp": 44.53, "tp": 47.2, "mrp": 55},
+  {"code": "31604", "name": "White Vinegar 300ml", "category": "Vinegar & R Water", "factor": 24, "dp": 31, "tp": 33, "mrp": 40},
+  {"code": "32960", "name": "White Vinegar 650ml", "category": "Vinegar & R Water", "factor": 12, "dp": 43, "tp": 49, "mrp": 55},
+  {"code": "48005", "name": "White Vinegar 6ltr", "category": "Vinegar & R Water", "factor": 4, "dp": 170, "tp": 180, "mrp": 210},
+  {"code": "34493", "name": "Pran Isabgul 20gm", "category": "Others", "factor": 108, "dp": 40, "tp": 43, "mrp": 50},
+  {"code": "34492", "name": "Pran Isabgul 45gm", "category": "Others", "factor": 72, "dp": 78, "tp": 84, "mrp": 95},
+  {"code": "52414", "name": "PRAN Kasundi 285gm Plastic Bottle", "category": "Others", "factor": 24, "dp": 53.77, "tp": 57, "mrp": 65},
+  {"code": "34105", "name": "The Chef Rose Water 200 ml Pet Bottle", "category": "Others", "factor": 24, "dp": 16, "tp": 17, "mrp": 25},
+  {"code": "48062", "name": "Activo Hand Wash 1000ml", "category": "SBCL", "factor": 12, "dp": 316, "tp": 332, "mrp": 390},
+  {"code": "47549", "name": "Activo Hand Wash 4ltr", "category": "SBCL", "factor": 3, "dp": 929, "tp": 978, "mrp": 1400},
+  {"code": "47450", "name": "ACTIVO Hand Wash Fruit Delight 180ml Refill Pouch", "category": "SBCL", "factor": 24, "dp": 73, "tp": 77, "mrp": 90},
+  {"code": "51144", "name": "Activo Handwash 180ml B2G1 Pouch Pack", "category": "SBCL", "factor": 10, "dp": 146, "tp": 154, "mrp": 180},
+  {"code": "47466", "name": "Activo Soap Bar Germ Shield 100gm", "category": "SBCL", "factor": 72, "dp": 47.62, "tp": 50, "mrp": 55},
+  {"code": "45071", "name": "Glitter Dish Wash Liquid 1000ml", "category": "SBCL", "factor": 12, "dp": 121.5, "tp": 130, "mrp": 180},
+  {"code": "45080", "name": "Glitter Dish Wash Liquid 250ml Buy 2 Get 1 Free", "category": "SBCL", "factor": 8, "dp": 112, "tp": 120, "mrp": 140},
+  {"code": "33358", "name": "Glitter Dish Wash Liquid 250ml Pouch (Twin Lemon)", "category": "SBCL", "factor": 24, "dp": 56.07, "tp": 60, "mrp": 70},
+  {"code": "33345", "name": "Glitter Dish Wash Liquid 4ltr (Twin Lemon)", "category": "SBCL", "factor": 1, "dp": 654.21, "tp": 700, "mrp": 800},
+  {"code": "47418", "name": "Glitter Dish Wash Liquid 500ml With Free 250ml Pouch", "category": "SBCL", "factor": 12, "dp": 107.48, "tp": 115, "mrp": 140},
+  {"code": "48038", "name": "Glitter Floor & Surface Cleaner 1000ml", "category": "SBCL", "factor": 12, "dp": 177.57, "tp": 190, "mrp": 240},
+  {"code": "33306", "name": "Glitter Glass & Surface Cleaner - 500ml - Original", "category": "SBCL", "factor": 12, "dp": 84.11, "tp": 90, "mrp": 135},
+  {"code": "33312", "name": "Glitter Glass & Surface Cleaner 4ltr Citrus", "category": "SBCL", "factor": 1, "dp": 607.48, "tp": 650, "mrp": 800},
+  {"code": "45732", "name": "LIVANA  White Conditioning Shampoo 180ml", "category": "SBCL", "factor": 24, "dp": 147.62, "tp": 155, "mrp": 180},
+  {"code": "47472", "name": "LIVANA Beauty Bar Aloe Vera Green 100gm", "category": "SBCL", "factor": 48, "dp": 51.43, "tp": 54, "mrp": 60},
+  {"code": "47560", "name": "LIVANA Beauty Bar Pink 100gm", "category": "SBCL", "factor": 48, "dp": 51.43, "tp": 54, "mrp": 60},
+  {"code": "48035", "name": "Ray Detergent Powder 1000gm", "category": "SBCL", "factor": 30, "dp": 148.57, "tp": 156, "mrp": 180},
+  {"code": "34122", "name": "Ray Detergent Powder 1000gm Container", "category": "SBCL", "factor": 12, "dp": 180.95, "tp": 190, "mrp": 210},
+  {"code": "34128", "name": "Ray Detergent Powder 1kg", "category": "SBCL", "factor": 25, "dp": 161.28, "tp": 169.34, "mrp": 195},
+  {"code": "34130", "name": "Ray Detergent Powder 500gm", "category": "SBCL", "factor": 60, "dp": 84.21, "tp": 88.42, "mrp": 100},
+  {"code": "45874", "name": "Ray Liquid Detergent 1000 ml", "category": "SBCL", "factor": 12, "dp": 383.18, "tp": 410, "mrp": 500},
+  {"code": "47551", "name": "STI Joom Mosquito Coil", "category": "SBCL", "factor": 30, "dp": 39.81, "tp": 41.8, "mrp": 65},
+  {"code": "51280", "name": "Surjo Detergent Powder 1Kg", "category": "SBCL", "factor": 30, "dp": 123.81, "tp": 130, "mrp": 155},
+  {"code": "33316", "name": "Surjo Laundry Soap 130gm", "category": "SBCL", "factor": 72, "dp": 25.71, "tp": 27, "mrp": 30},
+  {"code": "48020", "name": "Surjo White Detergent Powder 2000gm", "category": "SBCL", "factor": 15, "dp": 234, "tp": 246, "mrp": 350},
+  {"code": "47089", "name": "Surjo White Detergent Powder 500gm", "category": "SBCL", "factor": 60, "dp": 67.5, "tp": 70.5, "mrp": 85},
+  {"code": "47086", "name": "Swift Liquid Toilet Cleaner 1000ml with Ray 500gm Free", "category": "SBCL", "factor": 12, "dp": 164.02, "tp": 175.5, "mrp": 185},
+  {"code": "33303", "name": "Swift Liquid Toilet Cleaner 500ml", "category": "SBCL", "factor": 12, "dp": 96.26, "tp": 103, "mrp": 115},
+  {"code": "47080", "name": "Swift Liquid Toilet Cleaner 500ml (Ins)", "category": "SBCL", "factor": 12, "dp": 105, "tp": 120, "mrp": 140},
+  {"code": "33304", "name": "Swift Liquid Toilet Cleaner 750ml", "category": "SBCL", "factor": 12, "dp": 116.82, "tp": 125, "mrp": 140},
+  {"code": "33315", "name": "Swift Phenyle 1000ml", "category": "SBCL", "factor": 12, "dp": 98.13, "tp": 105, "mrp": 130},
+  {"code": "47537", "name": "Kidstar Baby Diaper Extra Large 12-25kg 22pcs", "category": "APCL", "factor": 6, "dp": 424.5, "tp": 450, "mrp": 700},
+  {"code": "47536", "name": "Kidstar Baby Diaper Extra Large 12-25kg 4pcs", "category": "APCL", "factor": 24, "dp": 75.45, "tp": 80, "mrp": 120},
+  {"code": "45713", "name": "Kidstar Baby Diaper Extra Large 12-25kg 50pcs", "category": "APCL", "factor": 4, "dp": 849.05, "tp": 900, "mrp": 1400},
+  {"code": "47535", "name": "Kidstar Baby Diaper Large 9-14kg 28pcs", "category": "APCL", "factor": 6, "dp": 424.5, "tp": 450, "mrp": 700},
+  {"code": "45714", "name": "Kidstar Baby Diaper Large 9-14kg 56pcs", "category": "APCL", "factor": 4, "dp": 849.05, "tp": 900, "mrp": 1400},
+  {"code": "47456", "name": "Kidstar Baby Diaper Large 9-14kg 5pcs", "category": "APCL", "factor": 24, "dp": 75.45, "tp": 80, "mrp": 120},
+  {"code": "47534", "name": "Kidstar Baby Diaper Medium 6-11kg 30pcs", "category": "APCL", "factor": 6, "dp": 424.5, "tp": 450, "mrp": 700},
+  {"code": "47454", "name": "Kidstar Baby Diaper Medium 6-11kg 5pcs", "category": "APCL", "factor": 24, "dp": 75.45, "tp": 80, "mrp": 120},
+  {"code": "45715", "name": "Kidstar Baby Diaper Medium 6-11kg 60pcs", "category": "APCL", "factor": 4, "dp": 849.05, "tp": 900, "mrp": 1400},
+  {"code": "47533", "name": "Kidstar Baby Diaper Small 3-8kg 32pcs", "category": "APCL", "factor": 6, "dp": 424.5, "tp": 450, "mrp": 700},
+  {"code": "47452", "name": "Kidstar Baby Diaper Small 3-8kg 5pcs", "category": "APCL", "factor": 24, "dp": 75.45, "tp": 80, "mrp": 120},
+  {"code": "45716", "name": "Kidstar Baby Diaper Small 3-8kg 66pcs", "category": "APCL", "factor": 4, "dp": 849.05, "tp": 900, "mrp": 1400},
+  {"code": "47463", "name": "Staysafe Saniatry Napkin Non - Wings Super 08 Pads", "category": "APCL", "factor": 48, "dp": 35.85, "tp": 38, "mrp": 45},
+  {"code": "47464", "name": "Staysafe Saniatry Napkin Non-Wings Value Pack 15Pads", "category": "APCL", "factor": 24, "dp": 64.15, "tp": 68, "mrp": 80},
+  {"code": "47505", "name": "Staysafe Sanitary Napkin - Heavy Flow Wings 16+2 pads", "category": "APCL", "factor": 24, "dp": 120.75, "tp": 128, "mrp": 160},
+  {"code": "47462", "name": "Staysafe Sanitary Napkin - Heavy Flow Wings 8+2 pads", "category": "APCL", "factor": 24, "dp": 85, "tp": 90, "mrp": 110},
+  {"code": "47461", "name": "Staysafe Sanitary Napkin - Regular Flow Wings 12 pads", "category": "APCL", "factor": 24, "dp": 80, "tp": 85, "mrp": 100},
+  {"code": "34819", "name": "Jhatpot Deshi Paratha Premium Pack 20 pcs 1300 gm", "category": "Jhatpot", "factor": 6, "dp": 250, "tp": 275, "mrp": 340},
+  {"code": "35543", "name": "Jhatpot Chicken Burger Patty 4 pcs 200 gm", "category": "Jhatpot", "factor": 20, "dp": 153, "tp": 167, "mrp": 200},
+  {"code": "35541", "name": "Jhatpot Chicken Mini Samosa 25 pcs 250 gm", "category": "Jhatpot", "factor": 20, "dp": 164, "tp": 179, "mrp": 215},
+  {"code": "34806", "name": "Jhatpot Chicken Mini Spring Roll 200 gm", "category": "Jhatpot", "factor": 20, "dp": 152, "tp": 166, "mrp": 200},
+  {"code": "35540", "name": "Jhatpot Chicken Nuggets 20 pcs 300 gm", "category": "Jhatpot", "factor": 20, "dp": 192, "tp": 210, "mrp": 250},
+  {"code": "34823", "name": "Jhatpot Filo Sheet 220x220 mm 480 gm 30 pcs", "category": "Jhatpot", "factor": 20, "dp": 135, "tp": 150, "mrp": 180},
+  {"code": "35555", "name": "Jhatpot Paratha Low Fat 10 pcs 600 gm", "category": "Jhatpot", "factor": 10, "dp": 98, "tp": 108, "mrp": 130},
+  {"code": "34872", "name": "Jhatpot Premium White Meat Ball 250 gm", "category": "Jhatpot", "factor": 20, "dp": 149, "tp": 163, "mrp": 195},
+  {"code": "35553", "name": "Jhatpot Vegetables Aloo Puri 10 pcs 454 gm", "category": "Jhatpot", "factor": 20, "dp": 107, "tp": 117, "mrp": 140},
+  {"code": "35552", "name": "Jhatpot Vegetables Dal Puri 10 pcs 454 gm", "category": "Jhatpot", "factor": 20, "dp": 107, "tp": 117, "mrp": 140},
+  {"code": "35546", "name": "Jhatpot Vegetables Samosa 10 pcs 400 gm", "category": "Jhatpot", "factor": 20, "dp": 110, "tp": 120, "mrp": 145},
+  {"code": "35535", "name": "Jhatpot Vegetables Singara 10 pcs 400 gm", "category": "Jhatpot", "factor": 20, "dp": 95, "tp": 104, "mrp": 125},
+  {"code": "35536", "name": "Jhatpot Vegetables Spring Roll 10 pcs 400 gm", "category": "Jhatpot", "factor": 20, "dp": 106, "tp": 116, "mrp": 140},
+  {"code": "50356", "name": "Jhatpot Low Fat Paratha 1200 gm 20 pcs", "category": "Jhatpot", "factor": 6, "dp": 200, "tp": 218, "mrp": 260},
+  {"code": "34825", "name": "Jhatpot Plain Paratha Family Pack 1600 gm 20 pcs", "category": "Jhatpot", "factor": 6, "dp": 282, "tp": 308, "mrp": 370},
+  {"code": "35548", "name": "Jhatpot Deshi Paratha 650 gm 10 pcs", "category": "Jhatpot", "factor": 10, "dp": 130, "tp": 142, "mrp": 170},
+  {"code": "34818", "name": "Jhatpot Chicken Strips 250 gm", "category": "Jhatpot", "factor": 20, "dp": 214, "tp": 233, "mrp": 280},
+  {"code": "47901", "name": "Jhatpot French Fries 500 gm", "category": "Jhatpot", "factor": 10, "dp": 152, "tp": 166, "mrp": 200},
+  {"code": "34855", "name": "Jhatpot Chicken Sausage 340gm", "category": "Jhatpot", "factor": 20, "dp": 188, "tp": 205, "mrp": 240},
+  {"code": "34808", "name": "Jhatpot Chicken Wonton 300gm (20pcs)", "category": "Jhatpot", "factor": 20, "dp": 191, "tp": 208, "mrp": 250}
+];
 
-    const DEFAULT_CATEGORIES = [
-      "All", "Beverages", "Sauce", "Jam/Jelly", "Pran Pickle",
-      "Biscuits", "Others", "Noodles", "Rice", "Pran Mustered Oil",
-      "Pran Chili Powder", "Vinegar", "Dairy (Pasteurize)",
-      "Handwas/Glass cleanar(SBCL)", "All Time"
-    ];
+    const DEFAULT_CATEGORIES = ["All", "Milk-Powder", "Ghee", "Spice-Powder", "Spice-Mix", "RTE", "Oil", "Salt, Sugar, Atta, Maida", "DW", "CSD", "Juice-PET & CAN", "Lassi", "Milk-Drink", "Juice-Tetra", "Juice-Tetra-Latina", "Soup, Koffee", "Juice-Others", "Biscuit", "Biscuit - Cookies", "Biscuit-Toast & Dry Cake", "Bread & Cake", "Biscuit-Wafer", "Bar-Mango, Peanut & Seasme", "Chocolate", "Candy, Cho, Gum, Lichi", "Snacks", "Semai", "Vinegar & R Water", "Others", "SBCL", "APCL", "Jhatpot"];
 
-    const CATEGORIES_KEY = "pran_categories_v1";
-    const DELETED_CATEGORIES_KEY = "pran_deleted_categories_v1";
+    const CATALOG_VERSION_KEY = "pran_catalog_version_v5_sheet2";
+    const CATEGORIES_KEY = "pran_categories_v5";
+    const DELETED_CATEGORIES_KEY = "pran_deleted_categories_v5";
     const SPECIAL_RATES_KEY = "pran_special_rates_v1";
-    const STORAGE_KEYS = ["pran_products_db_v4", "pran_products_db_v3"];
+    const STORAGE_KEY = "pran_products_db_v5";
     const ORDER_KEY = "pran_order_cart_v1";
     const ORDER_META_KEY = "pran_order_meta_v1";
     const SHOPS_KEY = "pran_shops_list_v1";
@@ -441,6 +917,17 @@
     let activeCategory = "All";
     let searchQuery = "";
     let selectedProductIndex = null;
+
+    function deduplicateProducts(list) {
+      const map = new Map();
+      for (const raw of list) {
+        const p = sanitizeProduct(raw);
+        if (!p.name) continue;
+        const key = `${p.code}::${p.name}`.toLowerCase();
+        map.set(key, p);
+      }
+      return Array.from(map.values());
+    }
 
     function loadDeletedOrderIds() {
       try {
@@ -564,8 +1051,105 @@
       try { const raw = localStorage.getItem(CATEGORIES_KEY); if (raw) list = [...list, ...JSON.parse(raw)]; } catch {}
       products.forEach(p => { if (p.category) list.push(p.category); });
       const seen = new Set(); categories = ["All"];
-      for (const c of list) { const clean = String(c || "").trim(); if (!clean || clean === "All") continue; const key = clean.toLowerCase(); if (deletedCategories.has(key)) continue; if (!seen.has(key)) { seen.add(key); categories.push(clean); } }
+      for (const c of list) {
+        const clean = " ".join ? String(c || "").trim() : String(c || "").trim().replace(/\s+/g, " ");
+        if (!clean || clean === "All") continue;
+        const key = clean.toLowerCase();
+        if (deletedCategories.has(key)) continue;
+        if (!seen.has(key)) { seen.add(key); categories.push(clean); }
+      }
     }
+
+    function saveCustomCategories() {
+      const custom = categories.filter(c => c !== "All");
+      localStorage.setItem(CATEGORIES_KEY, JSON.stringify(custom));
+      localStorage.setItem(DELETED_CATEGORIES_KEY, JSON.stringify(Array.from(deletedCategories)));
+    }
+
+    // Group Add & Rename Manager
+    window.openGroupManagerModal = () => {
+      renderGroupManagerUI();
+      document.getElementById("groupModal").classList.remove("hidden");
+      lucide.createIcons();
+    };
+    window.closeGroupManagerModal = () => document.getElementById("groupModal").classList.add("hidden");
+
+    function renderGroupManagerUI() {
+      const editableGroups = categories.filter(c => c !== "All");
+      document.getElementById("groupCountBadge").textContent = editableGroups.length;
+      const sel = document.getElementById("renameGroupSelect");
+      sel.innerHTML = editableGroups.map(g => {
+        const cnt = products.filter(p => p.category === g).length;
+        return `<option value="${escapeHtml(g)}">${escapeHtml(g)} (${cnt}টি প্রোডাক্ট)</option>`;
+      }).join("");
+
+      const listEl = document.getElementById("groupListContainer");
+      listEl.innerHTML = editableGroups.map(g => {
+        const cnt = products.filter(p => p.category === g).length;
+        return `<div class="px-3 py-2 flex items-center justify-between gap-2 text-xs">
+          <div class="font-bold text-slate-900 truncate">${escapeHtml(g)} <span class="text-slate-500 font-normal">(${cnt})</span></div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" onclick="quickPickRenameGroup('${escapeHtml(g)}')" class="px-2 py-1 bg-amber-100 hover:bg-amber-200 text-amber-900 rounded-md font-bold">রিনেম</button>
+          </div>
+        </div>`;
+      }).join("");
+    }
+
+    window.quickPickRenameGroup = (groupName) => {
+      const sel = document.getElementById("renameGroupSelect");
+      sel.value = groupName;
+      const inp = document.getElementById("renameGroupNewInput");
+      inp.value = groupName;
+      inp.focus();
+      inp.select();
+    };
+
+    window.addNewGroup = async () => {
+      const inp = document.getElementById("newGroupNameInput");
+      const rawName = (inp.value || "").trim().replace(/\s+/g, " ");
+      if (!rawName || rawName.toLowerCase() === "all") { showToast("সঠিক গ্রুপের নাম লিখুন"); return; }
+      const exists = categories.some(c => c.toLowerCase() === rawName.toLowerCase());
+      if (exists) { showToast("এই নামে গ্রুপ ইতিমধ্যে আছে"); return; }
+      deletedCategories.delete(rawName.toLowerCase());
+      categories.push(rawName);
+      saveCustomCategories();
+      populateCategorySelect();
+      renderCategoryTabs();
+      renderGroupManagerUI();
+      inp.value = "";
+      try {
+        await setDoc(cloudDocRef, { categories: categories.filter(c => c !== "All"), deletedCategories: Array.from(deletedCategories), updatedAt: new Date().toISOString() }, { merge: true });
+      } catch {}
+      showToast(`"${rawName}" গ্রুপ যোগ হয়েছে!`);
+    };
+
+    window.renameSelectedGroup = async () => {
+      const oldName = document.getElementById("renameGroupSelect").value;
+      const inp = document.getElementById("renameGroupNewInput");
+      const newName = (inp.value || "").trim().replace(/\s+/g, " ");
+      if (!oldName || !newName || newName.toLowerCase() === "all") { showToast("নতুন গ্রুপের নাম লিখুন"); return; }
+      if (oldName === newName) { showToast("নতুন নামটি আলাদা হতে হবে"); return; }
+
+      deletedCategories.add(oldName.toLowerCase());
+      deletedCategories.delete(newName.toLowerCase());
+
+      categories = categories.map(c => (c === oldName ? newName : c));
+      const uniqueCats = ["All"];
+      const seen = new Set();
+      for (const c of categories) {
+        if (c === "All") continue;
+        if (!seen.has(c.toLowerCase())) { seen.add(c.toLowerCase()); uniqueCats.push(c); }
+      }
+      categories = uniqueCats;
+      saveCustomCategories();
+
+      if (activeCategory === oldName) activeCategory = newName;
+
+      const updatedProducts = products.map(p => (p.category === oldName ? { ...p, category: newName } : p));
+      inp.value = "";
+      await persistProducts(updatedProducts, `"${oldName}" → "${newName}" রিনেম হয়েছে!`);
+      renderGroupManagerUI();
+    };
 
     function applyOwnerPermissions() {
       document.getElementById("resetDataBtn")?.classList.toggle("hidden", !isOwner);
@@ -588,28 +1172,69 @@
 
     function setSyncStatus(text, isError = false) { const el = document.getElementById("syncStatus"); if (!el) return; el.textContent = text; el.className = isError ? "text-[11px] text-rose-400 font-medium" : "text-[11px] text-emerald-400 font-medium"; }
     function escapeHtml(str) { return String(str ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;"); }
-    function escapeRegExp(str) { return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
+    function escapeRegExp(str) { return str.replace(/[.*+?^${}()|[\]\]/g, "\$&"); }
     function highlightText(text, query) { const s = escapeHtml(text); if (!query) return s; return s.replace(new RegExp(`(${escapeRegExp(escapeHtml(query))})`, "gi"), '<mark class="bg-amber-200 text-slate-900 rounded px-0.5">$1</mark>'); }
     function parseNumOrNull(val) { if (val === "" || val === null || val === undefined) return null; const n = Number(String(val).trim()); return Number.isFinite(n) ? n : null; }
-    function sanitizeProduct(item) { return { code: String(item?.code ?? "").trim(), name: String(item?.name ?? "").trim(), category: String(item?.category ?? "").trim() || "Others", factor: parseNumOrNull(item?.factor), dp: parseNumOrNull(item?.dp), tp: parseNumOrNull(item?.tp), mrp: parseNumOrNull(item?.mrp) }; }
+    function sanitizeProduct(item) {
+      return {
+        code: String(item?.code ?? "").trim(),
+        name: String(item?.name ?? "").trim(),
+        category: String(item?.category ?? "").trim().replace(/\s+/g, " ") || "Others",
+        factor: parseNumOrNull(item?.factor),
+        dp: parseNumOrNull(item?.dp),
+        tp: parseNumOrNull(item?.tp),
+        mrp: parseNumOrNull(item?.mrp)
+      };
+    }
     function formatMoney(num) { return `৳ ${(Number(num) || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`; }
     function formatVal(val, isCurrency = false) { if (val === null || val === undefined || val === "" || Number.isNaN(Number(val))) return "-"; const num = Number(val); const f = Number.isInteger(num) ? num.toString() : num.toFixed(2).replace(/\.?0+$/, ""); return isCurrency ? `৳${f}` : f; }
 
     async function persistProducts(list, toastMessage = null) {
-      products = list.map(sanitizeProduct).filter(p => p.name.length > 0);
-      localStorage.setItem(STORAGE_KEYS[0], JSON.stringify(products));
+      products = deduplicateProducts(list);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(products));
+      localStorage.setItem(CATALOG_VERSION_KEY, "1");
       loadCategories(); populateCategorySelect(); renderCategoryTabs(); renderProducts();
       setSyncStatus("সিঙ্ক হচ্ছে...");
-      try { await setDoc(cloudDocRef, { items: products, categories: categories.filter(c => c !== "All"), deletedCategories: Array.from(deletedCategories), specialRates, updatedAt: new Date().toISOString() }, { merge: true }); setSyncStatus("লাইভ"); if (toastMessage) showToast(toastMessage); }
-      catch { setSyncStatus("লোকাল", true); if (toastMessage) showToast("লোকালি সেভ হয়েছে"); }
+      try {
+        await setDoc(cloudDocRef, {
+          catalogVersion: "v5_sheet2",
+          items: products,
+          categories: categories.filter(c => c !== "All"),
+          deletedCategories: Array.from(deletedCategories),
+          specialRates,
+          updatedAt: new Date().toISOString()
+        });
+        setSyncStatus("লাইভ");
+        if (toastMessage) showToast(toastMessage);
+      } catch {
+        setSyncStatus("লোকাল", true);
+        if (toastMessage) showToast("লোকালি সেভ হয়েছে");
+      }
     }
 
     function startLiveListener() {
       onSnapshot(cloudDocRef, (snap) => {
-        if (!snap.exists()) return; const data = snap.data(); let changed = false;
-        if (Array.isArray(data.items) && data.items.length) { products = data.items.map(sanitizeProduct).filter(p => p.name.length > 0); localStorage.setItem(STORAGE_KEYS[0], JSON.stringify(products)); changed = true; }
-        if (data.specialRates && typeof data.specialRates === "object") { specialRates = data.specialRates; localStorage.setItem(SPECIAL_RATES_KEY, JSON.stringify(specialRates)); changed = true; }
-        if (changed) { loadCategories(); populateCategorySelect(); renderCategoryTabs(); renderProducts(); renderShopChips(); setSyncStatus("লাইভ"); }
+        if (!snap.exists()) return;
+        const data = snap.data();
+        // Only adopt cloud items if they match v5_sheet2 catalog (so old Beverages/Biscuits cloud cache doesn't overwrite Sheet 2)
+        if (data.catalogVersion === "v5_sheet2" && Array.isArray(data.items) && data.items.length) {
+          products = deduplicateProducts(data.items);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(products));
+          if (Array.isArray(data.categories)) {
+            localStorage.setItem(CATEGORIES_KEY, JSON.stringify(data.categories));
+          }
+          if (Array.isArray(data.deletedCategories)) {
+            deletedCategories = new Set(data.deletedCategories.map(x => String(x).toLowerCase()));
+            localStorage.setItem(DELETED_CATEGORIES_KEY, JSON.stringify(Array.from(deletedCategories)));
+          }
+          loadCategories(); populateCategorySelect(); renderCategoryTabs(); renderProducts();
+        }
+        if (data.specialRates && typeof data.specialRates === "object") {
+          specialRates = data.specialRates;
+          localStorage.setItem(SPECIAL_RATES_KEY, JSON.stringify(specialRates));
+          renderShopChips();
+        }
+        setSyncStatus("লাইভ");
       }, () => setSyncStatus("অফলাইন", true));
 
       onSnapshot(ordersColRef, (snap) => {
@@ -630,7 +1255,25 @@
       }, () => {});
     }
 
-    function loadLocalProducts() { for (const key of STORAGE_KEYS) { const raw = localStorage.getItem(key); if (!raw) continue; try { const parsed = JSON.parse(raw); if (Array.isArray(parsed) && parsed.length) return parsed.map(sanitizeProduct); } catch {} } return [...INITIAL_PRODUCTS]; }
+    function loadLocalProducts() {
+      // Remove legacy storage keys containing old Beverages/Biscuits groups
+      ["pran_products_db_v4", "pran_products_db_v3", "pran_categories_v1", "pran_deleted_categories_v1"].forEach(k => localStorage.removeItem(k));
+
+      const isV5 = localStorage.getItem(CATALOG_VERSION_KEY) === "1";
+      if (isV5) {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          try {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed) && parsed.length) return deduplicateProducts(parsed);
+          } catch {}
+        }
+      }
+      const fresh = deduplicateProducts(INITIAL_PRODUCTS);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(fresh));
+      localStorage.setItem(CATALOG_VERSION_KEY, "1");
+      return fresh;
+    }
 
     function loadShops() {
       try { const raw = localStorage.getItem(SHOPS_KEY); shops = raw ? JSON.parse(raw) : [...INITIAL_SHOPS]; if (!Array.isArray(shops) || !shops.length) shops = [...INITIAL_SHOPS]; } catch { shops = [...INITIAL_SHOPS]; }
@@ -838,6 +1481,187 @@
     window.removeOrderItem = (i) => { orderCart.splice(i, 1); saveOrderCart(); };
     window.clearOrderCart = () => { orderCart = []; saveOrderCart(); };
 
+    // Generate JPG Canvas Image of Order Memo & Share via WhatsApp / Messenger
+    function buildMemoJpgBlob(shop, phone, orderMan, dateLabel, items, totalTp) {
+      return new Promise((resolve) => {
+        const width = 900;
+        const padding = 40;
+        const rowHeight = 64;
+        const headerHeight = 250;
+        const footerHeight = 140;
+        const height = headerHeight + Math.max(items.length, 1) * rowHeight + footerHeight;
+
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext("2d");
+
+        // White background
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, width, height);
+
+        // Top green banner
+        ctx.fillStyle = "#064e3b";
+        ctx.fillRect(0, 0, width, 115);
+
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 34px sans-serif";
+        ctx.fillText("PRAN PRODUCTS - ORDER MEMO", padding, 54);
+
+        ctx.fillStyle = "#a7f3d0";
+        ctx.font = "600 20px sans-serif";
+        ctx.fillText("Owner: Md. Belal Mahmud", padding, 90);
+
+        ctx.fillStyle = "#fde68a";
+        ctx.font = "600 18px sans-serif";
+        ctx.textAlign = "right";
+        ctx.fillText(dateLabel, width - padding, 90);
+        ctx.textAlign = "left";
+
+        // Shop Info Box
+        ctx.fillStyle = "#f1f5f9";
+        ctx.fillRect(padding, 132, width - padding * 2, 95);
+        ctx.strokeStyle = "#cbd5e1";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(padding, 132, width - padding * 2, 95);
+
+        ctx.fillStyle = "#0f172a";
+        ctx.font = "bold 24px sans-serif";
+        ctx.fillText(`দোকান: ${shop || "সাধারণ কাস্টমার"}`, padding + 18, 168);
+
+        ctx.fillStyle = "#334155";
+        ctx.font = "600 20px sans-serif";
+        const subLine = [
+          phone ? `মোবাইল: ${phone}` : "",
+          orderMan ? `অর্ডারম্যান: ${orderMan}` : ""
+        ].filter(Boolean).join("   |   ") || "অর্ডার মেমো বিবরণী";
+        ctx.fillText(subLine, padding + 18, 205);
+
+        // Table Header
+        let y = headerHeight;
+        ctx.fillStyle = "#1e293b";
+        ctx.fillRect(padding, y - 34, width - padding * 2, 42);
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 19px sans-serif";
+        ctx.fillText("নং ও প্রোডাক্টের নাম", padding + 12, y - 7);
+        ctx.textAlign = "right";
+        ctx.fillText("পরিমাণ", width - padding - 260, y - 7);
+        ctx.fillText("TP রেট", width - padding - 135, y - 7);
+        ctx.fillText("মোট টাকা", width - padding - 12, y - 7);
+        ctx.textAlign = "left";
+
+        y += 28;
+        items.forEach((it, idx) => {
+          if (idx % 2 === 1) {
+            ctx.fillStyle = "#f8fafc";
+            ctx.fillRect(padding, y - 24, width - padding * 2, rowHeight - 6);
+          }
+          const { totalUnits, totalTp: rowTp } = calcItemTpTotal(it);
+          const qtyParts = [];
+          if (Number(it.carton) > 0) qtyParts.push(`${it.carton} কা.`);
+          if (Number(it.loose) > 0) qtyParts.push(`${it.loose} পিস`);
+          const qtyStr = qtyParts.length ? `${qtyParts.join("+")} (${totalUnits})` : `${totalUnits} পিস`;
+
+          ctx.fillStyle = "#0f172a";
+          ctx.font = "bold 20px sans-serif";
+          const title = `${idx + 1}. ${it.name}`;
+          const maxTitle = title.length > 34 ? title.slice(0, 33) + "…" : title;
+          ctx.fillText(maxTitle, padding + 12, y + 6);
+
+          ctx.textAlign = "right";
+          ctx.fillStyle = "#334155";
+          ctx.font = "600 18px sans-serif";
+          ctx.fillText(qtyStr, width - padding - 260, y + 6);
+
+          ctx.fillStyle = "#dc2626";
+          ctx.font = "bold 19px sans-serif";
+          ctx.fillText(`৳${Number(it.tp || 0)}`, width - padding - 135, y + 6);
+          ctx.fillText(`৳${rowTp.toFixed(2)}`, width - padding - 12, y + 6);
+          ctx.textAlign = "left";
+
+          ctx.strokeStyle = "#e2e8f0";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(padding, y + 26);
+          ctx.lineTo(width - padding, y + 26);
+          ctx.stroke();
+
+          y += rowHeight;
+        });
+
+        // Total Summary Box
+        y += 14;
+        ctx.fillStyle = "#fef2f2";
+        ctx.fillRect(padding, y, width - padding * 2, 68);
+        ctx.strokeStyle = "#ef4444";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(padding, y, width - padding * 2, 68);
+
+        ctx.fillStyle = "#0f172a";
+        ctx.font = "bold 23px sans-serif";
+        ctx.fillText(`মোট আইটেম: ${items.length} টি`, padding + 20, y + 42);
+
+        ctx.fillStyle = "#dc2626";
+        ctx.font = "bold 28px sans-serif";
+        ctx.textAlign = "right";
+        ctx.fillText(`সর্বমোট TP: ৳ ${totalTp.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`, width - padding - 20, y + 44);
+        ctx.textAlign = "left";
+
+        canvas.toBlob((blob) => resolve({ blob, dataUrl: canvas.toDataURL("image/jpeg", 0.94) }), "image/jpeg", 0.94);
+      });
+    }
+
+    async function shareMemoDataAsJPG(shop, phone, orderMan, dateLabel, items, totalTp) {
+      if (!items || !items.length) {
+        showToast("শেয়ার করার মতো কোনো প্রোডাক্ট নেই");
+        return;
+      }
+      showToast("JPG ছবি তৈরি হচ্ছে...");
+      const { blob, dataUrl } = await buildMemoJpgBlob(shop, phone, orderMan, dateLabel, items, totalTp);
+      const fileName = `pran-memo-${Date.now()}.jpg`;
+
+      if (blob && navigator.canShare && navigator.share) {
+        try {
+          const file = new File([blob], fileName, { type: "image/jpeg" });
+          if (navigator.canShare({ files: [file] })) {
+            await navigator.share({
+              files: [file],
+              title: `অর্ডার মেমো - ${shop || "PRAN"}`,
+              text: `${shop ? shop + " - " : ""}মোট TP: ৳${totalTp.toFixed(2)}`
+            });
+            return;
+          }
+        } catch (err) {
+          if (err && err.name === "AbortError") return;
+        }
+      }
+
+      // Fallback preview + download modal if browser blocks direct file share
+      document.getElementById("jpgPreviewImg").src = dataUrl;
+      const dl = document.getElementById("jpgDownloadLink");
+      dl.href = dataUrl;
+      dl.download = fileName;
+      document.getElementById("jpgPreviewModal").classList.remove("hidden");
+      lucide.createIcons();
+    }
+
+    window.shareCurrentMemoAsJPG = () => {
+      const shop = document.getElementById("orderShopName").value.trim();
+      const phone = document.getElementById("orderShopPhone").value.trim();
+      const orderMan = document.getElementById("orderManName").value.trim();
+      const dateLabel = new Date().toLocaleString("bn-BD");
+      const totalTp = orderCart.reduce((acc, it) => acc + calcItemTpTotal(it).totalTp, 0);
+      shareMemoDataAsJPG(shop, phone, orderMan, dateLabel, orderCart, totalTp);
+    };
+
+    window.shareSavedOrderAsJPG = (id) => {
+      const o = savedOrders.find(x => x.id === id);
+      if (!o) return;
+      shareMemoDataAsJPG(o.shop, o.phone, o.orderMan, o.dateLabel || "", o.items || [], Number(o.totalTp) || 0);
+    };
+
+    window.closeJpgPreviewModal = () => document.getElementById("jpgPreviewModal").classList.add("hidden");
+
     window.saveCurrentOrderToHistory = async () => {
       if (!orderCart.length) { showToast("অর্ডার খালি"); return; }
       const now = new Date(); const orderId = `ord_${now.getTime()}`;
@@ -916,7 +1740,7 @@
       const emptyEl = document.getElementById("savedOrdersEmpty");
       if (!visibleOrders.length) { listEl.innerHTML = ""; emptyEl.classList.remove("hidden"); return; }
       emptyEl.classList.add("hidden");
-      listEl.innerHTML = visibleOrders.map(o => `<div class="bg-white border border-slate-200 rounded-xl p-3 space-y-2"><div class="flex items-start justify-between gap-2"><div class="min-w-0"><div class="text-sm font-bold text-slate-900 truncate">${escapeHtml(o.shop)}</div><div class="text-[11px] text-slate-500">${o.phone ? `${escapeHtml(o.phone)} • ` : ""}${escapeHtml(o.dateLabel || "")}</div></div><span class="text-xs font-extrabold text-red-600">${formatMoney(o.totalTp)}</span></div><div class="flex gap-2"><button onclick="loadSavedOrderToCart('${escapeHtml(o.id)}')" class="flex-1 py-1.5 bg-slate-900 text-white rounded-lg text-xs font-semibold">মেমোতে খুলুন</button><button onclick="deleteSavedOrder('${escapeHtml(o.id)}')" class="px-3 py-1.5 bg-rose-50 text-rose-700 rounded-lg text-xs font-semibold">মুছুন</button></div></div>`).join("");
+      listEl.innerHTML = visibleOrders.map(o => `<div class="bg-white border border-slate-200 rounded-xl p-3 space-y-2"><div class="flex items-start justify-between gap-2"><div class="min-w-0"><div class="text-sm font-bold text-slate-900 truncate">${escapeHtml(o.shop)}</div><div class="text-[11px] text-slate-500">${o.phone ? `${escapeHtml(o.phone)} • ` : ""}${escapeHtml(o.dateLabel || "")}</div></div><span class="text-xs font-extrabold text-red-600">${formatMoney(o.totalTp)}</span></div><div class="flex gap-2"><button onclick="loadSavedOrderToCart('${escapeHtml(o.id)}')" class="flex-1 py-1.5 bg-slate-900 text-white rounded-lg text-xs font-semibold">মেমোতে খুলুন</button><button onclick="shareSavedOrderAsJPG('${escapeHtml(o.id)}')" class="px-3 py-1.5 bg-blue-600 text-white rounded-lg text-xs font-bold">📤 JPG</button><button onclick="deleteSavedOrder('${escapeHtml(o.id)}')" class="px-3 py-1.5 bg-rose-50 text-rose-700 rounded-lg text-xs font-semibold">মুছুন</button></div></div>`).join("");
     }
 
     function renderOrderUI() {
@@ -950,7 +1774,8 @@
 
     function init() {
       loadDeletedOrderIds();
-      products = loadLocalProducts(); loadOwnerPhoto(); loadSpecialRates(); loadCategories(); populateCategorySelect(); renderCategoryTabs(); renderProducts(); loadShops(); loadOrderCart(); applyOwnerPermissions(); lucide.createIcons(); startLiveListener();
+      products = loadLocalProducts();
+      loadOwnerPhoto(); loadSpecialRates(); loadCategories(); populateCategorySelect(); renderCategoryTabs(); renderProducts(); loadShops(); loadOrderCart(); applyOwnerPermissions(); lucide.createIcons(); startLiveListener();
       document.getElementById("searchInput").addEventListener("input", (e) => { searchQuery = e.target.value.trim(); document.getElementById("clearSearchBtn").classList.toggle("hidden", searchQuery === ""); renderProducts(); });
     }
     function populateCategorySelect() { document.getElementById("fieldCategory").innerHTML = categories.filter(c => c !== "All").map(cat => `<option value="${escapeHtml(cat)}">${escapeHtml(cat)}</option>`).join(""); }
@@ -970,8 +1795,11 @@
     function dateStamp() { return new Date().toISOString().slice(0, 10); }
     window.exportJSON = () => { downloadFile(JSON.stringify({ app: "PRAN products list", owner: "Md.Belal Mahmud", exportedAt: new Date().toISOString(), specialRates, items: products }, null, 2), `pran-products-${dateStamp()}.json`, "application/json;charset=utf-8"); showToast("JSON ডাউনলোড হয়েছে!"); };
     function csvEscape(val) { return `"${(val ?? "").toString().replace(/"/g, '""')}"`; }
-    window.exportCSV = () => { const headers = ["code", "name", "category", "factor", "dp", "tp", "mrp"]; downloadFile("\uFEFF" + [headers.join(","), ...products.map(p => headers.map(h => csvEscape(p[h])).join(","))].join("\r\n"), `pran-products-${dateStamp()}.csv`, "text/csv;charset=utf-8"); showToast("CSV ডাউনলোড হয়েছে!"); };
-    function parseCSV(text) { const clean = text.replace(/^\uFEFF/, ""); const rows = clean.split(/\r?\n/).map(r => r.split(",").map(c => c.replace(/^"|"$/g, "").replace(/""/g, '"').trim())).filter(r => r.some(Boolean)); const dataRows = (rows[0]?.[0]?.toLowerCase() === "code" || rows[0]?.[1]?.toLowerCase() === "name") ? rows.slice(1) : rows; return dataRows.map(r => ({ code: r[0] ?? "", name: r[1] ?? "", category: r[2] ?? "Others", factor: r[3] ?? null, dp: r[4] ?? null, tp: r[5] ?? null, mrp: r[6] ?? null })); }
+    window.exportCSV = () => { const headers = ["code", "name", "category", "factor", "dp", "tp", "mrp"]; downloadFile("﻿" + [headers.join(","), ...products.map(p => headers.map(h => csvEscape(p[h])).join(","))].join("
+"), `pran-products-${dateStamp()}.csv`, "text/csv;charset=utf-8"); showToast("CSV ডাউনলোড হয়েছে!"); };
+    function parseCSV(text) { const clean = text.replace(/^﻿/, ""); const rows = clean.split(/
+?
+/).map(r => r.split(",").map(c => c.replace(/^"|"$/g, "").replace(/""/g, '"').trim())).filter(r => r.some(Boolean)); const dataRows = (rows[0]?.[0]?.toLowerCase() === "code" || rows[0]?.[1]?.toLowerCase() === "name") ? rows.slice(1) : rows; return dataRows.map(r => ({ code: r[0] ?? "", name: r[1] ?? "", category: r[2] ?? "Others", factor: r[3] ?? null, dp: r[4] ?? null, tp: r[5] ?? null, mrp: r[6] ?? null })); }
     window.openBackupModal = () => { applyOwnerPermissions(); document.getElementById("backupModal").classList.remove("hidden"); lucide.createIcons(); };
     window.closeBackupModal = () => document.getElementById("backupModal").classList.add("hidden");
     window.importBackupFile = async (mode) => {
@@ -985,9 +1813,11 @@
           imported = parsed.items || parsed;
           if (parsed?.specialRates && typeof parsed.specialRates === "object") specialRates = { ...specialRates, ...parsed.specialRates };
         } else imported = parseCSV(text);
-        const cleaned = imported.map(sanitizeProduct).filter(p => p.name);
+        const cleaned = deduplicateProducts(imported);
         let nextList = cleaned;
-        if (mode === "merge") { const map = new Map(); products.forEach(p => map.set(getProductKey(p), p)); cleaned.forEach(p => map.set(getProductKey(p), p)); nextList = Array.from(map.values()); }
+        if (mode === "merge") {
+          nextList = deduplicateProducts([...products, ...cleaned]);
+        }
         input.value = ""; window.closeBackupModal(); await persistProducts(nextList, `${cleaned.length}টি প্রোডাক্ট ইমপোর্ট হয়েছে!`);
       } catch { showToast("ফাইল পড়তে সমস্যা হয়েছে"); }
     };
@@ -1034,14 +1864,40 @@
 
     window.copyProductInfo = () => { if (selectedProductIndex === null) return; const p = products[selectedProductIndex]; navigator.clipboard?.writeText(`${p.name} | TP: ${formatVal(p.tp)} | MRP: ${formatVal(p.mrp)}`).catch(() => {}); showToast("কপি করা হয়েছে!"); };
 
-    window.openAddModal = () => { if (!isOwner) { showToast("পিন ছাড়া নতুন প্রোডাক্ট যোগ করা যাবে না"); return; } populateCategorySelect(); document.getElementById("editModalTitle").textContent = "নতুন প্রোডাক্ট যোগ করুন"; document.getElementById("editIndex").value = "-1"; document.getElementById("deleteProdBtn").classList.add("hidden"); document.getElementById("editModal").classList.remove("hidden"); };
+    window.openAddModal = () => { if (!isOwner) { showToast("পিন ছাড়া নতুন প্রোডাক্ট যোগ করা যাবে না"); return; } populateCategorySelect(); document.getElementById("editModalTitle").textContent = "নতুন প্রোডাক্ট যোগ করুন"; document.getElementById("editIndex").value = "-1"; document.getElementById("fieldCode").value = ""; document.getElementById("fieldName").value = ""; document.getElementById("fieldFactor").value = ""; document.getElementById("fieldDp").value = ""; document.getElementById("fieldTp").value = ""; document.getElementById("fieldMrp").value = ""; document.getElementById("deleteProdBtn").classList.add("hidden"); document.getElementById("editModal").classList.remove("hidden"); };
     window.openEditFromCalc = () => { if (!isOwner) return; const p = products[selectedProductIndex]; populateCategorySelect(); window.closeCalcModal(); document.getElementById("editModalTitle").textContent = "প্রোডাক্ট রেট এডিট করুন"; document.getElementById("editIndex").value = selectedProductIndex; document.getElementById("fieldCode").value = p.code || ""; document.getElementById("fieldCategory").value = p.category || "Others"; document.getElementById("fieldName").value = p.name || ""; document.getElementById("fieldFactor").value = p.factor ?? ""; document.getElementById("fieldDp").value = p.dp ?? ""; document.getElementById("fieldTp").value = p.tp ?? ""; document.getElementById("fieldMrp").value = p.mrp ?? ""; document.getElementById("deleteProdBtn").classList.remove("hidden"); document.getElementById("editModal").classList.remove("hidden"); };
     window.closeEditModal = () => document.getElementById("editModal").classList.add("hidden");
-    window.saveProduct = async (e) => { e.preventDefault(); if (!isOwner) return; const idx = parseInt(document.getElementById("editIndex").value, 10); const updatedObj = sanitizeProduct({ code: document.getElementById("fieldCode").value, category: document.getElementById("fieldCategory").value, name: document.getElementById("fieldName").value, factor: document.getElementById("fieldFactor").value, dp: document.getElementById("fieldDp").value, tp: document.getElementById("fieldTp").value, mrp: document.getElementById("fieldMrp").value }); const next = [...products]; if (idx >= 0 && idx < next.length) next[idx] = updatedObj; else next.unshift(updatedObj); window.closeEditModal(); await persistProducts(next, "সেভ হয়েছে!"); };
+    window.saveProduct = async (e) => {
+      e.preventDefault();
+      if (!isOwner) return;
+      const idx = parseInt(document.getElementById("editIndex").value, 10);
+      const updatedObj = sanitizeProduct({
+        code: document.getElementById("fieldCode").value,
+        category: document.getElementById("fieldCategory").value,
+        name: document.getElementById("fieldName").value,
+        factor: document.getElementById("fieldFactor").value,
+        dp: document.getElementById("fieldDp").value,
+        tp: document.getElementById("fieldTp").value,
+        mrp: document.getElementById("fieldMrp").value
+      });
+      const next = [...products];
+      if (idx >= 0 && idx < next.length) next[idx] = updatedObj;
+      else next.unshift(updatedObj);
+      window.closeEditModal();
+      await persistProducts(next, "সেভ হয়েছে!");
+    };
     window.deleteCurrentProduct = async () => { if (!isOwner) return; const idx = parseInt(document.getElementById("editIndex").value, 10); if (idx >= 0) { const next = products.filter((_, i) => i !== idx); window.closeEditModal(); await persistProducts(next, "মুছে ফেলা হয়েছে"); } };
     window.openResetModal = () => { if (!isOwner) return; document.getElementById("resetModal").classList.remove("hidden"); };
     window.closeResetModal = () => document.getElementById("resetModal").classList.add("hidden");
-    window.confirmResetData = async () => { if (!isOwner) return; window.closeResetModal(); await persistProducts([...INITIAL_PRODUCTS], "রিসেট হয়েছে!"); };
+    window.confirmResetData = async () => {
+      if (!isOwner) return;
+      window.closeResetModal();
+      deletedCategories = new Set();
+      localStorage.removeItem(CATEGORIES_KEY);
+      localStorage.removeItem(DELETED_CATEGORIES_KEY);
+      activeCategory = "All";
+      await persistProducts([...INITIAL_PRODUCTS], "Sheet 2-এর সব ডাটা রিসেট হয়েছে!");
+    };
 
     let toastTimeout;
     function showToast(msg) { const t = document.getElementById("toast"); document.getElementById("toastMsg").textContent = msg; t.classList.remove("hidden"); clearTimeout(toastTimeout); toastTimeout = setTimeout(() => t.classList.add("hidden"), 2500); }
