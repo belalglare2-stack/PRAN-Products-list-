@@ -277,7 +277,7 @@
       </div>
       <div class="p-4 space-y-3 overflow-y-auto">
         <div class="flex gap-2">
-          <input id="newCategoryInput" type="text" placeholder="নতুন ক্যাটাগরির নাম (যেমন: Snacks/Chips)" class="flex-1 px-3 py-2 border border-slate-300 rounded-xl text-sm" />
+          <input id="newCategoryInput" type="text" placeholder="নতুন ক্যাটাগরির নাম (যেমন: Biscuits)" class="flex-1 px-3 py-2 border border-slate-300 rounded-xl text-sm" />
           <button type="button" onclick="addCategory()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shrink-0">যোগ</button>
         </div>
         <div id="categoryManagerList" class="space-y-2"></div>
@@ -434,7 +434,6 @@
     const OWNER_PHOTO_KEY = "pran_owner_photo_v1";
     let isOwner = sessionStorage.getItem(OWNER_SESSION_KEY) === "1";
     let unlockedDpKeys = new Set();
-    let lastLocalSaveAt = 0;
 
     const INITIAL_SHOPS = [
       { name: "আলাদিন সুপার শপ (রূপায়ন সিটি)", phone: "01735579546", orderMan: "রথিন" },
@@ -454,287 +453,19 @@
       { name: "গ্রামীণ ইউনিভার্সিটি (মেট্রো সেন্টার স্টেশন)", phone: "01540-107770", orderMan: "শহিদুল ইসলাম" }
     ];
 
-    const INITIAL_SPECIAL_RATES = {
-      "এনা মার্ট (সেক্টর-১২, রোড-৬/সি)": { "72442::kleen 5 ltr handwash": 800 },
-      "লাজ ফার্মা (১২/১৩/২৪ মোড়)": { "74250::mr. noodles mughal kacchi 30g x 4 pcs": 40 },
-      "আলাদিন সুপার শপ (রূপায়ন সিটি)": { "72442::kleen 5 ltr handwash": 1000 }
-    };
-
-    const RAW_IMPORTED_PRODUCTS = [
-      { code: "45959", name: "Naples Spread Chocolate 300gm Jar", category: "Others", factor: 24, dp: 273.5, tp: 290, mrp: 350 },
-      { code: "45756", name: "Naples Mayonnaise 970ml", category: "Sauce", factor: 12, dp: 391.5, tp: 415, mrp: 550 },
-      { code: "47855", name: "Naples Mayonnaise 475ml", category: "Sauce", factor: 12, dp: 183.9, tp: 195, mrp: 275 },
-      { code: "47854", name: "Naples Mayonnaise 170ml", category: "Sauce", factor: 24, dp: 108.5, tp: 115, mrp: 175 },
-      { code: "50473", name: "PRAN Pickle Olive 2000gm Plastic Jar", category: "Pran Pickle", factor: 6, dp: 540.5, tp: 573, mrp: 700 },
-      { code: "31706", name: "Tomato Ketchup 340gm glass bottle", category: "Sauce", factor: 24, dp: 98, tp: 104, mrp: 130 },
-      { code: "31715", name: "Tomato Ketchup 1000gm glass bottle", category: "Sauce", factor: 12, dp: 248, tp: 263, mrp: 330 },
-      { code: "31713", name: "Tamarind Sauce 340gm", category: "Sauce", factor: 24, dp: 88.5, tp: 94, mrp: 120 },
-      { code: "52695", name: "PRAN Sweet Chilli Sauce 340gm", category: "Sauce", factor: 24, dp: 106.25, tp: 113, mrp: 140 },
-      { code: "51172", name: "Pran Soya Sauce 330ml Plastic Jar", category: "Sauce", factor: 12, dp: 54.2, tp: 58, mrp: 70 },
-      { code: "47879", name: "PRAN Sauce Tomato 750gm Plastic Jar", category: "Sauce", factor: 18, dp: 173.58, tp: 184, mrp: 230 },
-      { code: "52494", name: "Hot Tomato sauce 500gm Stand-Up Pouch", category: "Beverages", factor: 24, dp: 103, tp: 110, mrp: 140 },
-      { code: "52495", name: "Hot Tomato sauce 1000gm Stand-Up Pouch", category: "Sauce", factor: 16, dp: 193.16, tp: 205, mrp: 260 },
-      { code: "34377", name: "Chilli Sauce 3000gm Jar", category: "Sauce", factor: 4, dp: 604, tp: 641, mrp: 770 },
-      { code: "32160", name: "Mushur Dal 500gm", category: "Rice", factor: null, dp: 80, tp: 83, mrp: 95 },
-      { code: "46493", name: "Nazirshail Rice 10kg Bulk", category: "Rice", factor: 4, dp: 930, tp: 950, mrp: 1030 },
-      { code: "33092", name: "Metro Basmoti Rice 1kg", category: "Rice", factor: 10, dp: 280, tp: 300, mrp: 400 },
-      { code: "33990", name: "BR 28 Rice 50kg Bulk", category: "Rice", factor: null, dp: 3400, tp: 3450, mrp: 3700 },
-      { code: "34467", name: "Banglamati Rice 20kg Bulk", category: "Beverages", factor: 1, dp: 1920, tp: 1960, mrp: 2100 },
-      { code: "32127", name: "Metro Chinigura Rice 1kg", category: "Rice", factor: 40, dp: 165, tp: 172, mrp: 190 },
-      { code: "34094", name: "Milkman Slim Low Fat UHT Milk 1000ml", category: "Dairy (Pasteurize)", factor: 12, dp: 122, tp: 130, mrp: 150 },
-      { code: "48461", name: "Nazir 5 kg", category: "Rice", factor: 8, dp: 470, tp: 480, mrp: 515 },
-      { code: "32148", name: "Cheera 500g poly", category: "Rice", factor: 20, dp: 54, tp: 57, mrp: 70 },
-      { code: "32960", name: "PRAN White Vinegar 650ml(Red colour)", category: "Vinegar", factor: 12, dp: 43, tp: 49, mrp: 55 },
-      { code: "72442", name: "Kleen 5 ltr Handwash", category: "Handwash/Glass cleanar(SBCL)", factor: null, dp: 370, tp: null, mrp: 1200 },
-      { code: "33697", name: "Wonder Muffin Cake (16 gm)", category: "Others", factor: null, dp: null, tp: null, mrp: null },
-      { code: "74250", name: "Mr. Noodles Mughal Kacchi 30g X 4 Pcs", category: "Noodles", factor: 24, dp: null, tp: 44, mrp: 50 },
-      { code: "74251", name: "Mr. Noodles Mughol Kacchi 60gm x 8pcs", category: "Noodles", factor: 12, dp: null, tp: 155, mrp: 180 },
-      { code: "34103", name: "The Chef White Vinegar 5 Ltr PET Bottle", category: "Vinegar", factor: null, dp: null, tp: null, mrp: null },
-      { code: "33060", name: "Bisk Club Dry Cake 25 g (Chain- 48 PCS)", category: "Biscuits", factor: 48, dp: null, tp: null, mrp: null },
-      { code: "51392", name: "Fruit Fun Chocolate-130g 12 pcs Family", category: "Biscuits", factor: null, dp: null, tp: null, mrp: null },
-      { code: "47430", name: "Mr. Noodles Magic Masala (35 g X 28 pcs) Box", category: "Noodles", factor: 4, dp: 442, tp: 465, mrp: 525 },
-      { code: "34081", name: "Goodlife Mozzarella Cheese 4pcs*250g=1kg", category: "Others", factor: null, dp: 735, tp: 750, mrp: null },
-      { code: "51067", name: "Peanut Bar 10gm (40pcs Jar)", category: "Others", factor: 480, dp: null, tp: 4.1, mrp: 5 },
-      { code: "31298", name: "Peanut Bar 30gm (24pcs Box)", category: "Others", factor: 288, dp: null, tp: 8, mrp: 10 },
-      { code: "52146", name: "Pran Potata Spicy Biscuit Box", category: "Biscuits", factor: 8, dp: null, tp: 120, mrp: 144 },
-      { code: "51356", name: "Bisk Club Salty Salted Biscuit 95gm", category: "Biscuits", factor: null, dp: null, tp: 16, mrp: 20 },
-      { code: "45699", name: "Drinko Float Stawberry Drink 250ml", category: "Beverages", factor: null, dp: null, tp: 25, mrp: 30 },
-      { code: "45756", name: "Naples Mayonnaise 970 ml", category: "Vinegar", factor: 12, dp: null, tp: 415, mrp: 550 },
-      { code: "47854", name: "Naples Mayonnaise 170ml", category: "Vinegar", factor: 24, dp: null, tp: 120, mrp: 175 },
-      { code: "47855", name: "Naples Mayonnaise 475ml", category: "Vinegar", factor: 12, dp: null, tp: 180, mrp: 250 },
+    const INITIAL_PRODUCTS = [
       { code: "32931", name: "Cristal 500 ml", category: "Beverages", factor: 24, dp: null, tp: 10, mrp: 20 },
-      { code: "", name: "Pran pani 500ml", category: "Beverages", factor: 24, dp: null, tp: 10, mrp: 20 },
-      { code: "34591", name: "Pran pani 1000 ml (spot)", category: "Beverages", factor: 12, dp: null, tp: null, mrp: 30 },
       { code: "31760", name: "Pran pani 2000 ml (spot)", category: "Beverages", factor: 6, dp: null, tp: 90, mrp: 120 },
-      { code: "31471", name: "Maxx cola 2000ml", category: "Beverages", factor: null, dp: null, tp: null, mrp: null },
-      { code: "31453", name: "MAXX Cola 1000ml (PET)", category: "Beverages", factor: 12, dp: null, tp: 60.83, mrp: 70 },
-      { code: "31456", name: "MAXX Cola 500ml (PET)", category: "Beverages", factor: 24, dp: null, tp: 35.41, mrp: 40 },
-      { code: "34793", name: "maxx cola 250 pet", category: "Beverages", factor: 24, dp: null, tp: 16, mrp: 20 },
-      { code: "72337", name: "maxx cola Can 250ml", category: "Beverages", factor: 24, dp: null, tp: null, mrp: 40 },
-      { code: "33790", name: "Brever malt can 250 ml", category: "Beverages", factor: 24, dp: null, tp: null, mrp: 25 },
-      { code: "33784", name: "Buldozer 250ml pet", category: "Beverages", factor: 24, dp: null, tp: null, mrp: 25 },
-      { code: "46421", name: "Buldozer Can 250ml", category: "Beverages", factor: 24, dp: null, tp: null, mrp: 50 },
-      { code: "34763", name: "Power Can 250", category: "Beverages", factor: 24, dp: null, tp: 40, mrp: 50 },
-      { code: "39561", name: "Pran Tamarind drink 250", category: "Beverages", factor: 24, dp: null, tp: null, mrp: 50 },
-      { code: "31531", name: "Mango Juice can 250", category: "Beverages", factor: 24, dp: null, tp: null, mrp: 50 },
-      { code: "57052", name: "Pomegranate drink can 250", category: "Beverages", factor: 24, dp: null, tp: null, mrp: 50 },
-      { code: "52268", name: "Double Duzer can", category: "Beverages", factor: 24, dp: null, tp: null, mrp: 50 },
-      { code: "33761", name: "OSCAR Classic 250ml", category: "Beverages", factor: 24, dp: null, tp: null, mrp: 30 },
-      { code: "46018", name: "Oscar can", category: "Beverages", factor: 24, dp: null, tp: null, mrp: 50 },
-      { code: "72227", name: "Pran Mango Nata drink Can", category: "Beverages", factor: 24, dp: null, tp: null, mrp: null },
-      { code: "34761", name: "Pran Up can", category: "Beverages", factor: 24, dp: null, tp: null, mrp: null },
-      { code: "34762", name: "Tango Can", category: "Beverages", factor: 24, dp: null, tp: null, mrp: null },
-      { code: "72228", name: "pran Orange Nata drink Can", category: "Beverages", factor: 24, dp: null, tp: null, mrp: null },
-      { code: "34893", name: "Pran up 2 litre", category: "Beverages", factor: 6, dp: null, tp: null, mrp: null },
-      { code: "31452", name: "Pran Up 1 litter", category: "Beverages", factor: 12, dp: null, tp: null, mrp: null },
-      { code: "31455", name: "Pran up 500 ml", category: "Beverages", factor: 24, dp: null, tp: null, mrp: null },
-      { code: "31475", name: "pran up 250 ml", category: "Beverages", factor: 24, dp: null, tp: 15, mrp: 20 },
-      { code: "52468", name: "Power 200ml pet", category: "Beverages", factor: 24, dp: null, tp: 17.5, mrp: 20 },
-      { code: "31278", name: "Power 250ml", category: "Beverages", factor: 24, dp: null, tp: null, mrp: 25 },
-      { code: "31458", name: "Tango Orange 250ml", category: "Beverages", factor: 24, dp: null, tp: null, mrp: 20 },
-      { code: "31459", name: "Tango Orange 500ml", category: "Beverages", factor: null, dp: null, tp: null, mrp: null },
-      { code: "31556", name: "Drinko litchi", category: "Beverages", factor: 24, dp: null, tp: 25, mrp: 30 },
-      { code: "45698", name: "drinko paineapple", category: "Beverages", factor: 24, dp: null, tp: 25, mrp: 30 },
-      { code: "51149", name: "Drinko float Orange", category: "Beverages", factor: 24, dp: null, tp: 25, mrp: 30 },
-      { code: "45697", name: "Drinko float Mango", category: "Beverages", factor: 24, dp: null, tp: 25, mrp: 30 },
-      { code: "52250", name: "AktivPlus Electrolyte Drink Orange 200ml", category: "Beverages", factor: 24, dp: 22.5, tp: 24, mrp: 30 },
-      { code: "52249", name: "AktivPlus Electrolyte Drink Lemon 200ml packet", category: "Beverages", factor: 24, dp: 22.5, tp: 24, mrp: 30 },
-      { code: "", name: "Aktive+ orange(Electrolyte drink) Pet", category: "Beverages", factor: 24, dp: null, tp: null, mrp: 30 },
-      { code: "", name: "Aktive+ lemon(Electrolyte drink)Pet", category: "Beverages", factor: 24, dp: null, tp: null, mrp: 30 },
-      { code: "52596", name: "Pran Kulfi milk", category: "Beverages", factor: 24, dp: null, tp: 25, mrp: 35 },
-      { code: "52524", name: "Pran.chocolate Milk", category: "Beverages", factor: 24, dp: null, tp: 25, mrp: 35 },
-      { code: "52590", name: "pran Badam milk", category: "Beverages", factor: 24, dp: null, tp: 25, mrp: 35 },
-      { code: "52742", name: "Mango milk", category: "Beverages", factor: 24, dp: null, tp: null, mrp: 35 },
-      { code: "31150", name: "Lassi 170ml", category: "Beverages", factor: null, dp: null, tp: null, mrp: null },
-      { code: "34540", name: "Lacchi yogurt 200ml", category: "Beverages", factor: 24, dp: null, tp: 17, mrp: 20 },
-      { code: "50696", name: "Lassi Mango", category: "Beverages", factor: 24, dp: null, tp: 32, mrp: 37 },
-      { code: "", name: "UHT milk 1 Litre 12 pcs", category: "Beverages", factor: 12, dp: null, tp: 120.5, mrp: 140 },
-      { code: "32724", name: "UHT milk 500", category: "Beverages", factor: 16, dp: null, tp: 55, mrp: 65 },
-      { code: "32715", name: "UHT milk 200", category: "Beverages", factor: 30, dp: null, tp: 26.2, mrp: 32 },
-      { code: "47838", name: "Super milk powder 500", category: "Beverages", factor: 24, dp: null, tp: 345, mrp: 390 },
-      { code: "47092", name: "Super milk powder 1000g", category: "Beverages", factor: 12, dp: null, tp: null, mrp: 740 },
-      { code: "33490", name: "Latina 100% juice apple", category: "Beverages", factor: 12, dp: null, tp: 215, mrp: 285 },
-      { code: "33493", name: "Latina 100% juice Orange", category: "Beverages", factor: 12, dp: null, tp: 215, mrp: 285 },
-      { code: "33492", name: "Latina 100% juice Mango", category: "Beverages", factor: 12, dp: null, tp: 215, mrp: 285 },
-      { code: "31121", name: "Junior Fruit Drink mango 125ml", category: "Beverages", factor: 80, dp: null, tp: null, mrp: 12 },
-      { code: "31179", name: "Mango Juice 200ml TP", category: "Beverages", factor: 48, dp: null, tp: 16, mrp: 20 },
-      { code: "31282", name: "Pran Frooto 1 litter", category: "Beverages", factor: 12, dp: null, tp: 72.5, mrp: 90 },
-      { code: "31286", name: "Pran Frooto 500ml", category: "Beverages", factor: 24, dp: null, tp: 38.75, mrp: 50 },
-      { code: "31281", name: "Pran frooto 250 ml", category: "Beverages", factor: 24, dp: null, tp: 19, mrp: 25 },
-      { code: "31586", name: "Frooto Juice 125 ml TP", category: "Beverages", factor: 80, dp: null, tp: null, mrp: 12 },
-      { code: "31717", name: "Pata sauce 8gm", category: "Sauce", factor: 1000, dp: null, tp: 2000, mrp: 3000 },
-      { code: "34417", name: "Pran sauce 5 litter", category: "Sauce", factor: 4, dp: null, tp: 700, mrp: 940 },
-      { code: "31599", name: "paran sauce 3 litter", category: "Sauce", factor: 4, dp: null, tp: 440, mrp: 600 },
-      { code: "31598", name: "Hot Tomato Sauce 1000gm Plastic Jar", category: "Sauce", factor: 12, dp: 238, tp: 252, mrp: 310 },
-      { code: "31716", name: "Hot Tomato Sauce 1000gm Glass bottle", category: "Sauce", factor: 12, dp: 248.11, tp: 263, mrp: 330 },
-      { code: "31597", name: "Hot Tomato Sauce 500gm Plastic Jar", category: "Sauce", factor: 24, dp: 128.3, tp: 136, mrp: 170 },
-      { code: "31742", name: "Hot Tomato Sauce 250gm Plastic Jar", category: "Sauce", factor: 24, dp: 76.41, tp: 81, mrp: 105 },
-      { code: "31707", name: "Hot Tomato Sauce 340gm glass bottle", category: "Sauce", factor: 24, dp: 98.11, tp: 104, mrp: 130 },
-      { code: "31724", name: "Sauce Red chilli 340g Glass", category: "Sauce", factor: 24, dp: 113.21, tp: 120, mrp: 150 },
-      { code: "", name: "Corinder (ধনিয়াপাতা সস) 250ml", category: "Sauce", factor: null, dp: null, tp: 100, mrp: 115 },
-      { code: "32966", name: "Green Chilli Sauce 340g", category: "Sauce", factor: 24, dp: 103.7, tp: 110, mrp: 140 },
-      { code: "48588", name: "BBQ Sauce 280gm", category: "Sauce", factor: 24, dp: 179.24, tp: 190, mrp: 240 },
-      { code: "50571", name: "Pran Oyster Sauce 280ml", category: "Sauce", factor: 24, dp: 212.26, tp: 225, mrp: 280 },
-      { code: "34372", name: "Soya sauce 285ml", category: "Sauce", factor: null, dp: null, tp: null, mrp: 95 },
-      { code: "52414", name: "PRAN Kasundi 285gm Plastic Bottle", category: "Sauce", factor: 24, dp: 53.77, tp: 57, mrp: 65 },
-      { code: "31203", name: "Orange jelly 200ml", category: "Jam/Jelly", factor: null, dp: null, tp: null, mrp: null },
-      { code: "31239", name: "Orange jelly 500g", category: "Jam/Jelly", factor: 12, dp: 144.34, tp: 153, mrp: 185 },
-      { code: "31274", name: "Orange Jelly 900gm plastic jar", category: "Jam/Jelly", factor: 12, dp: 231.17, tp: 245, mrp: 300 },
-      { code: "45227", name: "Orange jelly 350ml (Mug)", category: "Jam/Jelly", factor: 12, dp: null, tp: null, mrp: 305 },
-      { code: "31436", name: "Orange jelly 350ml", category: "Jam/Jelly", factor: 12, dp: 127.36, tp: 135, mrp: 165 },
-      { code: "31437", name: "Apple Jelly 350g", category: "Jam/Jelly", factor: 12, dp: 127.35, tp: 135, mrp: 165 },
-      { code: "31499", name: "Diabetic(Sugar free) Jelly Orange 500gm", category: "Jam/Jelly", factor: 12, dp: 205.66, tp: 218, mrp: 270 },
-      { code: "31495", name: "Apple Jelly 500g 12 pcs/tray", category: "Jam/Jelly", factor: 12, dp: 144.25, tp: 153, mrp: 185 },
-      { code: "31439", name: "Mango Jam 350gm", category: "Jam/Jelly", factor: 12, dp: 127.36, tp: 135, mrp: 175 },
-      { code: "31497", name: "Mango Jam 500g 12 pcs", category: "Jam/Jelly", factor: 12, dp: 144.25, tp: 153, mrp: 185 },
-      { code: "31438", name: "Pineapple Jam 350g 12 pcs", category: "Jam/Jelly", factor: 12, dp: null, tp: null, mrp: null },
-      { code: "31496", name: "Pineapple Jam 500g 12 pcs", category: "Jam/Jelly", factor: 12, dp: null, tp: null, mrp: null },
-      { code: "31440", name: "Mixed Fruit Jam 350gm", category: "Jam/Jelly", factor: 12, dp: 113.21, tp: 120, mrp: 150 },
-      { code: "31498", name: "Mixed fruit Jam 500ml", category: "Jam/Jelly", factor: 12, dp: null, tp: null, mrp: null },
-      { code: "31420", name: "Pickle Naga 300g glass", category: "Pran Pickle", factor: 12, dp: 265, tp: 281, mrp: 350 },
-      { code: "31427", name: "Mango pickle 1kg", category: "Pran Pickle", factor: 12, dp: 325.46, tp: 345, mrp: 425 },
-      { code: "31418", name: "Mango pickle 300", category: "Pran Pickle", factor: 12, dp: 122.64, tp: 130, mrp: 160 },
-      { code: "31422", name: "Mango pickle 400g", category: "Pran Pickle", factor: 12, dp: 152.82, tp: 162, mrp: 200 },
-      { code: "31428", name: "Olive Pickle 1kg", category: "Pran Pickle", factor: 12, dp: 338.75, tp: 359, mrp: 440 },
-      { code: "31417", name: "Olive pickle 300", category: "Pran Pickle", factor: 12, dp: 130, tp: 138, mrp: 170 },
-      { code: "31423", name: "Olive pickle 400gm", category: "Pran Pickle", factor: 12, dp: 160.25, tp: 170, mrp: 210 },
-      { code: "31421", name: "Mixed pickle 400g", category: "Pran Pickle", factor: 12, dp: null, tp: 162, mrp: 200 },
-      { code: "31419", name: "Mixed pickle 300g", category: "Pran Pickle", factor: 12, dp: 116.5, tp: 124, mrp: 150 },
-      { code: "31416", name: "Garlic pickle 300", category: "Pran Pickle", factor: 12, dp: 188.68, tp: 200, mrp: 240 },
-      { code: "31430", name: "Chalta pickle 400gm", category: "Pran Pickle", factor: 12, dp: 109.5, tp: 118, mrp: 145 },
-      { code: "31414", name: "Boroi sweet pickle 350g", category: "Pran Pickle", factor: 12, dp: 136.75, tp: 145, mrp: 180 },
-      { code: "33377", name: "Tamarind Chutney 300gm", category: "Pran Pickle", factor: 12, dp: 99, tp: 105, mrp: 130 },
-      { code: "31362", name: "Pran Jugol Chutny 300", category: "Pran Pickle", factor: 12, dp: null, tp: 150, mrp: 190 },
-      { code: "47854", name: "Naples Mayonnaise 170ml", category: "Pran Pickle", factor: 24, dp: null, tp: 120, mrp: 175 },
-      { code: "47855", name: "Naples Mayonnaise 475ml", category: "Pran Pickle", factor: 12, dp: null, tp: 180, mrp: 275 },
-      { code: "", name: "Naples Mayonnaise 1000ml", category: "Pran Pickle", factor: 12, dp: null, tp: 415, mrp: 550 },
-      { code: "46257", name: "Potata Spice 100g", category: "Biscuits", factor: 16, dp: null, tp: 25, mrp: 30 },
-      { code: "48586", name: "Potata spice 50g", category: "Biscuits", factor: 24, dp: null, tp: 16, mrp: 20 },
-      { code: "", name: "Potata Cream & Onion", category: "Biscuits", factor: 24, dp: null, tp: 16, mrp: 20 },
-      { code: "32482", name: "Fit Masala 60gm", category: "Biscuits", factor: 24, dp: null, tp: 16, mrp: 20 },
-      { code: "32485", name: "Fit milk 60gm", category: "Biscuits", factor: 24, dp: null, tp: 16, mrp: 20 },
-      { code: "52113", name: "Fit Pizza 60g", category: "Biscuits", factor: 36, dp: null, tp: 16, mrp: 20 },
-      { code: "51395", name: "Fruit Fun Pineapple-130g 12 pcs Family P", category: "Biscuits", factor: 12, dp: null, tp: null, mrp: null },
-      { code: "50438", name: "Fruit fun paineapple", category: "Biscuits", factor: 24, dp: null, tp: 8, mrp: 10 },
-      { code: "45971", name: "Fruit Fun Chocolate", category: "Biscuits", factor: 24, dp: null, tp: 8, mrp: 10 },
-      { code: "", name: "Fruit fun Orange", category: "Biscuits", factor: null, dp: null, tp: null, mrp: null },
-      { code: "46290", name: "Shero Small", category: "Biscuits", factor: 24, dp: null, tp: 16, mrp: 20 },
-      { code: "52134", name: "Shero big 85gm", category: "Biscuits", factor: 24, dp: null, tp: 25, mrp: 30 },
-      { code: "32695", name: "Funcrack 45g", category: "Biscuits", factor: 24, dp: null, tp: 8, mrp: 10 },
-      { code: "51358", name: "Sugar free cracker 180gm", category: "Biscuits", factor: 12, dp: null, tp: null, mrp: 75 },
-      { code: "46218", name: "Delight Oliver", category: "Biscuits", factor: 24, dp: null, tp: 8, mrp: 10 },
-      { code: "", name: "Delight Orange", category: "Biscuits", factor: 24, dp: null, tp: 8, mrp: 10 },
-      { code: "52110", name: "Champion Biscuit", category: "Biscuits", factor: 24, dp: null, tp: 12, mrp: 15 },
-      { code: "48522", name: "All time Roma Chocolate Family 185g", category: "Biscuits", factor: 12, dp: null, tp: 120, mrp: 150 },
-      { code: "45797", name: "All time Roma small 75g", category: "Biscuits", factor: null, dp: null, tp: null, mrp: 20 },
-      { code: "", name: "All time Roma (vanila) small", category: "Biscuits", factor: null, dp: null, tp: null, mrp: null },
-      { code: "45582", name: "Butter Cookies family 230g", category: "Biscuits", factor: 6, dp: null, tp: 56, mrp: 70 },
-      { code: "47585", name: "Butter delight family", category: "Biscuits", factor: 6, dp: null, tp: 40, mrp: 50 },
-      { code: "50269", name: "Black Forest family", category: "Biscuits", factor: 12, dp: null, tp: 120, mrp: 150 },
-      { code: "45583", name: "Kheer Cookies Family Pack-230g", category: "Biscuits", factor: 6, dp: null, tp: 56, mrp: 70 },
-      { code: "53456", name: "Peanut Cookies 230 g x 6 pcs", category: "Biscuits", factor: 6, dp: null, tp: 56, mrp: 70 },
-      { code: "47580", name: "Cashew Nut Family (কাজু বাদাম)", category: "Biscuits", factor: null, dp: null, tp: 33.5, mrp: 40 },
-      { code: "33677", name: "Orange", category: "Biscuits", factor: 24, dp: null, tp: 8, mrp: 10 },
-      { code: "33069", name: "Honey B", category: "Biscuits", factor: 24, dp: null, tp: 8, mrp: 10 },
-      { code: "33691", name: "Strawberry", category: "Biscuits", factor: 24, dp: null, tp: 8, mrp: 10 },
-      { code: "47673", name: "Lexus 10pcs Family 192g", category: "Biscuits", factor: 10, dp: null, tp: null, mrp: 100 },
-      { code: "47636", name: "All time Saltino 50g", category: "Biscuits", factor: 20, dp: null, tp: null, mrp: 15 },
-      { code: "46269", name: "Digestive Chocolate biscuit", category: "Biscuits", factor: null, dp: null, tp: 26, mrp: 32 },
-      { code: "53158", name: "Coffe bite 50g", category: "Biscuits", factor: 32, dp: null, tp: null, mrp: 4 },
-      { code: "32416", name: "PRAN Special Toast Family Pack-250g", category: "Biscuits", factor: 6, dp: null, tp: 48, mrp: 60 },
-      { code: "33056", name: "Delight Toast", category: "Biscuits", factor: 12, dp: null, tp: 60, mrp: 70 },
-      { code: "33054", name: "Delight Ghee toast", category: "Biscuits", factor: 12, dp: null, tp: 60, mrp: 70 },
-      { code: "47642", name: "All time Premium Rusk", category: "Biscuits", factor: 6, dp: null, tp: 56, mrp: 70 },
-      { code: "32844", name: "Sweet Toast 250g", category: "Biscuits", factor: 6, dp: null, tp: 56, mrp: 70 },
-      { code: "31396", name: "Muri 500", category: "Others", factor: 16, dp: 56, tp: 59, mrp: 75 },
-      { code: "31395", name: "Muri 250", category: "Others", factor: 30, dp: 30, tp: 32, mrp: 40 },
-      { code: "32147", name: "Cheera 250", category: "Others", factor: 40, dp: 29, tp: 31, mrp: 40 },
-      { code: "32148", name: "Cherra 500", category: "Others", factor: 20, dp: null, tp: 58, mrp: 70 },
-      { code: "31383", name: "Mango Bar Box 14g 30 pc box", category: "Others", factor: 30, dp: null, tp: null, mrp: null },
-      { code: "31383", name: "Mango Bar 14g (30pcs jar)", category: "Others", factor: 360, dp: null, tp: 8, mrp: 10 },
-      { code: "31350", name: "Mango bar 14gm (10pcs Poly)", category: "Others", factor: 10, dp: null, tp: null, mrp: null },
-      { code: "31340", name: "Mango Bar 14g 30pcs ATC", category: "Others", factor: 30, dp: null, tp: 360, mrp: 810 },
-      { code: "", name: "Mama Cremy Crunch", category: "Others", factor: null, dp: null, tp: null, mrp: null },
-      { code: "52214", name: "Jhaal Muri (36pcs poly)", category: "Others", factor: 144, dp: null, tp: 8, mrp: 10 },
-      { code: "31729", name: "Badam Vaja 24pcs poly", category: "Others", factor: 288, dp: null, tp: 8, mrp: 10 },
-      { code: "31727", name: "Dal baga", category: "Others", factor: 24, dp: null, tp: 8, mrp: 10 },
-      { code: "32187", name: "bason 250g", category: "Others", factor: 40, dp: null, tp: 28, mrp: 35 },
-      { code: "33573", name: "Bason 500g", category: "Others", factor: 20, dp: null, tp: 74, mrp: 95 },
-      { code: "32443", name: "Mithi soan papri 200gm", category: "Others", factor: 18, dp: null, tp: 105, mrp: 130 },
-      { code: "32474", name: "Son papri small 3pcs*60g", category: "Others", factor: 24, dp: null, tp: 20, mrp: 25 },
-      { code: "", name: "Glucose D 400g box", category: "Others", factor: 12, dp: null, tp: null, mrp: 325 },
-      { code: "503", name: "Pran laccha semai 160g", category: "Others", factor: 25, dp: null, tp: 43, mrp: 50 },
-      { code: "32507", name: "Metro lacha semai 200g", category: "Others", factor: 25, dp: null, tp: 43, mrp: 50 },
-      { code: "33058", name: "Ghee fried lacha semai 400g", category: "Others", factor: 6, dp: null, tp: 161, mrp: 200 },
-      { code: "34475", name: "Zeros chips Onion", category: "Others", factor: 120, dp: null, tp: 8, mrp: 10 },
-      { code: "52437", name: "Wonder Smile Cake 72 PCS", category: "Others", factor: 72, dp: null, tp: 8, mrp: 10 },
-      { code: "31601", name: "PRAN Rose Water 170ml", category: "Others", factor: 24, dp: null, tp: 16.66, mrp: 20 },
-      { code: "48005", name: "Vinegar 6ltr", category: "Others", factor: null, dp: null, tp: null, mrp: null },
+      { code: "31598", name: "Pran sauce 1 litter", category: "Sauce", factor: 12, dp: null, tp: 241, mrp: 310 },
       { code: "32358", name: "Mr. Noodles Magic masala 62g*4pis", category: "Noodles", factor: 24, dp: null, tp: 80, mrp: 95 },
-      { code: "32346", name: "Mr. Noodles Magic masala 8 pis", category: "Noodles", factor: 12, dp: null, tp: 154, mrp: 180 },
-      { code: "33408", name: "Mr. Noodles Magic masala 12 pcs", category: "Noodles", factor: 8, dp: null, tp: 218, mrp: 265 },
-      { code: "34373", name: "Mr. Noodles Magic masala 16 pis", category: "Noodles", factor: 6, dp: 284.75, tp: 290, mrp: 345 },
-      { code: "50524", name: "Mr. Noodles Korean Super Spicy (62gX8pcs)", category: "Noodles", factor: 12, dp: null, tp: 190, mrp: 220 },
-      { code: "50523", name: "Mr. Noodles Korean Super Spicy (62gX4pcs)", category: "Noodles", factor: 24, dp: null, tp: 97, mrp: 115 },
-      { code: "52668", name: "Mr. Noodles-8 Pcs Korean Kimchi Ramen", category: "Noodles", factor: 12, dp: null, tp: 190, mrp: 220 },
-      { code: "74152", name: "Ramen 85 gm x 5pcs x 12 Combo Carbonara", category: "Noodles", factor: 12, dp: null, tp: 200, mrp: 240 },
-      { code: "74153", name: "Ramen 85 gm x 5pcs x 12 Combo Cheese F", category: "Noodles", factor: 12, dp: null, tp: 200, mrp: 240 },
-      { code: "74154", name: "Ramen 85 gm x 5pcs x 12 Combo Hot 2X", category: "Noodles", factor: 12, dp: null, tp: 200, mrp: 240 },
-      { code: "74155", name: "Ramen Hot Chicken 85gm x 5pcs x 12 Com", category: "Noodles", factor: 12, dp: null, tp: 200, mrp: 240 },
-      { code: "", name: "Chicken 12", category: "Noodles", factor: null, dp: null, tp: null, mrp: null },
-      { code: "", name: "Chicken 16", category: "Noodles", factor: null, dp: null, tp: null, mrp: null },
-      { code: "", name: "Egg Noodles 180g", category: "Noodles", factor: 24, dp: null, tp: 17, mrp: 20 },
-      { code: "", name: "Ramen Hot chicken", category: "Noodles", factor: null, dp: null, tp: 41, mrp: 50 },
-      { code: "72445", name: "Ramen Hot chicken 2x", category: "Noodles", factor: 60, dp: null, tp: 41, mrp: 50 },
-      { code: "72444", name: "Ramen Hot chese", category: "Noodles", factor: null, dp: null, tp: 41, mrp: 50 },
-      { code: "72443", name: "Ramen Carbonara", category: "Noodles", factor: 60, dp: null, tp: 41, mrp: 50 },
-      { code: "34425", name: "Cup Magic masala", category: "Noodles", factor: 48, dp: null, tp: 28.5, mrp: 35 },
-      { code: "34440", name: "Cup noodles Chicken", category: "Noodles", factor: 48, dp: null, tp: 28.5, mrp: 35 },
-      { code: "32102", name: "Chinigura 1kg", category: "Rice", factor: 40, dp: 184, tp: 190, mrp: 210 },
-      { code: "32149", name: "Chinigura 2 kg", category: "Rice", factor: 20, dp: 366, tp: 376, mrp: 410 },
-      { code: "48459", name: "Chinigura 5kg new pack", category: "Rice", factor: 8, dp: 910, tp: 935, mrp: 1025 },
-      { code: "33986", name: "Chinigura 25kg", category: "Rice", factor: 25, dp: null, tp: 4625, mrp: 4950 },
-      { code: "32142", name: "Chinigura 50 kg bag", category: "Rice", factor: 50, dp: 9150, tp: 9250, mrp: 9900 },
-      { code: "48460", name: "Minicate 5 kg", category: "Rice", factor: 8, dp: 400, tp: 410, mrp: 450 },
-      { code: "46492", name: "Minicate 10 kg", category: "Rice", factor: 4, dp: 930, tp: 950, mrp: 1030 },
-      { code: "33987", name: "Minicate 25kg", category: "Rice", factor: null, dp: null, tp: 1875, mrp: 2075 },
-      { code: "32133", name: "Minicate 20kg", category: "Rice", factor: null, dp: null, tp: 1520, mrp: 1680 },
-      { code: "32144", name: "Minicate 50 kg bag", category: "Rice", factor: null, dp: null, tp: 3750, mrp: 4150 },
-      { code: "48461", name: "Najirshail 5kg", category: "Rice", factor: null, dp: null, tp: 480, mrp: 515 },
-      { code: "46493", name: "Najirshail 10 kg", category: "Rice", factor: null, dp: null, tp: 950, mrp: 1030 },
-      { code: "32131", name: "Nazir 20kg", category: "Rice", factor: null, dp: 1810, tp: 1830, mrp: 1880 },
-      { code: "32143", name: "Nazirshail Rice 50kg Bulk", category: "Rice", factor: null, dp: 4500, tp: 4550, mrp: 4700 },
-      { code: "33077", name: "Pran Basmoti rice 1kg", category: "Rice", factor: 40, dp: null, tp: 300, mrp: 400 },
-      { code: "32165", name: "Mushur dal 1kg", category: "Rice", factor: 40, dp: 157, tp: 162, mrp: 185 },
-      { code: "32160", name: "Mosur Dal 500", category: "Rice", factor: 40, dp: null, tp: 83, mrp: 95 },
-      { code: "32163", name: "Mug dal 500g", category: "Rice", factor: 40, dp: 87, tp: 90, mrp: 100 },
-      { code: "32164", name: "Mug dal 1 kg", category: "Rice", factor: 40, dp: 172, tp: 178, mrp: 195 },
-      { code: "32503", name: "Lasch Semai 180g", category: "Rice", factor: null, dp: null, tp: null, mrp: null },
-      { code: "32310", name: "Mustered oil 1000 ml", category: "Pran Mustered Oil", factor: 12, dp: null, tp: 307, mrp: 340 },
-      { code: "32302", name: "Mustered oil 500ml", category: "Pran Mustered Oil", factor: 24, dp: null, tp: 152.5, mrp: 170 },
-      { code: "32303", name: "Mustered oil 250 ml", category: "Pran Mustered Oil", factor: 24, dp: null, tp: 81, mrp: 90 },
-      { code: "32306", name: "Mustered oil 200 ml", category: "Pran Mustered Oil", factor: 24, dp: null, tp: 64.6, mrp: 75 },
-      { code: "32309", name: "Mustered oil 80ml", category: "Pran Mustered Oil", factor: 48, dp: null, tp: 31.5, mrp: 35 },
-      { code: "32301", name: "Mustered oil 16kg Tin", category: "Pran Mustered Oil", factor: null, dp: null, tp: 3260, mrp: 3450 },
-      { code: "31653", name: "Chili powder 200g pouch", category: "Pran Chili Powder", factor: null, dp: null, tp: null, mrp: null },
-      { code: "32041", name: "Chili powder 200g jar", category: "Pran Chili Powder", factor: null, dp: null, tp: null, mrp: null },
-      { code: "34331", name: "Chili powder 5kg new poly", category: "Pran Chili Powder", factor: null, dp: null, tp: null, mrp: null },
-      { code: "45834", name: "Chili powder 100g", category: "Pran Chili Powder", factor: null, dp: null, tp: null, mrp: null },
-      { code: "32260", name: "16 Ana Turmeric powder 15kg bag", category: "Pran Chili Powder", factor: null, dp: null, tp: 4085, mrp: 4500 },
-      { code: "32259", name: "16 Ana chili powder 15kg bag", category: "Pran Chili Powder", factor: null, dp: null, tp: 5180, mrp: 6000 },
-      { code: "45833", name: "Coriander powder 50g", category: "Pran Chili Powder", factor: null, dp: null, tp: null, mrp: null },
-      { code: "34101", name: "The chef white vinegar 330ml", category: "Vinegar", factor: null, dp: null, tp: null, mrp: null },
-      { code: "34102", name: "The chef white vinegar 650 ml", category: "Vinegar", factor: null, dp: null, tp: null, mrp: null },
-      { code: "34103", name: "The chef white vinegar 5liter", category: "Vinegar", factor: null, dp: null, tp: null, mrp: null },
-      { code: "", name: "The chef white vinegar 330ml", category: "Vinegar", factor: null, dp: null, tp: null, mrp: null }
+      { code: "32102", name: "Chinigura 1kg", category: "Rice", factor: 40, dp: null, tp: 210, mrp: 230 }
     ];
 
     const DEFAULT_CATEGORIES = [
       "All", "Beverages", "Sauce", "Jam/Jelly", "Pran Pickle",
       "Biscuits", "Others", "Noodles", "Rice", "Pran Mustered Oil",
       "Pran Chili Powder", "Vinegar", "Dairy (Pasteurize)",
-      "Handwas/Glass cleanar(SBCL)", "All Time",
-      "Snacks/Chips", "Cake/Bakery", "Spices/Masala", "Oil/Ghee", "Dairy/Milk"
+      "Handwas/Glass cleanar(SBCL)", "All Time"
     ];
 
     const CATEGORIES_KEY = "pran_categories_v1";
@@ -758,56 +489,6 @@
     let activeCategory = "All";
     let searchQuery = "";
     let selectedProductIndex = null;
-
-    function parseNumOrNull(val) {
-      if (val === "" || val === null || val === undefined) return null;
-      const n = Number(String(val).trim());
-      return Number.isFinite(n) ? n : null;
-    }
-
-    function sanitizeProduct(item) {
-      return {
-        code: String(item?.code ?? "").trim(),
-        name: String(item?.name ?? "").trim(),
-        category: String(item?.category ?? "").trim() || "Others",
-        factor: parseNumOrNull(item?.factor),
-        dp: parseNumOrNull(item?.dp),
-        tp: parseNumOrNull(item?.tp),
-        mrp: parseNumOrNull(item?.mrp)
-      };
-    }
-
-    function getDedupKey(p) {
-      const code = String(p.code || "").trim().toLowerCase();
-      if (code) return `code:${code}`;
-      return `name:${String(p.name || "").trim().toLowerCase()}`;
-    }
-
-    function mergeAndDedupeProducts(list) {
-      const map = new Map();
-      for (const raw of list) {
-        const p = sanitizeProduct(raw);
-        if (!p.name) continue;
-        const key = getDedupKey(p);
-        const prev = map.get(key);
-        if (!prev) {
-          map.set(key, p);
-        } else {
-          map.set(key, {
-            code: p.code || prev.code,
-            name: p.name.length >= prev.name.length ? p.name : prev.name,
-            category: (p.category && p.category !== "Others") ? p.category : prev.category,
-            factor: p.factor ?? prev.factor,
-            dp: p.dp ?? prev.dp,
-            tp: p.tp ?? prev.tp,
-            mrp: p.mrp ?? prev.mrp
-          });
-        }
-      }
-      return Array.from(map.values());
-    }
-
-    const INITIAL_PRODUCTS = mergeAndDedupeProducts(RAW_IMPORTED_PRODUCTS);
 
     function loadDeletedOrderIds() {
       try {
@@ -854,13 +535,7 @@
     function updateModalDpDisplay(p) { document.getElementById("modalDp").textContent = isDpUnlocked(p) ? formatVal(p.dp, true) : "🔒"; }
 
     function loadSpecialRates() {
-      try {
-        const raw = localStorage.getItem(SPECIAL_RATES_KEY);
-        specialRates = raw ? JSON.parse(raw) : { ...INITIAL_SPECIAL_RATES };
-        if (!specialRates || typeof specialRates !== "object") specialRates = { ...INITIAL_SPECIAL_RATES };
-      } catch {
-        specialRates = { ...INITIAL_SPECIAL_RATES };
-      }
+      try { const raw = localStorage.getItem(SPECIAL_RATES_KEY); specialRates = raw ? JSON.parse(raw) : {}; if (!specialRates || typeof specialRates !== "object") specialRates = {}; } catch { specialRates = {}; }
     }
     function getSpecialTp(shopName, productKey) {
       const cleanShop = String(shopName || "").trim();
@@ -870,7 +545,6 @@
     }
     async function saveSpecialRatesCloud() {
       localStorage.setItem(SPECIAL_RATES_KEY, JSON.stringify(specialRates));
-      lastLocalSaveAt = Date.now();
       try { await setDoc(cloudDocRef, { specialRates, updatedAt: new Date().toISOString() }, { merge: true }); } catch {}
     }
     function getActiveShopForCalc() { return document.getElementById("calcShopSelect")?.value || document.getElementById("orderShopName")?.value.trim() || ""; }
@@ -1052,13 +726,14 @@
     function escapeHtml(str) { return String(str ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;"); }
     function escapeRegExp(str) { return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
     function highlightText(text, query) { const s = escapeHtml(text); if (!query) return s; return s.replace(new RegExp(`(${escapeRegExp(escapeHtml(query))})`, "gi"), '<mark class="bg-amber-200 text-slate-900 rounded px-0.5">$1</mark>'); }
+    function parseNumOrNull(val) { if (val === "" || val === null || val === undefined) return null; const n = Number(String(val).trim()); return Number.isFinite(n) ? n : null; }
+    function sanitizeProduct(item) { return { code: String(item?.code ?? "").trim(), name: String(item?.name ?? "").trim(), category: String(item?.category ?? "").trim() || "Others", factor: parseNumOrNull(item?.factor), dp: parseNumOrNull(item?.dp), tp: parseNumOrNull(item?.tp), mrp: parseNumOrNull(item?.mrp) }; }
     function formatMoney(num) { return `৳ ${(Number(num) || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`; }
     function formatVal(val, isCurrency = false) { if (val === null || val === undefined || val === "" || Number.isNaN(Number(val))) return "-"; const num = Number(val); const f = Number.isInteger(num) ? num.toString() : num.toFixed(2).replace(/\.?0+$/, ""); return isCurrency ? `৳${f}` : f; }
 
     async function persistProducts(list, toastMessage = null) {
-      products = mergeAndDedupeProducts(list);
+      products = list.map(sanitizeProduct).filter(p => p.name.length > 0);
       localStorage.setItem(STORAGE_KEYS[0], JSON.stringify(products));
-      lastLocalSaveAt = Date.now();
       loadCategories(); saveCategoriesLocal(); populateCategorySelect(); renderCategoryTabs(); renderProducts();
       setSyncStatus("সিঙ্ক হচ্ছে...");
       try {
@@ -1079,14 +754,8 @@
 
     function startLiveListener() {
       onSnapshot(cloudDocRef, (snap) => {
-        if (!snap.exists()) return;
-        if (Date.now() - lastLocalSaveAt < 2500) return;
-        const data = snap.data(); let changed = false;
-        if (Array.isArray(data.items) && data.items.length) {
-          products = mergeAndDedupeProducts(data.items);
-          localStorage.setItem(STORAGE_KEYS[0], JSON.stringify(products));
-          changed = true;
-        }
+        if (!snap.exists()) return; const data = snap.data(); let changed = false;
+        if (Array.isArray(data.items) && data.items.length) { products = data.items.map(sanitizeProduct).filter(p => p.name.length > 0); localStorage.setItem(STORAGE_KEYS[0], JSON.stringify(products)); changed = true; }
         if (Array.isArray(data.deletedCategories)) { deletedCategories = new Set(data.deletedCategories.map(x => String(x).trim().toLowerCase())); localStorage.setItem(DELETED_CATEGORIES_KEY, JSON.stringify(Array.from(deletedCategories))); changed = true; }
         if (Array.isArray(data.categories)) { localStorage.setItem(CATEGORIES_KEY, JSON.stringify(data.categories)); changed = true; }
         if (data.specialRates && typeof data.specialRates === "object") { specialRates = data.specialRates; localStorage.setItem(SPECIAL_RATES_KEY, JSON.stringify(specialRates)); changed = true; }
@@ -1111,17 +780,7 @@
       }, () => {});
     }
 
-    function loadLocalProducts() {
-      for (const key of STORAGE_KEYS) {
-        const raw = localStorage.getItem(key);
-        if (!raw) continue;
-        try {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed) && parsed.length) return mergeAndDedupeProducts(parsed);
-        } catch {}
-      }
-      return [...INITIAL_PRODUCTS];
-    }
+    function loadLocalProducts() { for (const key of STORAGE_KEYS) { const raw = localStorage.getItem(key); if (!raw) continue; try { const parsed = JSON.parse(raw); if (Array.isArray(parsed) && parsed.length) return parsed.map(sanitizeProduct); } catch {} } return [...INITIAL_PRODUCTS]; }
 
     function loadShops() {
       try { const raw = localStorage.getItem(SHOPS_KEY); shops = raw ? JSON.parse(raw) : [...INITIAL_SHOPS]; if (!Array.isArray(shops) || !shops.length) shops = [...INITIAL_SHOPS]; } catch { shops = [...INITIAL_SHOPS]; }
@@ -1605,16 +1264,8 @@
         const cleaned = imported.map(sanitizeProduct).filter(p => p.name);
         if (!cleaned.length) { showToast("ফাইলে কোনো প্রোডাক্ট পাওয়া যায়নি"); return; }
         let nextList = cleaned;
-        if (mode === "merge") {
-          nextList = mergeAndDedupeProducts([...products, ...cleaned]);
-        }
-        activeCategory = "All";
-        searchQuery = "";
-        document.getElementById("searchInput").value = "";
-        document.getElementById("clearSearchBtn").classList.add("hidden");
-        input.value = "";
-        window.closeBackupModal();
-        await persistProducts(nextList, `${nextList.length}টি ইউনিক প্রোডাক্ট সংরক্ষিত হয়েছে!`);
+        if (mode === "merge") { const map = new Map(); products.forEach(p => map.set(getProductKey(p), p)); cleaned.forEach(p => map.set(getProductKey(p), p)); nextList = Array.from(map.values()); }
+        input.value = ""; window.closeBackupModal(); await persistProducts(nextList, `${cleaned.length}টি প্রোডাক্ট ইমপোর্ট হয়েছে!`);
       } catch { showToast("ফাইল পড়তে সমস্যা হয়েছে"); }
     };
 
@@ -1667,7 +1318,7 @@
     window.deleteCurrentProduct = async () => { if (!isOwner) return; const idx = parseInt(document.getElementById("editIndex").value, 10); if (idx >= 0) { const next = products.filter((_, i) => i !== idx); window.closeEditModal(); await persistProducts(next, "মুছে ফেলা হয়েছে"); } };
     window.openResetModal = () => { if (!isOwner) return; document.getElementById("resetModal").classList.remove("hidden"); };
     window.closeResetModal = () => document.getElementById("resetModal").classList.add("hidden");
-    window.confirmResetData = async () => { if (!isOwner) return; window.closeResetModal(); specialRates = { ...INITIAL_SPECIAL_RATES }; await saveSpecialRatesCloud(); await persistProducts([...INITIAL_PRODUCTS], "রিসেট হয়েছে!"); };
+    window.confirmResetData = async () => { if (!isOwner) return; window.closeResetModal(); await persistProducts([...INITIAL_PRODUCTS], "রিসেট হয়েছে!"); };
 
     let toastTimeout;
     function showToast(msg) { const t = document.getElementById("toast"); document.getElementById("toastMsg").textContent = msg; t.classList.remove("hidden"); clearTimeout(toastTimeout); toastTimeout = setTimeout(() => t.classList.add("hidden"), 2500); }
