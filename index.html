@@ -1,5 +1,4 @@
 <!DOCTYPE html>
-<html lang="bn"><!DOCTYPE html>
 <html lang="bn">
 <head>
   <meta charset="UTF-8" />
@@ -7,6 +6,8 @@
   <title>PRAN Products list</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <style>
     .dash-card {
       width: 100%;
@@ -32,16 +33,12 @@
       background: linear-gradient(180deg, #fbbf24 0%, #ea580c 100%);
       border-color: #fde68a;
     }
-    @media print {
-      .no-print { display: none !important; }
-      body { background: #fff !important; color: #000 !important; }
-    }
   </style>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen pb-24">
 
   <!-- Header -->
-  <header class="no-print sticky top-0 z-30 bg-slate-950/95 backdrop-blur border-b border-slate-800 px-3 py-2.5">
+  <header class="sticky top-0 z-30 bg-slate-950/95 backdrop-blur border-b border-slate-800 px-3 py-2.5">
     <div class="max-w-5xl mx-auto space-y-2.5">
 
       <!-- Compact Green Dashboard Card -->
@@ -65,7 +62,7 @@
 
         <div class="grid grid-cols-3 gap-1.5 mt-2">
           <button type="button" onclick="openBackupModal()" class="ctrl-btn backup text-white rounded-xl px-2 py-1.5 text-[11px] font-bold flex items-center justify-center gap-1 truncate">
-            ☁️ JSON/CSV
+            ☁️ JSON/CSV/XLSX
           </button>
           <button type="button" onclick="openAddModal()" class="ctrl-btn text-white rounded-xl px-2 py-1.5 text-[11px] font-bold flex items-center justify-center gap-1 truncate">
             ➕ নতুন যোগ
@@ -116,7 +113,7 @@
 
   <!-- Main Content -->
   <main class="max-w-5xl mx-auto px-3 pt-3.5 space-y-3">
-    <div id="categoryTabs" class="no-print flex items-center gap-2 overflow-x-auto pb-1"></div>
+    <div id="categoryTabs" class="flex items-center gap-2 overflow-x-auto pb-1"></div>
 
     <div class="flex items-center justify-between text-xs text-slate-400">
       <span id="resultCountText">লোড হচ্ছে...</span>
@@ -135,7 +132,7 @@
   </main>
 
   <!-- Floating Order Bar -->
-  <div id="floatingOrderBar" class="no-print hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-40 bg-slate-900 text-white px-4 py-2.5 rounded-full shadow-2xl border border-emerald-500/50 flex items-center gap-4 text-xs sm:text-sm">
+  <div id="floatingOrderBar" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-40 bg-slate-900 text-white px-4 py-2.5 rounded-full shadow-2xl border border-emerald-500/50 flex items-center gap-4 text-xs sm:text-sm">
     <span>আইটেম: <strong id="barItemCount">0</strong></span>
     <span>মোট TP: <strong id="barTpTotal" class="text-red-400 font-extrabold">৳ 0.00</strong></span>
     <button type="button" onclick="openOrderDrawer('memo')" class="bg-emerald-600 hover:bg-emerald-500 px-3 py-1 rounded-full font-bold">মেমো দেখুন</button>
@@ -169,52 +166,63 @@
 
       <!-- Memo Tab -->
       <div id="memoTabPanel" class="flex-1 overflow-y-auto p-3 sm:p-4 space-y-3">
-        <div class="bg-white border border-slate-200 rounded-xl p-3 space-y-2.5">
-          <div class="flex items-center justify-between">
-            <label class="text-xs font-bold text-slate-800">দোকান নির্বাচন</label>
-            <button type="button" onclick="toggleAddShopForm()" class="text-xs font-bold text-emerald-700">+ নতুন দোকান</button>
-          </div>
-
-          <!-- Highlighted Shop Dropdown (Name + Phone + OrderMan) -->
-          <select id="shopSelect" onchange="onShopSelectChange()" class="w-full px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold border-2 border-slate-300 bg-slate-50 text-slate-900 outline-none transition"></select>
-
-          <!-- Selected Shop Summary -->
-          <div id="selectedShopSummary" class="hidden px-3 py-2 rounded-xl bg-emerald-100 border-2 border-emerald-500 text-xs font-extrabold text-emerald-950"></div>
-
-          <!-- Clickable Shop Chips for Quick Special Rate -->
-          <div id="shopChipsContainer" class="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto"></div>
-
-          <!-- Add New Shop Box -->
-          <div id="addShopBox" class="hidden pt-2 border-t border-slate-100 space-y-1.5">
-            <input id="newShopName" type="text" placeholder="দোকানের নাম" class="w-full px-2.5 py-2 border border-slate-300 rounded-lg text-xs" />
-            <div class="grid grid-cols-2 gap-1.5">
-              <input id="newShopPhone" type="text" placeholder="মোবাইল" class="w-full px-2.5 py-2 border border-slate-300 rounded-lg text-xs" />
-              <input id="newShopOrderMan" type="text" placeholder="অর্ডারম্যান" class="w-full px-2.5 py-2 border border-slate-300 rounded-lg text-xs" />
+        <!-- Capturable Memo Card for JPG Share -->
+        <div id="memoCaptureArea" class="bg-white border border-slate-200 rounded-xl p-3 space-y-3">
+          <div class="border-b border-slate-200 pb-2 flex items-start justify-between gap-2">
+            <div>
+              <div class="text-sm font-extrabold text-emerald-900">📦 PRAN Products - অর্ডার মেমো</div>
+              <div id="memoCaptureShopLine" class="text-xs font-bold text-slate-700 mt-0.5">দোকান: নির্বাচিত নয়</div>
+              <div id="memoCaptureMetaLine" class="text-[11px] text-slate-500"></div>
             </div>
-            <button type="button" onclick="saveNewShop()" class="w-full py-2 bg-emerald-600 text-white rounded-lg text-xs font-bold">দোকান সেভ করুন</button>
+            <div id="memoCaptureDate" class="text-[11px] text-slate-500 text-right shrink-0"></div>
           </div>
 
-          <!-- Hidden Meta Fields -->
-          <input id="orderShopName" type="hidden" />
-          <input id="orderShopPhone" type="hidden" />
-          <input id="orderManName" type="hidden" />
+          <div class="memo-controls space-y-2.5">
+            <div class="flex items-center justify-between">
+              <label class="text-xs font-bold text-slate-800">দোকান নির্বাচন</label>
+              <button type="button" onclick="toggleAddShopForm()" class="text-xs font-bold text-emerald-700">+ নতুন দোকান</button>
+            </div>
 
-          <!-- Sun-Readable Colorful Product Search Bar -->
-          <div class="relative pt-1">
-            <input
-              id="memoProductSearch"
-              type="text"
-              oninput="renderMemoSearchResults()"
-              placeholder="🔍 প্রোডাক্ট খুঁজুন (কোড বা নাম)..."
-              class="w-full px-4 py-3.5 rounded-2xl bg-amber-300 text-slate-950 placeholder-slate-900 font-extrabold text-sm sm:text-base border-2 border-amber-500 shadow-sm outline-none focus:ring-4 focus:ring-amber-400/50"
-            />
-            <div id="memoSearchResults" class="hidden mt-1.5 max-h-52 overflow-y-auto bg-white border-2 border-amber-500 rounded-xl divide-y divide-slate-100 shadow-lg"></div>
+            <select id="shopSelect" onchange="onShopSelectChange()" class="w-full px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold border-2 border-slate-300 bg-slate-50 text-slate-900 outline-none transition"></select>
+
+            <div id="selectedShopSummary" class="hidden px-3 py-2 rounded-xl bg-emerald-100 border-2 border-emerald-500 text-xs font-extrabold text-emerald-950"></div>
+
+            <div id="shopChipsContainer" class="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto"></div>
+
+            <div id="addShopBox" class="hidden pt-2 border-t border-slate-100 space-y-1.5">
+              <input id="newShopName" type="text" placeholder="দোকানের নাম" class="w-full px-2.5 py-2 border border-slate-300 rounded-lg text-xs" />
+              <div class="grid grid-cols-2 gap-1.5">
+                <input id="newShopPhone" type="text" placeholder="মোবাইল" class="w-full px-2.5 py-2 border border-slate-300 rounded-lg text-xs" />
+                <input id="newShopOrderMan" type="text" placeholder="অর্ডারম্যান" class="w-full px-2.5 py-2 border border-slate-300 rounded-lg text-xs" />
+              </div>
+              <button type="button" onclick="saveNewShop()" class="w-full py-2 bg-emerald-600 text-white rounded-lg text-xs font-bold">দোকান সেভ করুন</button>
+            </div>
+
+            <input id="orderShopName" type="hidden" />
+            <input id="orderShopPhone" type="hidden" />
+            <input id="orderManName" type="hidden" />
+
+            <div class="relative pt-1">
+              <input
+                id="memoProductSearch"
+                type="text"
+                oninput="renderMemoSearchResults()"
+                placeholder="🔍 প্রোডাক্ট খুঁজুন (কোড বা নাম)..."
+                class="w-full px-4 py-3.5 rounded-2xl bg-amber-300 text-slate-950 placeholder-slate-900 font-extrabold text-sm sm:text-base border-2 border-amber-500 shadow-sm outline-none focus:ring-4 focus:ring-amber-400/50"
+              />
+              <div id="memoSearchResults" class="hidden mt-1.5 max-h-52 overflow-y-auto bg-white border-2 border-amber-500 rounded-xl divide-y divide-slate-100 shadow-lg"></div>
+            </div>
+          </div>
+
+          <!-- Compact Order Items -->
+          <div id="orderItemsContainer" class="space-y-1.5"></div>
+          <div id="orderEmptyState" class="text-center py-8 text-xs text-slate-500">মেমোতে কোনো প্রোডাক্ট যোগ করা হয়নি।</div>
+
+          <div class="pt-2 border-t border-slate-200 flex items-center justify-between text-xs sm:text-sm font-bold">
+            <span>মোট আইটেম: <span id="captureTotalItems">0</span></span>
+            <span class="text-red-600">মোট TP: <span id="captureTotalTp">৳ 0.00</span></span>
           </div>
         </div>
-
-        <!-- Compact Order Items -->
-        <div id="orderItemsContainer" class="space-y-1.5"></div>
-        <div id="orderEmptyState" class="text-center py-8 text-xs text-slate-500">মেমোতে কোনো প্রোডাক্ট যোগ করা হয়নি।</div>
       </div>
 
       <!-- History Tab -->
@@ -232,7 +240,10 @@
         <div class="grid grid-cols-3 gap-2">
           <button type="button" onclick="clearOrderCart()" class="py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-xl text-xs font-bold">ক্লিয়ার</button>
           <button type="button" onclick="saveCurrentOrderToHistory()" class="py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold">সেভ</button>
-          <button type="button" onclick="window.print()" class="py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold">প্রিন্ট</button>
+          <button id="shareMemoJpgBtn" type="button" onclick="shareMemoAsJpg()" class="py-2.5 bg-sky-600 hover:bg-sky-700 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-1">
+            <span>📤</span>
+            <span>JPG শেয়ার</span>
+          </button>
         </div>
       </div>
     </div>
@@ -264,7 +275,6 @@
           <div><label class="block text-xs font-semibold text-slate-600 mb-1">লুজ পিস</label><input id="calcLoose" type="number" min="0" step="any" oninput="updateCalculation()" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm font-bold" /></div>
         </div>
 
-        <!-- Shop Special TP Box -->
         <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3 space-y-2">
           <div class="flex items-center justify-between gap-2">
             <button type="button" onclick="focusSpecialRateFromShopClick()" class="text-left text-xs font-bold text-emerald-900 underline decoration-dotted truncate">
@@ -324,17 +334,18 @@
   <div id="backupModal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white text-slate-900 w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
-        <div><h3 class="text-base font-bold text-slate-900">JSON &amp; CSV ব্যাকআপ / রিস্টোর</h3><p class="text-xs text-slate-500">ডাউনলোড সবার জন্য, ইমপোর্ট শুধু পিন আনলক অবস্থায়</p></div>
+        <div><h3 class="text-base font-bold text-slate-900">JSON, CSV &amp; Excel ব্যাকআপ / রিস্টোর</h3><p class="text-xs text-slate-500">ডাউনলোড সবার জন্য, ইমপোর্ট শুধু পিন আনলক অবস্থায়</p></div>
         <button type="button" onclick="closeBackupModal()" class="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
       <div class="p-5 space-y-4">
-        <div class="grid grid-cols-2 gap-3">
-          <button type="button" onclick="exportJSON()" class="flex items-center justify-center gap-2 py-3 px-4 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-sm font-semibold"><i data-lucide="file-json" class="w-4 h-4 text-amber-400"></i>JSON ডাউনলোড</button>
-          <button type="button" onclick="exportCSV()" class="flex items-center justify-center gap-2 py-3 px-4 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-semibold"><i data-lucide="file-spreadsheet" class="w-4 h-4"></i>CSV ডাউনলোড</button>
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" onclick="exportJSON()" class="flex items-center justify-center gap-1.5 py-3 px-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-semibold"><i data-lucide="file-json" class="w-4 h-4 text-amber-400"></i>JSON</button>
+          <button type="button" onclick="exportCSV()" class="flex items-center justify-center gap-1.5 py-3 px-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-semibold"><i data-lucide="file-spreadsheet" class="w-4 h-4"></i>CSV</button>
+          <button type="button" onclick="exportExcel()" class="flex items-center justify-center gap-1.5 py-3 px-2 bg-sky-700 hover:bg-sky-800 text-white rounded-xl text-xs font-semibold"><i data-lucide="sheet" class="w-4 h-4"></i>Excel</button>
         </div>
         <div id="importBox" class="bg-slate-50 border border-dashed border-slate-300 rounded-xl p-4">
-          <label class="block text-xs font-semibold text-slate-700 mb-2">ফাইল থেকে রিস্টোর / ইমপোর্ট (.json বা .csv)</label>
-          <input type="file" id="backupFileInput" accept=".json,.csv,application/json,text/csv" class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100">
+          <label class="block text-xs font-semibold text-slate-700 mb-2">ফাইল থেকে রিস্টোর / ইমপোর্ট (.xlsx, .xls, .csv বা .json)</label>
+          <input type="file" id="backupFileInput" accept=".xlsx,.xls,.csv,.json,application/json,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100">
           <div class="flex items-center gap-2 mt-3">
             <button type="button" onclick="importBackupFile('replace')" class="flex-1 py-2 px-3 bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold rounded-lg">সম্পূর্ণ রিপ্লেস করুন</button>
             <button type="button" onclick="importBackupFile('merge')" class="flex-1 py-2 px-3 bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 text-xs font-semibold rounded-lg">মার্জ (আপডেট + নতুন)</button>
@@ -659,6 +670,17 @@
         sel.className = "w-full px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold border-2 border-slate-300 bg-slate-50 text-slate-900 outline-none";
         summary.classList.add("hidden");
       }
+      updateMemoCaptureHeader();
+    }
+
+    function updateMemoCaptureHeader() {
+      const shopName = document.getElementById("orderShopName").value.trim();
+      const phone = document.getElementById("orderShopPhone").value.trim();
+      const orderMan = document.getElementById("orderManName").value.trim();
+      document.getElementById("memoCaptureShopLine").textContent = `দোকান: ${shopName || "নির্বাচিত নয়"}`;
+      const metaParts = [phone ? `📞 ${phone}` : "", orderMan ? `👤 ${orderMan}` : ""].filter(Boolean);
+      document.getElementById("memoCaptureMetaLine").textContent = metaParts.join(" • ");
+      document.getElementById("memoCaptureDate").textContent = new Date().toLocaleString("bn-BD");
     }
 
     function renderShopChips() {
@@ -799,7 +821,7 @@
       renderShopSelect(); renderShopChips(); renderOrderUI(); renderSavedOrders();
     }
     function saveOrderCart() { localStorage.setItem(ORDER_KEY, JSON.stringify(orderCart)); renderOrderUI(); }
-    window.saveOrderMeta = () => { localStorage.setItem(ORDER_META_KEY, JSON.stringify({ shop: document.getElementById("orderShopName").value, phone: document.getElementById("orderShopPhone").value, orderMan: document.getElementById("orderManName").value })); };
+    window.saveOrderMeta = () => { localStorage.setItem(ORDER_META_KEY, JSON.stringify({ shop: document.getElementById("orderShopName").value, phone: document.getElementById("orderShopPhone").value, orderMan: document.getElementById("orderManName").value })); updateMemoCaptureHeader(); };
     function calcItemTpTotal(item) { const factor = item.factor ? Number(item.factor) : 1; const totalUnits = (Number(item.carton) || 0) * factor + (Number(item.loose) || 0); return { totalUnits, totalTp: totalUnits * (Number(item.tp) || 0) }; }
 
     window.addCalcToOrder = () => {
@@ -838,6 +860,56 @@
     window.updateOrderQty = (i, f, v) => { if (!orderCart[i]) return; orderCart[i][f] = Math.max(0, parseFloat(v) || 0); saveOrderCart(); };
     window.removeOrderItem = (i) => { orderCart.splice(i, 1); saveOrderCart(); };
     window.clearOrderCart = () => { orderCart = []; saveOrderCart(); };
+
+    window.shareMemoAsJpg = async () => {
+      if (!orderCart.length) { showToast("মেমোতে কোনো প্রোডাক্ট নেই"); return; }
+      const btn = document.getElementById("shareMemoJpgBtn");
+      const controls = document.querySelector(".memo-controls");
+      const area = document.getElementById("memoCaptureArea");
+      updateMemoCaptureHeader();
+      btn.disabled = true;
+      showToast("JPG মেমো তৈরি হচ্ছে...");
+      try {
+        controls?.classList.add("hidden");
+        const canvas = await html2canvas(area, {
+          backgroundColor: "#ffffff",
+          scale: 2,
+          useCORS: true
+        });
+        const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.92));
+        if (!blob) throw new Error("Blob failed");
+
+        const shopSlug = (document.getElementById("orderShopName").value.trim() || "order-memo")
+          .replace(/[^\w\u0980-\u09FF-]+/g, "-")
+          .slice(0, 30);
+        const filename = `${shopSlug}-${dateStamp()}.jpg`;
+        const file = new File([blob], filename, { type: "image/jpeg" });
+
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            title: "PRAN Products Order Memo",
+            text: `দোকান: ${document.getElementById("orderShopName").value.trim() || "মেমো"} | মোট TP: ${document.getElementById("memoTotalTp").textContent}`,
+            files: [file]
+          });
+          showToast("JPG শেয়ার করা হয়েছে!");
+        } else {
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1500);
+          showToast("JPG ডাউনলোড হয়েছে; WhatsApp-এ পাঠান");
+        }
+      } catch (err) {
+        if (err?.name !== "AbortError") showToast("JPG তৈরি করতে সমস্যা হয়েছে");
+      } finally {
+        controls?.classList.remove("hidden");
+        btn.disabled = false;
+      }
+    };
 
     window.saveCurrentOrderToHistory = async () => {
       if (!orderCart.length) { showToast("অর্ডার খালি"); return; }
@@ -927,6 +999,9 @@
       document.getElementById("barTpTotal").textContent = formatMoney(totalTpSum);
       document.getElementById("memoTotalItems").textContent = orderCart.length;
       document.getElementById("memoTotalTp").textContent = formatMoney(totalTpSum);
+      document.getElementById("captureTotalItems").textContent = orderCart.length;
+      document.getElementById("captureTotalTp").textContent = formatMoney(totalTpSum);
+      updateMemoCaptureHeader();
       document.getElementById("floatingOrderBar").classList.toggle("hidden", orderCart.length === 0);
       const container = document.getElementById("orderItemsContainer");
       const empty = document.getElementById("orderEmptyState");
@@ -934,7 +1009,7 @@
       empty.classList.add("hidden");
       container.innerHTML = orderCart.map((it, idx) => {
         const { totalUnits, totalTp } = calcItemTpTotal(it);
-        return `<div class="bg-white border border-slate-200 rounded-xl px-2.5 py-2 space-y-1.5"><div class="flex items-center justify-between gap-2"><div class="text-xs font-bold text-slate-900 truncate">${escapeHtml(it.name)}</div><div class="flex items-center gap-2 shrink-0"><span class="text-xs font-extrabold text-red-600">TP: ৳${Number(it.tp || 0)}${it.isSpecial ? " ★" : ""}</span><button type="button" onclick="removeOrderItem(${idx})" class="text-slate-400 hover:text-red-600 text-xs font-bold">✕</button></div></div><div class="grid grid-cols-3 gap-1.5 items-center text-xs"><div class="flex items-center gap-1"><span class="text-[10px] text-slate-500">কা.</span><input type="number" min="0" value="${it.carton}" onchange="updateOrderQty(${idx}, 'carton', this.value)" class="w-full px-1.5 py-1 border border-slate-300 rounded-lg font-bold text-center"></div><div class="flex items-center gap-1"><span class="text-[10px] text-slate-500">লুজ</span><input type="number" min="0" value="${it.loose}" onchange="updateOrderQty(${idx}, 'loose', this.value)" class="w-full px-1.5 py-1 border border-slate-300 rounded-lg font-bold text-center"></div><div class="text-right leading-tight"><div class="text-[10px] text-slate-500">${totalUnits} পিস</div><div class="text-xs font-extrabold text-red-600">${formatMoney(totalTp)}</div></div></div></div>`;
+        return `<div class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 space-y-1.5"><div class="flex items-center justify-between gap-2"><div class="text-xs font-bold text-slate-900 truncate">${escapeHtml(it.name)}</div><div class="flex items-center gap-2 shrink-0"><span class="text-xs font-extrabold text-red-600">TP: ৳${Number(it.tp || 0)}${it.isSpecial ? " ★" : ""}</span><button type="button" onclick="removeOrderItem(${idx})" class="text-slate-400 hover:text-red-600 text-xs font-bold">✕</button></div></div><div class="grid grid-cols-3 gap-1.5 items-center text-xs"><div class="flex items-center gap-1"><span class="text-[10px] text-slate-500">কা.</span><input type="number" min="0" value="${it.carton}" onchange="updateOrderQty(${idx}, 'carton', this.value)" class="w-full px-1.5 py-1 border border-slate-300 rounded-lg font-bold text-center bg-white"></div><div class="flex items-center gap-1"><span class="text-[10px] text-slate-500">লুজ</span><input type="number" min="0" value="${it.loose}" onchange="updateOrderQty(${idx}, 'loose', this.value)" class="w-full px-1.5 py-1 border border-slate-300 rounded-lg font-bold text-center bg-white"></div><div class="text-right leading-tight"><div class="text-[10px] text-slate-500">${totalUnits} পিস</div><div class="text-xs font-extrabold text-red-600">${formatMoney(totalTp)}</div></div></div></div>`;
       }).join("");
     }
 
@@ -972,6 +1047,30 @@
     window.exportJSON = () => { downloadFile(JSON.stringify({ app: "PRAN products list", owner: "Md.Belal Mahmud", exportedAt: new Date().toISOString(), specialRates, items: products }, null, 2), `pran-products-${dateStamp()}.json`, "application/json;charset=utf-8"); showToast("JSON ডাউনলোড হয়েছে!"); };
     function csvEscape(val) { return `"${(val ?? "").toString().replace(/"/g, '""')}"`; }
     window.exportCSV = () => { const headers = ["code", "name", "category", "factor", "dp", "tp", "mrp"]; downloadFile("\uFEFF" + [headers.join(","), ...products.map(p => headers.map(h => csvEscape(p[h])).join(","))].join("\r\n"), `pran-products-${dateStamp()}.csv`, "text/csv;charset=utf-8"); showToast("CSV ডাউনলোড হয়েছে!"); };
+    window.exportExcel = () => {
+      if (typeof XLSX === "undefined") { showToast("Excel লাইব্রেরি লোড হয়নি"); return; }
+      const rows = products.map(p => ({ code: p.code, name: p.name, category: p.category, factor: p.factor, dp: p.dp, tp: p.tp, mrp: p.mrp }));
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Products");
+      XLSX.writeFile(wb, `pran-products-${dateStamp()}.xlsx`);
+      showToast("Excel ডাউনলোড হয়েছে!");
+    };
+
+    function mapExcelRow(row) {
+      const normalized = {};
+      Object.keys(row || {}).forEach((k) => { normalized[String(k).trim().toLowerCase()] = row[k]; });
+      return {
+        code: normalized.code ?? normalized["কোড"] ?? "",
+        name: normalized.name ?? normalized["নাম"] ?? normalized.product ?? "",
+        category: normalized.category ?? normalized["গ্রুপ"] ?? normalized.group ?? "Others",
+        factor: normalized.factor ?? normalized["ফ্যাক্টর"] ?? null,
+        dp: normalized.dp ?? null,
+        tp: normalized.tp ?? null,
+        mrp: normalized.mrp ?? null
+      };
+    }
+
     function parseCSV(text) { const clean = text.replace(/^\uFEFF/, ""); const rows = clean.split(/\r?\n/).map(r => r.split(",").map(c => c.replace(/^"|"$/g, "").replace(/""/g, '"').trim())).filter(r => r.some(Boolean)); const dataRows = (rows[0]?.[0]?.toLowerCase() === "code" || rows[0]?.[1]?.toLowerCase() === "name") ? rows.slice(1) : rows; return dataRows.map(r => ({ code: r[0] ?? "", name: r[1] ?? "", category: r[2] ?? "Others", factor: r[3] ?? null, dp: r[4] ?? null, tp: r[5] ?? null, mrp: r[6] ?? null })); }
     window.openBackupModal = () => { applyOwnerPermissions(); document.getElementById("backupModal").classList.remove("hidden"); lucide.createIcons(); };
     window.closeBackupModal = () => document.getElementById("backupModal").classList.add("hidden");
@@ -979,14 +1078,26 @@
       if (!isOwner) { showToast("পিন ছাড়া ইমপোর্ট করা যাবে না"); return; }
       const input = document.getElementById("backupFileInput"); const file = input?.files?.[0]; if (!file) { showToast("ফাইল সিলেক্ট করুন"); return; }
       try {
-        const text = await file.text();
+        const lower = file.name.toLowerCase();
         let imported = [];
-        if (file.name.toLowerCase().endsWith(".json")) {
+        if (lower.endsWith(".json")) {
+          const text = await file.text();
           const parsed = JSON.parse(text);
           imported = parsed.items || parsed;
           if (parsed?.specialRates && typeof parsed.specialRates === "object") specialRates = { ...specialRates, ...parsed.specialRates };
-        } else imported = parseCSV(text);
+        } else if (lower.endsWith(".xlsx") || lower.endsWith(".xls")) {
+          if (typeof XLSX === "undefined") { showToast("Excel লাইব্রেরি লোড হয়নি"); return; }
+          const buf = await file.arrayBuffer();
+          const wb = XLSX.read(buf, { type: "array" });
+          const firstSheet = wb.Sheets[wb.SheetNames[0]];
+          const rawRows = XLSX.utils.sheet_to_json(firstSheet, { defval: "" });
+          imported = rawRows.map(mapExcelRow);
+        } else {
+          const text = await file.text();
+          imported = parseCSV(text);
+        }
         const cleaned = imported.map(sanitizeProduct).filter(p => p.name);
+        if (!cleaned.length) { showToast("ফাইলে কোনো প্রোডাক্ট পাওয়া যায়নি"); return; }
         let nextList = cleaned;
         if (mode === "merge") { const map = new Map(); products.forEach(p => map.set(getProductKey(p), p)); cleaned.forEach(p => map.set(getProductKey(p), p)); nextList = Array.from(map.values()); }
         input.value = ""; window.closeBackupModal(); await persistProducts(nextList, `${cleaned.length}টি প্রোডাক্ট ইমপোর্ট হয়েছে!`);
@@ -1050,591 +1161,3 @@
   </script>
 </body>
 </html>
-
-<head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>PRAN Products list</title>
-<script src="https://cdn.tailwindcss.com"></script>
-<script src="https://unpkg.com/lucide@latest"></script>
-<style>
-.dash-card {
-width: 100%;
-max-width: 440px;
-border-radius: 20px;
-padding: 12px 14px;
-color: #f3fff6;
-background:
-radial-gradient(circle at 88% 18%, rgba(163, 255, 70, 0.32), transparent 45%),
-linear-gradient(145deg, #0c7a2c 0%, #06441b 55%, #042911 100%);
-border: 2px solid rgba(132, 255, 102, 0.65);
-box-shadow: 0 0 18px rgba(22, 197, 74, 0.28);
-}
-.owner-pill {
-background: rgba(3, 36, 15, 0.85);
-border: 1.5px solid rgba(110, 231, 130, 0.65);
-}
-.ctrl-btn {
-background: rgba(4, 42, 18, 0.92);
-border: 1.5px solid rgba(110, 231, 130, 0.6);
-}
-.ctrl-btn.backup {
-background: linear-gradient(180deg, #fbbf24 0%, #ea580c 100%);
-border-color: #fde68a;
-}
-@media print {
-.no-print { display: none !important; }
-body { background: #fff !important; color: #000 !important; }
-}
-</style>
-</head>
-<body class="bg-slate-950 text-slate-100 min-h-screen pb-24">
-
-<!-- Header -->
-<header class="no-print sticky top-0 z-30 bg-slate-950/95 backdrop-blur border-b border-slate-800 px-3 py-2.5">
-<div class="max-w-5xl mx-auto space-y-2.5">
-
-<!-- Compact Green Dashboard Card -->
-<section class="dash-card mx-auto" aria-label="PRAN Products list Dashboard">
-<div class="flex items-center justify-between gap-2.5">
-<div class="flex items-center gap-2 text-lg sm:text-xl font-extrabold tracking-tight">
-<span>📦</span>
-<span>PRAN Products list</span>
-</div>
-<button type="button" onclick="triggerOwnerPhotoUpload()" class="relative w-12 h-12 shrink-0" title="Owner ছবি">
-<img id="ownerAvatarImg" src="https://via.placeholder.com/120x120.png?text=Owner" alt="Owner Photo" class="w-full h-full object-cover rounded-full border-2 border-amber-400 bg-emerald-950" />
-<span class="absolute -right-0.5 -bottom-0.5 w-4 h-4 rounded-full bg-emerald-600 border-2 border-white text-white text-[9px] font-bold flex items-center justify-center">✓</span>
-</button>
-<input type="file" id="ownerPhotoInput" accept="image/*" class="hidden" onchange="handleOwnerPhotoUpload(event)" />
-</div>
-
-<div class="owner-pill mt-2 rounded-full px-3 py-1 text-xs font-bold flex items-center justify-between gap-2">
-<span class="truncate">👥 এপসের মালিক - মোঃ বেলাল মাহমুদ</span>
-<span id="photoBtnLabel" onclick="triggerOwnerPhotoUpload()" class="text-[11px] text-amber-300 cursor-pointer shrink-0">ছবি 🔒</span>
-</div>
-
-<div class="grid grid-cols-3 gap-1.5 mt-2">
-<button type="button" onclick="openBackupModal()" class="ctrl-btn backup text-white rounded-xl px-2 py-1.5 text-[11px] font-bold flex items-center justify-center gap-1 truncate">
-☁️ JSON/CSV
-</button>
-<button type="button" onclick="openAddModal()" class="ctrl-btn text-white rounded-xl px-2 py-1.5 text-[11px] font-bold flex items-center justify-center gap-1 truncate">
-➕ নতুন যোগ
-</button>
-<button type="button" onclick="openOrderDrawer('history')" class="ctrl-btn text-emerald-200 rounded-xl px-2 py-1.5 text-[11px] font-bold flex items-center justify-center gap-1 truncate">
-📋 সেভড (<span id="savedOrdersCount">0</span>)
-</button>
-</div>
-
-<div class="mt-2 flex items-center justify-between gap-2 bg-emerald-950/90 border border-emerald-400/40 rounded-full px-3 py-1 text-[11px] font-semibold text-emerald-50">
-<span class="truncate">🔥 ফোন + Firebase ক্লাউড লাইভ সংরক্ষিত</span>
-<button type="button" onclick="toggleOwnerMode()" class="text-amber-300 font-bold shrink-0">
-🔒 <span id="ownerBtnText">পিন</span>
-</button>
-</div>
-</section>
-
-<!-- Compact Stats Row -->
-<div class="max-w-5xl mx-auto grid grid-cols-2 sm:grid-cols-4 gap-2">
-<div class="bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 flex items-center justify-between">
-<span class="text-[11px] text-slate-400">মোট প্রোডাক্ট</span>
-<span id="totalBadge" class="text-sm font-bold text-emerald-400">(0)</span>
-</div>
-<div class="bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 flex items-center justify-between">
-<span class="text-[11px] text-slate-400">আজকের অর্ডার</span>
-<span id="todayOrdersTotal" class="text-sm font-bold text-amber-300">৳0</span>
-</div>
-<div class="bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 flex items-center justify-between">
-<span class="text-[11px] text-slate-400">মাসিক অর্ডার</span>
-<span id="monthOrdersTotal" class="text-sm font-bold text-lime-300">৳0</span>
-</div>
-<button type="button" onclick="openOrderDrawer('memo')" class="bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl px-3 py-2 text-xs font-bold flex items-center justify-center gap-1.5">
-<span>মেমো</span>
-<span class="bg-black/25 px-1.5 py-0.5 rounded-md">(<span id="orderCountBadge">0</span>)</span>
-</button>
-</div>
-
-<!-- Wide Search Bar + Reset -->
-<div class="max-w-5xl mx-auto flex items-center gap-2">
-<div class="relative flex-1">
-<input id="searchInput" type="text" placeholder="🔍 কোড, নাম বা গ্রুপ দিয়ে খুঁজুন..." class="w-full bg-amber-300 text-slate-950 placeholder-slate-900 font-extrabold rounded-xl pl-3.5 pr-9 py-2.5 text-sm outline-none border-2 border-amber-500 focus:ring-4 focus:ring-amber-400/40" />
-<button id="clearSearchBtn" type="button" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-900 hover:text-black text-xs font-extrabold">✕</button>
-</div>
-<button id="resetDataBtn" type="button" onclick="openResetModal()" class="hidden px-3 py-2.5 bg-rose-600 hover:bg-rose-500 text-white rounded-xl text-xs font-bold shrink-0">রিসেট</button>
-</div>
-</div>
-</header>
-
-<!-- Main Content -->
-<main class="max-w-5xl mx-auto px-3 pt-3.5 space-y-3">
-<div id="categoryTabs" class="no-print flex items-center gap-2 overflow-x-auto pb-1"></div>
-
-<div class="flex items-center justify-between text-xs text-slate-400">
-<span id="resultCountText">লোড হচ্ছে...</span>
-<div class="flex items-center gap-3">
-<span id="syncStatus" class="text-[11px] text-emerald-400">কানেক্ট হচ্ছে...</span>
-<button type="button" onclick="resetFilters()" class="text-emerald-400 font-semibold hover:underline">ফিল্টার রিসেট</button>
-</div>
-</div>
-
-<div id="productContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
-
-<div id="emptyState" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-8 text-center space-y-2">
-<p class="text-sm font-bold text-slate-200">কোনো প্রোডাক্ট পাওয়া যায়নি</p>
-<button type="button" onclick="resetFilters()" class="px-4 py-2 bg-emerald-600 text-white rounded-xl text-xs font-semibold">সব প্রোডাক্ট দেখুন</button>
-</div>
-</main>
-
-<!-- Floating Order Bar -->
-<div id="floatingOrderBar" class="no-print hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-40 bg-slate-900 text-white px-4 py-2.5 rounded-full shadow-2xl border border-emerald-500/50 flex items-center gap-4 text-xs sm:text-sm">
-<span>আইটেম: <strong id="barItemCount">0</strong></span>
-<span>মোট TP: <strong id="barTpTotal" class="text-red-400 font-extrabold">৳ 0.00</strong></span>
-<button type="button" onclick="openOrderDrawer('memo')" class="bg-emerald-600 hover:bg-emerald-500 px-3 py-1 rounded-full font-bold">মেমো দেখুন</button>
-</div>
-
-<!-- Full-Screen Order Drawer -->
-<div id="orderDrawer" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-xs flex">
-<div class="bg-slate-50 text-slate-900 w-full max-w-none h-full flex flex-col">
-<!-- Header with Back Button -->
-<div class="px-4 py-3 bg-slate-900 text-white flex items-center justify-between gap-3 border-b border-slate-800">
-<div class="flex items-center gap-2.5 min-w-0">
-<button type="button" onclick="closeOrderDrawer()" class="px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold flex items-center gap-1 shrink-0">
-<span>←</span>
-<span>ব্যাক</span>
-</button>
-<div class="min-w-0">
-<h3 class="text-sm sm:text-base font-bold truncate">অর্ডার মেমো ও হিস্ট্রি</h3>
-<p class="text-[11px] text-slate-400">সংরক্ষিত অর্ডার: <span id="drawerSavedCount">0</span></p>
-</div>
-</div>
-<button type="button" onclick="closeOrderDrawer()" class="p-1.5 text-slate-300 hover:text-white shrink-0">
-<i data-lucide="x" class="w-5 h-5"></i>
-</button>
-</div>
-
-<!-- Tabs -->
-<div class="grid grid-cols-2 border-b border-slate-200 bg-slate-100">
-<button id="tabMemoBtn" type="button" onclick="switchOrderTab('memo')" class="py-2.5 text-xs sm:text-sm font-bold border-b-2 border-emerald-600 text-emerald-700 bg-white">চলতি মেমো</button>
-<button id="tabHistoryBtn" type="button" onclick="switchOrderTab('history')" class="py-2.5 text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-600">সেভড অর্ডার</button>
-</div>
-
-<!-- Memo Tab -->
-<div id="memoTabPanel" class="flex-1 overflow-y-auto p-3 sm:p-4 space-y-3">
-<div class="bg-white border border-slate-200 rounded-xl p-3 space-y-2.5">
-<div class="flex items-center justify-between">
-<label class="text-xs font-bold text-slate-800">দোকান নির্বাচন</label>
-<button type="button" onclick="toggleAddShopForm()" class="text-xs font-bold text-emerald-700">+ নতুন দোকান</button>
-</div>
-
-<!-- Highlighted Shop Dropdown (Name + Phone + OrderMan) -->
-<select id="shopSelect" onchange="onShopSelectChange()" class="w-full px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold border-2 border-slate-300 bg-slate-50 text-slate-900 outline-none transition"></select>
-
-<!-- Selected Shop Summary -->
-<div id="selectedShopSummary" class="hidden px-3 py-2 rounded-xl bg-emerald-100 border-2 border-emerald-500 text-xs font-extrabold text-emerald-950"></div>
-
-<!-- Clickable Shop Chips for Quick Special Rate -->
-<div id="shopChipsContainer" class="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto"></div>
-
-<!-- Add New Shop Box -->
-<div id="addShopBox" class="hidden pt-2 border-t border-slate-100 space-y-1.5">
-<input id="newShopName" type="text" placeholder="দোকানের নাম" class="w-full px-2.5 py-2 border border-slate-300 rounded-lg text-xs" />
-<div class="grid grid-cols-2 gap-1.5">
-<input id="newShopPhone" type="text" placeholder="মোবাইল" class="w-full px-2.5 py-2 border border-slate-300 rounded-lg text-xs" />
-<input id="newShopOrderMan" type="text" placeholder="অর্ডারম্যান" class="w-full px-2.5 py-2 border border-slate-300 rounded-lg text-xs" />
-</div>
-<button type="button" onclick="saveNewShop()" class="w-full py-2 bg-emerald-600 text-white rounded-lg text-xs font-bold">দোকান সেভ করুন</button>
-</div>
-
-<!-- Hidden Meta Fields -->
-<input id="orderShopName" type="hidden" />
-<input id="orderShopPhone" type="hidden" />
-<input id="orderManName" type="hidden" />
-
-<!-- Sun-Readable Colorful Product Search Bar -->
-<div class="relative pt-1">
-<input
-id="memoProductSearch"
-type="text"
-oninput="renderMemoSearchResults()"
-placeholder="🔍 প্রোডাক্ট খুঁজুন (কোড বা নাম)..."
-class="w-full px-4 py-3.5 rounded-2xl bg-amber-300 text-slate-950 placeholder-slate-900 font-extrabold text-sm sm:text-base border-2 border-amber-500 shadow-sm outline-none focus:ring-4 focus:ring-amber-400/50"
-/>
-<div id="memoSearchResults" class="hidden mt-1.5 max-h-52 overflow-y-auto bg-white border-2 border-amber-500 rounded-xl divide-y divide-slate-100 shadow-lg"></div>
-</div>
-</div>
-
-<!-- Compact Order Items -->
-<div id="orderItemsContainer" class="space-y-1.5"></div>
-<div id="orderEmptyState" class="text-center py-8 text-xs text-slate-500">মেমোতে কোনো প্রোডাক্ট যোগ করা হয়নি।</div>
-</div>
-
-<!-- History Tab -->
-<div id="historyTabPanel" class="hidden flex-1 overflow-y-auto p-3 sm:p-4 space-y-2">
-<div id="savedOrdersList" class="space-y-2"></div>
-<div id="savedOrdersEmpty" class="hidden text-center py-8 text-xs text-slate-500">কোনো সেভ করা অর্ডার নেই।</div>
-</div>
-
-<!-- Footer -->
-<div id="memoFooter" class="p-3 sm:p-4 bg-white border-t border-slate-200 space-y-2.5">
-<div class="flex items-center justify-between text-xs sm:text-sm">
-<span>আইটেম: <strong id="memoTotalItems">0</strong></span>
-<span>মোট TP: <strong id="memoTotalTp" class="text-red-600 font-extrabold text-base">৳ 0.00</strong></span>
-</div>
-<div class="grid grid-cols-3 gap-2">
-<button type="button" onclick="clearOrderCart()" class="py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-xl text-xs font-bold">ক্লিয়ার</button>
-<button type="button" onclick="saveCurrentOrderToHistory()" class="py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold">সেভ</button>
-<button type="button" onclick="window.print()" class="py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold">প্রিন্ট</button>
-</div>
-</div>
-</div>
-</div>
-
-<!-- Calculator Modal -->
-<div id="calcModal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-<div class="bg-white text-slate-900 w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
-<div class="px-5 py-3.5 bg-emerald-800 text-white flex items-center justify-between">
-<div class="flex items-center gap-2 text-xs">
-<span id="modalCode" class="font-mono bg-emerald-950/70 px-2 py-0.5 rounded">#000</span>
-<span id="modalCategory" class="bg-white/15 px-2 py-0.5 rounded-full">Group</span>
-</div>
-<button type="button" onclick="closeCalcModal()" class="p-1 text-emerald-100 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
-</div>
-<div class="p-5 space-y-4">
-<div class="flex items-start justify-between gap-2">
-<h3 id="modalName" class="text-base font-bold text-slate-900">Product</h3>
-<button type="button" onclick="copyProductInfo()" class="text-xs text-emerald-700 font-semibold shrink-0">কপি</button>
-</div>
-<div class="grid grid-cols-4 gap-2 text-center">
-<div class="bg-slate-50 rounded-xl p-2"><div class="text-[10px] text-slate-500">ফ্যাক্টর</div><div id="modalFactor" class="text-sm font-bold">-</div></div>
-<div onclick="unlockModalDp()" class="bg-blue-50 rounded-xl p-2 cursor-pointer"><div class="text-[10px] text-blue-600">DP</div><div id="modalDp" class="text-sm font-bold text-blue-700">🔒</div></div>
-<div class="bg-emerald-50 rounded-xl p-2"><div class="text-[10px] text-emerald-700">TP</div><div id="modalTp" class="text-sm font-extrabold text-red-600">-</div></div>
-<div class="bg-rose-50 rounded-xl p-2"><div class="text-[10px] text-rose-600">MRP</div><div id="modalMrp" class="text-sm font-bold text-rose-700">-</div></div>
-</div>
-<div class="grid grid-cols-2 gap-3">
-<div><label class="block text-xs font-semibold text-slate-600 mb-1">কার্টন</label><input id="calcCarton" type="number" min="0" step="any" oninput="updateCalculation()" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm font-bold" /></div>
-<div><label class="block text-xs font-semibold text-slate-600 mb-1">লুজ পিস</label><input id="calcLoose" type="number" min="0" step="any" oninput="updateCalculation()" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm font-bold" /></div>
-</div>
-
-<!-- Shop Special TP Box -->
-<div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3 space-y-2">
-<div class="flex items-center justify-between gap-2">
-<button type="button" onclick="focusSpecialRateFromShopClick()" class="text-left text-xs font-bold text-emerald-900 underline decoration-dotted truncate">
-🏪 <span id="activeShopLabel">দোকান সিলেক্ট করুন</span>
-</button>
-<span id="specialRateBadge" class="text-[11px] font-semibold bg-white text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-md shrink-0">ডিফল্ট TP</span>
-</div>
-<select id="calcShopSelect" onchange="onCalcShopChange()" class="w-full px-2 py-1.5 border border-emerald-300 rounded-lg text-xs bg-white"></select>
-<div class="flex items-center gap-2">
-<input id="specialTpInput" type="number" step="any" placeholder="স্পেশাল TP রেট লিখুন" oninput="updateCalculation()" class="flex-1 px-2.5 py-1.5 border border-emerald-300 rounded-lg text-xs bg-white" />
-<button type="button" onclick="saveSpecialRate()" class="px-2.5 py-1.5 bg-emerald-700 text-white rounded-lg text-xs font-semibold">সেভ</button>
-<button type="button" onclick="clearSpecialRate()" class="px-2.5 py-1.5 bg-white text-rose-600 border border-rose-200 rounded-lg text-xs font-semibold">মুছুন</button>
-</div>
-</div>
-
-<div class="bg-slate-900 text-white rounded-xl p-3 space-y-1.5 text-xs">
-<div class="flex justify-between"><span id="calcTotalPcsBadge" class="text-emerald-300 font-bold">মোট: 0 পিস</span><button id="editRateBtn" type="button" onclick="openEditFromCalc()" class="hidden underline text-amber-300">রেট এডিট</button></div>
-<div class="flex justify-between"><span>মোট DP:</span><strong id="totalDpResult">🔒</strong></div>
-<div class="flex justify-between"><span>মোট TP:</span><strong id="totalTpResult" class="text-red-400 font-extrabold">৳ 0.00</strong></div>
-<div class="flex justify-between"><span>মোট MRP:</span><strong id="totalMrpResult" class="text-rose-300">৳ 0.00</strong></div>
-</div>
-<button type="button" onclick="addCalcToOrder()" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-bold">অর্ডার মেমোতে যোগ করুন</button>
-</div>
-</div>
-</div>
-
-<!-- Add / Edit Modal -->
-<div id="editModal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-<div class="bg-white text-slate-900 w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
-<div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
-<h3 id="editModalTitle" class="text-base font-bold text-slate-900">প্রোডাক্ট</h3>
-<button type="button" onclick="closeEditModal()" class="p-1.5 text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
-</div>
-<form onsubmit="saveProduct(event)" class="p-5 space-y-3">
-<input type="hidden" id="editIndex" value="-1" />
-<div class="grid grid-cols-2 gap-3">
-<div><label class="block text-xs font-semibold text-slate-700 mb-1">কোড</label><input type="text" id="fieldCode" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm" /></div>
-<div><label class="block text-xs font-semibold text-slate-700 mb-1">গ্রুপ</label><select id="fieldCategory" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm bg-white"></select></div>
-</div>
-<div><label class="block text-xs font-semibold text-slate-700 mb-1">নাম</label><input type="text" id="fieldName" required class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm" /></div>
-<div class="grid grid-cols-4 gap-2">
-<div><label class="block text-xs font-semibold text-slate-700 mb-1">ফ্যাক্টর</label><input type="number" step="any" id="fieldFactor" class="w-full px-2.5 py-2 border border-slate-300 rounded-xl text-sm" /></div>
-<div><label class="block text-xs font-semibold text-blue-700 mb-1">DP</label><input type="number" step="any" id="fieldDp" class="w-full px-2.5 py-2 border border-slate-300 rounded-xl text-sm" /></div>
-<div><label class="block text-xs font-semibold text-red-600 mb-1">TP</label><input type="number" step="any" id="fieldTp" class="w-full px-2.5 py-2 border border-slate-300 rounded-xl text-sm" /></div>
-<div><label class="block text-xs font-semibold text-rose-700 mb-1">MRP</label><input type="number" step="any" id="fieldMrp" class="w-full px-2.5 py-2 border border-slate-300 rounded-xl text-sm" /></div>
-</div>
-<div class="flex items-center gap-2 pt-2">
-<button type="button" id="deleteProdBtn" onclick="deleteCurrentProduct()" class="hidden px-3.5 py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-xl text-sm font-semibold">মুছুন</button>
-<button type="button" onclick="closeEditModal()" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-sm font-semibold">বাতিল</button>
-<button type="submit" class="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-semibold">সেভ করুন</button>
-</div>
-</form>
-</div>
-</div>
-
-<!-- Backup Modal -->
-<div id="backupModal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-<div class="bg-white text-slate-900 w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
-<div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
-<div><h3 class="text-base font-bold text-slate-900">JSON & CSV ব্যাকআপ / রিস্টোর</h3><p class="text-xs text-slate-500">ডাউনলোড সবার জন্য, ইমপোর্ট শুধু পিন আনলক অবস্থায়</p></div>
-<button type="button" onclick="closeBackupModal()" class="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg"><i data-lucide="x" class="w-5 h-5"></i></button>
-</div>
-<div class="p-5 space-y-4">
-<div class="grid grid-cols-2 gap-3">
-<button type="button" onclick="exportJSON()" class="flex items-center justify-center gap-2 py-3 px-4 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-sm font-semibold"><i data-lucide="file-json" class="w-4 h-4 text-amber-400"></i>JSON ডাউনলোড</button>
-<button type="button" onclick="exportCSV()" class="flex items-center justify-center gap-2 py-3 px-4 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-semibold"><i data-lucide="file-spreadsheet" class="w-4 h-4"></i>CSV ডাউনলোড</button>
-</div>
-<div id="importBox" class="bg-slate-50 border border-dashed border-slate-300 rounded-xl p-4">
-<label class="block text-xs font-semibold text-slate-700 mb-2">ফাইল থেকে রিস্টোর / ইমপোর্ট (.json বা .csv)</label>
-<input type="file" id="backupFileInput" accept=".json,.csv,application/json,text/csv" class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100">
-<div class="flex items-center gap-2 mt-3">
-<button type="button" onclick="importBackupFile('replace')" class="flex-1 py-2 px-3 bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold rounded-lg">সম্পূর্ণ রিপ্লেস করুন</button>
-<button type="button" onclick="importBackupFile('merge')" class="flex-1 py-2 px-3 bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 text-xs font-semibold rounded-lg">মার্জ (আপডেট + নতুন)</button>
-</div>
-</div>
-<div id="importLockedNotice" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-900">ইমপোর্ট/রিস্টোর করতে <strong>পিন</strong> বাটনে ক্লিক করে PIN দিন।</div>
-</div>
-</div>
-</div>
-
-<!-- Reset Modal -->
-<div id="resetModal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4">
-<div class="bg-white text-slate-900 w-full max-w-sm rounded-2xl shadow-2xl border border-slate-200 p-5 text-center">
-<div class="w-12 h-12 bg-red-100 text-red-600 rounded-full flex items-center justify-center mx-auto mb-3"><i data-lucide="alert-triangle" class="w-6 h-6"></i></div>
-<h3 class="text-base font-bold text-slate-900">সব ডাটা ডিফল্ট অবস্থায় ফিরিয়ে আনবেন?</h3>
-<div class="flex gap-2 mt-5">
-<button type="button" onclick="closeResetModal()" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-sm font-semibold">না, থাকুক</button>
-<button type="button" onclick="confirmResetData()" class="flex-1 py-2.5 bg-red-600 hover:bg-red-700 text-white rounded-xl text-sm font-semibold">হ্যাঁ, রিসেট করুন</button>
-</div>
-</div>
-</div>
-
-<!-- Toast -->
-<div id="toast" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 hidden bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2">
-<i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
-<span id="toastMsg">সফলভাবে সম্পন্ন হয়েছে</span>
-</div>
-
-<script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getFirestore, doc, setDoc, deleteDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
-const firebaseConfig = {
-apiKey: "AIzaSyDbXlInxWf_vR6dE3sSJxNMQc9Q9znGF8E",
-authDomain: "pran-products-list.firebaseapp.com",
-projectId: "pran-products-list",
-storageBucket: "pran-products-list.firebasestorage.app",
-messagingSenderId: "475740527908",
-appId: "1:475740527908:web:0db06b73320f7b42a7a7b1",
-measurementId: "G-PQP86G6DS4"
-};
-
-const app = initializeApp(firebaseConfig);
-const db = getFirestore(app);
-const cloudDocRef = doc(db, "pran_products", "catalog");
-const ordersColRef = collection(db, "pran_orders");
-
-const OWNER_PIN = "B63235255H";
-const OWNER_SESSION_KEY = "pran_owner_unlocked_v1";
-const OWNER_PHOTO_KEY = "pran_owner_photo_v1";
-let isOwner = sessionStorage.getItem(OWNER_SESSION_KEY) === "1";
-let unlockedDpKeys = new Set();
-
-const INITIAL_SHOPS = [
-{ name: "আলাদিন সুপার শপ (রূপায়ন সিটি)", phone: "01735579546", orderMan: "রথিন" },
-{ name: "চট্টোলা বেকারি (রুপায়ন সিটি)", phone: "01883-615960", orderMan: "" },
-{ name: "এনা মার্ট (সেক্টর-১২, রোড-৬/সি)", phone: "01684442959", orderMan: "বাপ্পি ভাই" },
-{ name: "সানমুন ফার্মা (খালপাড়)", phone: "", orderMan: "" },
-{ name: "নিউ আনজুম কাবাব রেস্টুরেন্ট (১২/১৩/১৪ মোড়)", phone: "+880 1812-249249", orderMan: "জামাল" },
-{ name: "আহম্মেদ ফার্মেসি (১২/১৩/২৪ মোড়)", phone: "", orderMan: "" },
-{ name: "লাজ ফার্মা (১২/১৩/২৪ মোড়)", phone: "", orderMan: "" },
-{ name: "লুবানা হাসপাতাল কেন্টিন (সিঙ্গারের মোড়)", phone: "+880 1322-892047", orderMan: "রাসেল ভাই" },
-{ name: "তামান্না ফার্মেসি (লুবানা হাসপাতালের পাশে)", phone: "", orderMan: "" },
-{ name: "লাজ ফার্মা (জমজম টাওয়ার)", phone: "", orderMan: "রিপন ভাই" },
-{ name: "হেরিটেজ ফুডস (সেক্টর-১৩, রোড-১৩, হাউজ-৪২)", phone: "+880 1318-119999", orderMan: "" },
-{ name: "সালমান মেডিসিন কর্নার (সেক্টর-১৩, রোড-১৩, হাউজ-৪২)", phone: "", orderMan: "" },
-{ name: "জেন ফার্মা (১২/১৩/১৪ মোড়)", phone: "", orderMan: "" },
-{ name: "ঢাকা উইমেন কলেজ (খালপাড়)", phone: "01700979957", orderMan: "সিহাব" },
-{ name: "গ্রামীণ ইউনিভার্সিটি (মেট্রো সেন্টার স্টেশন)", phone: "01540-107770", orderMan: "শহিদুল ইসলাম" }
- ];
-
-const INITIAL_PRODUCTS = [
-{ code: "32931", name: "Cristal 500 ml", category: "Beverages", factor: 24, dp: null, tp: 10, mrp: 20 },
-{ code: "31760", name: "Pran pani 2000 ml (spot)", category: "Beverages", factor: 6, dp: null, tp: 90, mrp: 120 },
-{ code: "31598", name: "Pran sauce 1 litter", category: "Sauce", factor: 12, dp: null, tp: 241, mrp: 310 },
-{ code: "32358", name: "Mr. Noodles Magic masala 62g*4pis", category: "Noodles", factor: 24, dp: null, tp: 80, mrp: 95 },
-{ code: "32102", name: "Chinigura 1kg", category: "Rice", factor: 40, dp: null, tp: 210, mrp: 230 }
- ];
-
-const DEFAULT_CATEGORIES = [
-"All", "Beverages", "Sauce", "Jam/Jelly", "Pran Pickle",
-"Biscuits", "Others", "Noodles", "Rice", "Pran Mustered Oil",
-"Pran Chili Powder", "Vinegar", "Dairy (Pasteurize)",
-"Handwas/Glass cleanar(SBCL)", "All Time"
- ];
-
-const CATEGORIES_KEY = "pran_categories_v1";
-const DELETED_CATEGORIES_KEY = "pran_deleted_categories_v1";
-const SPECIAL_RATES_KEY = "pran_special_rates_v1";
-const STORAGE_KEYS = ["pran_products_db_v4", "pran_products_db_v3"];
-const ORDER_KEY = "pran_order_cart_v1";
-const ORDER_META_KEY = "pran_order_meta_v1";
-const SHOPS_KEY = "pran_shops_list_v1";
-const SAVED_ORDERS_KEY = "pran_saved_orders_v1";
-const DELETED_ORDERS_KEY = "pran_deleted_orders_v1";
-
-let categories = [...DEFAULT_CATEGORIES];
-let deletedCategories = new Set();
-let deletedOrderIds = new Set();
-let specialRates = {};
-let products = [];
-let orderCart = [];
-let shops = [];
-let savedOrders = [];
-let activeCategory = "All";
-let searchQuery = "";
-let selectedProductIndex = null;
-
-function loadDeletedOrderIds() {
-try {
-const raw = JSON.parse(localStorage.getItem(DELETED_ORDERS_KEY) || "[]");
-deletedOrderIds = new Set(Array.isArray(raw) ? raw.map(String) : []);
-} catch {
-deletedOrderIds = new Set();
-}
-}
-
-function saveDeletedOrderIds() {
-localStorage.setItem(DELETED_ORDERS_KEY, JSON.stringify(Array.from(deletedOrderIds)));
-}
-
-function loadOwnerPhoto() { const saved = localStorage.getItem(OWNER_PHOTO_KEY); if (saved) document.getElementById("ownerAvatarImg").src = saved; }
-window.triggerOwnerPhotoUpload = () => { if (!isOwner) { showToast("পিন ছাড়া ছবি পরিবর্তন করা যাবে না"); return; } document.getElementById("ownerPhotoInput").click(); };
-window.handleOwnerPhotoUpload = (e) => {
-if (!isOwner) return; const file = e.target.files?.[0]; if (!file) return;
-const reader = new FileReader();
-reader.onload = () => { const dataUrl = String(reader.result || ""); try { localStorage.setItem(OWNER_PHOTO_KEY, dataUrl); document.getElementById("ownerAvatarImg").src = dataUrl; showToast("ছবি সেভ হয়েছে!"); } catch { showToast("ছবির সাইজ বড়"); } };
-reader.readAsDataURL(file); e.target.value = "";
-};
-
-function updateOrderTotalsDashboard() {
-const now = new Date();
-const todayKey = ${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}; const monthKey = ``${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}; let todaySum = 0, monthSum = 0; for (const o of savedOrders) { if (deletedOrderIds.has(String(o.id))) continue; const iso = o.createdAt || ""; const val = Number(o.totalTp) || 0; if (iso.startsWith(todayKey)) todaySum += val; if (iso.startsWith(monthKey)) monthSum += val; } document.getElementById("todayOrdersTotal").textContent =৳${Math.round(todaySum).toLocaleString("en-US")};
-document.getElementById("monthOrdersTotal").textContent = ৳${Math.round(monthSum).toLocaleString("en-US")}`;
-}
-
-function getProductKey(p) { return ``${(p.code || "").trim()}::latex
-{(p.name || "").trim()}`.toLowerCase(); } function isDpUnlocked(p) { return unlockedDpKeys.has(getProductKey(p)); } function promptDpPinForProduct(p) { const entered = prompt(`"
-
-{p.name}"-এর DP রেট দেখতে PIN লিখুন:`); if (entered === null) return false; if (entered.trim() === OWNER_PIN) { unlockedDpKeys.add(getProductKey(p)); renderProducts(); showToast("DP আনলক হয়েছে"); return true; } showToast("ভুল PIN"); return false; }
-window.onCardDpClick = (event, index) => { event.stopPropagation(); const p = products[index]; if (!p) return; if (isDpUnlocked(p)) { unlockedDpKeys.delete(getProductKey(p)); renderProducts(); return; } promptDpPinForProduct(p); };
-window.unlockModalDp = () => { if (selectedProductIndex === null) return; const p = products[selectedProductIndex]; if (!p) return; if (isDpUnlocked(p)) { unlockedDpKeys.delete(getProductKey(p)); updateModalDpDisplay(p); renderProducts(); return; } if (promptDpPinForProduct(p)) { updateModalDpDisplay(p); window.updateCalculation(); } };
-function updateModalDpDisplay(p) { document.getElementById("modalDp").textContent = isDpUnlocked(p) ? formatVal(p.dp, true) : "🔒"; }
-
-function loadSpecialRates() {
-try { const raw = localStorage.getItem(SPECIAL_RATES_KEY); specialRates = raw ? JSON.parse(raw) : {}; if (!specialRates || typeof specialRates !== "object") specialRates = {}; } catch { specialRates = {}; }
-}
-function getSpecialTp(shopName, productKey) {
-const cleanShop = String(shopName || "").trim();
-if (!cleanShop || !specialRates[cleanShop]) return null;
-const n = Number(specialRates[cleanShop][productKey]);
-return Number.isFinite(n) && n > 0 ? n : null;
-}
-async function saveSpecialRatesCloud() {
-localStorage.setItem(SPECIAL_RATES_KEY, JSON.stringify(specialRates));
-try { await setDoc(cloudDocRef, { specialRates, updatedAt: new Date().toISOString() }, { merge: true }); } catch {}
-}
-function getActiveShopForCalc() { return document.getElementById("calcShopSelect")?.value || document.getElementById("orderShopName")?.value.trim() || ""; }
-
-function populateCalcShopSelect(preferredShop = "") {
-const sel = document.getElementById("calcShopSelect");
-const names = new Set(shops.map(s => s.name).filter(Boolean));
-const metaShop = document.getElementById("orderShopName").value.trim(); if (metaShop) names.add(metaShop);
-Object.keys(specialRates).forEach(k => { if (k) names.add(k); });
-const list = Array.from(names);
-sel.innerHTML = <option value=""&gt;-- সাধারণ TP (কোনো দোকান নয়) --&lt;/option> + list.map(n => <option value="${escapeHtml(n)}">${escapeHtml(n)}&lt;/option>).join("");
-const target = preferredShop || metaShop || "";
-sel.value = (target && list.includes(target)) ? target : "";
-document.getElementById("activeShopLabel").textContent = sel.value || "দোকান সিলেক্ট করুন";
-}
-
-window.focusSpecialRateFromShopClick = () => { const inp = document.getElementById("specialTpInput"); inp?.focus(); inp?.select(); };
-
-window.onCalcShopChange = () => {
-if (selectedProductIndex === null) return;
-const p = products[selectedProductIndex];
-const shopName = getActiveShopForCalc();
-document.getElementById("activeShopLabel").textContent = shopName || "দোকান সিলেক্ট করুন";
-const sp = getSpecialTp(shopName, getProductKey(p));
-document.getElementById("specialTpInput").value = sp !== null ? sp : "";
-window.updateCalculation();
-};
-
-window.saveSpecialRate = async () => {
-if (selectedProductIndex === null) return;
-const shopName = getActiveShopForCalc();
-if (!shopName) { showToast("আগে একটি দোকান সিলেক্ট করুন"); return; }
-const num = Number(document.getElementById("specialTpInput").value.trim());
-if (!Number.isFinite(num) || num <= 0) { showToast("সঠিক স্পেশাল TP রেট লিখুন"); return; }
-const key = getProductKey(products[selectedProductIndex]);
-if (!specialRates[shopName]) specialRates[shopName] = {};
-specialRates[shopName][key] = num;
-await saveSpecialRatesCloud();
-repriceOrderCartForShop(shopName);
-renderShopChips();
-window.updateCalculation();
-showToast(${shopName}-এর স্পেশাল TP ৳${num} সেভ হয়েছে!);
-};
-
-window.clearSpecialRate = async () => {
-if (selectedProductIndex === null) return;
-const shopName = getActiveShopForCalc();
-if (!shopName) return;
-const key = getProductKey(products[selectedProductIndex]);
-if (specialRates[shopName]) {
-delete specialRates[shopName][key];
-if (!Object.keys(specialRates[shopName]).length) delete specialRates[shopName];
-}
-document.getElementById("specialTpInput").value = "";
-await saveSpecialRatesCloud();
-repriceOrderCartForShop(shopName);
-renderShopChips();
-window.updateCalculation();
-showToast("স্পেশাল রেট মুছে ফেলা হয়েছে");
-};
-
-function loadCategories() {
-try { const delRaw = localStorage.getItem(DELETED_CATEGORIES_KEY); if (delRaw) deletedCategories = new Set(JSON.parse(delRaw).map(x => String(x).trim().toLowerCase())); } catch {}
-let list = [...DEFAULT_CATEGORIES];
-try { const raw = localStorage.getItem(CATEGORIES_KEY); if (raw) list = [...list, ...JSON.parse(raw)]; } catch {}
-products.forEach(p => { if (p.category) list.push(p.category); });
-const seen = new Set(); categories = ["All"];
-for (const c of list) { const clean = String(c || "").trim(); if (!clean || clean === "All") continue; const key = clean.toLowerCase(); if (deletedCategories.has(key)) continue; if (!seen.has(key)) { seen.add(key); categories.push(clean); } }
-}
-
-function applyOwnerPermissions() {
-document.getElementById("resetDataBtn")?.classList.toggle("hidden", !isOwner);
-document.getElementById("deleteProdBtn")?.classList.toggle("hidden", !isOwner);
-document.getElementById("editRateBtn")?.classList.toggle("hidden", !isOwner);
-document.getElementById("importBox")?.classList.toggle("hidden", !isOwner);
-document.getElementById("importLockedNotice")?.classList.toggle("hidden", isOwner);
-document.getElementById("ownerBtnText").textContent = isOwner ? "আনলক" : "পিন";
-document.getElementById("photoBtnLabel").textContent = isOwner ? "ছবি বদলান" : "ছবি 🔒";
-renderCategoryTabs();
-if (typeof lucide !== "undefined") lucide.createIcons();
-}
-
-window.toggleOwnerMode = () => {
-if (isOwner) { isOwner = false; sessionStorage.removeItem(OWNER_SESSION_KEY); applyOwnerPermissions(); showToast("পিন লক করা হয়েছে"); return; }
-const entered = prompt("Owner PIN লিখুন:"); if (entered === null) return;
-if (entered.trim() === OWNER_PIN) { isOwner = true; sessionStorage.setItem(OWNER_SESSION_KEY, "1"); applyOwnerPermissions(); showToast("PIN আনলক হয়েছে"); }
-else showToast("ভুল PIN");
-};
-
-function setSyncStatus(text, isError = false) { const el = document.getElementById("syncStatus"); if (!el) return; el.textContent = text; el.className = isError ? "text-[11px] text-rose-400 font-medium" : "text-[11px] text-emerald-400 font-medium"; }
-function escapeHtml(str) { return String(str ?? "").replace(/&/g, "&").replace(/</g, "<").replace(/>/g, ">").replace(/"/g, """).replace(/'/g, "'"); }
-function escapeRegExp(str) { return str.replace(/[.*+?^latex
-{}()|[\]\\]/g, "\\
-
-&"); }
-function highlightText(text, query) { const s = escapeHtml(text); if (!query) return s; return s.replace(new RegExp((${escapeRegExp(escapeHtml(query))}), "gi"), '&lt;mark class="bg-amber-200 text-slate-900 rounded px-0.5"&gt;$1</mark>'); }
-function parseNumOrNull(val) { if (val === "" || val === null || val === undefined) return null; const n = Number(String(val).trim()); return Number.isFinite(n) ? n : null; }
-function sanitizeProduct(item) { return { code: String(item?.code ?? "").trim(), name: String(item?.name ?? "").trim(), category: String(item?.category ?? "").trim() || "OtherOther
