@@ -33,6 +33,19 @@
       background: linear-gradient(180deg, #fbbf24 0%, #ea580c 100%);
       border-color: #fde68a;
     }
+    .memo-export-mode .memo-controls,
+    .memo-export-mode .memo-remove-btn,
+    .memo-export-mode .memo-qty-input {
+      display: none !important;
+    }
+    .memo-export-mode .memo-qty-text {
+      display: inline-flex !important;
+    }
+    .memo-export-mode .memo-item-title {
+      white-space: normal !important;
+      overflow: visible !important;
+      text-overflow: clip !important;
+    }
   </style>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen pb-24">
@@ -113,7 +126,12 @@
 
   <!-- Main Content -->
   <main class="max-w-5xl mx-auto px-3 pt-3.5 space-y-3">
-    <div id="categoryTabs" class="flex items-center gap-2 overflow-x-auto pb-1"></div>
+    <div class="flex items-center gap-2">
+      <div id="categoryTabs" class="flex-1 flex items-center gap-2 overflow-x-auto pb-1"></div>
+      <button id="manageCatBtn" type="button" onclick="openCategoryModal()" class="hidden shrink-0 px-3 py-1 rounded-full text-xs font-bold bg-amber-400 hover:bg-amber-300 text-slate-950">
+        ⚙️ ক্যাটাগরি
+      </button>
+    </div>
 
     <div class="flex items-center justify-between text-xs text-slate-400">
       <span id="resultCountText">লোড হচ্ছে...</span>
@@ -166,7 +184,6 @@
 
       <!-- Memo Tab -->
       <div id="memoTabPanel" class="flex-1 overflow-y-auto p-3 sm:p-4 space-y-3">
-        <!-- Capturable Memo Card for JPG Share -->
         <div id="memoCaptureArea" class="bg-white border border-slate-200 rounded-xl p-3 space-y-3">
           <div class="border-b border-slate-200 pb-2 flex items-start justify-between gap-2">
             <div>
@@ -214,7 +231,6 @@
             </div>
           </div>
 
-          <!-- Compact Order Items -->
           <div id="orderItemsContainer" class="space-y-1.5"></div>
           <div id="orderEmptyState" class="text-center py-8 text-xs text-slate-500">মেমোতে কোনো প্রোডাক্ট যোগ করা হয়নি।</div>
 
@@ -245,6 +261,26 @@
             <span>JPG শেয়ার</span>
           </button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Category Manager Modal -->
+  <div id="categoryModal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white text-slate-900 w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl shadow-2xl border border-slate-200 overflow-hidden max-h-[85vh] flex flex-col">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">ক্যাটাগরি ম্যানেজমেন্ট</h3>
+          <p class="text-xs text-slate-500">নতুন যোগ, রিনেম/এডিট বা ডিলিট করুন</p>
+        </div>
+        <button type="button" onclick="closeCategoryModal()" class="p-1.5 text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="p-4 space-y-3 overflow-y-auto">
+        <div class="flex gap-2">
+          <input id="newCategoryInput" type="text" placeholder="নতুন ক্যাটাগরির নাম (যেমন: Biscuits)" class="flex-1 px-3 py-2 border border-slate-300 rounded-xl text-sm" />
+          <button type="button" onclick="addCategory()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shrink-0">যোগ</button>
+        </div>
+        <div id="categoryManagerList" class="space-y-2"></div>
       </div>
     </div>
   </div>
@@ -576,11 +612,99 @@
       try { const raw = localStorage.getItem(CATEGORIES_KEY); if (raw) list = [...list, ...JSON.parse(raw)]; } catch {}
       products.forEach(p => { if (p.category) list.push(p.category); });
       const seen = new Set(); categories = ["All"];
-      for (const c of list) { const clean = String(c || "").trim(); if (!clean || clean === "All") continue; const key = clean.toLowerCase(); if (deletedCategories.has(key)) continue; if (!seen.has(key)) { seen.add(key); categories.push(clean); } }
+      for (const c of list) {
+        const clean = String(c || "").trim();
+        if (!clean || clean === "All") continue;
+        const key = clean.toLowerCase();
+        if (deletedCategories.has(key)) continue;
+        if (!seen.has(key)) { seen.add(key); categories.push(clean); }
+      }
+      if (!categories.includes(activeCategory)) activeCategory = "All";
     }
+
+    function saveCategoriesLocal() {
+      const custom = categories.filter(c => c !== "All");
+      localStorage.setItem(CATEGORIES_KEY, JSON.stringify(custom));
+      localStorage.setItem(DELETED_CATEGORIES_KEY, JSON.stringify(Array.from(deletedCategories)));
+    }
+
+    window.openCategoryModal = () => {
+      if (!isOwner) { showToast("পিন ছাড়া ক্যাটাগরি পরিবর্তন করা যাবে না"); return; }
+      renderCategoryManagerList();
+      document.getElementById("categoryModal").classList.remove("hidden");
+      lucide.createIcons();
+    };
+    window.closeCategoryModal = () => document.getElementById("categoryModal").classList.add("hidden");
+
+    function renderCategoryManagerList() {
+      const listEl = document.getElementById("categoryManagerList");
+      const editable = categories.filter(c => c !== "All");
+      listEl.innerHTML = editable.map((cat) => {
+        const count = products.filter(p => p.category === cat).length;
+        const enc = encodeURIComponent(cat);
+        return `<div class="flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
+          <div class="min-w-0">
+            <div class="text-xs font-bold text-slate-900 truncate">${escapeHtml(cat)}</div>
+            <div class="text-[10px] text-slate-500">${count}টি প্রোডাক্ট</div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" onclick="renameCategory('${enc}')" class="px-2.5 py-1 bg-sky-100 hover:bg-sky-200 text-sky-800 rounded-lg text-[11px] font-bold">রিনেম</button>
+            <button type="button" onclick="deleteCategory('${enc}')" class="px-2.5 py-1 bg-rose-100 hover:bg-rose-200 text-rose-700 rounded-lg text-[11px] font-bold">ডিলিট</button>
+          </div>
+        </div>`;
+      }).join("");
+    }
+
+    window.addCategory = async () => {
+      if (!isOwner) return;
+      const inp = document.getElementById("newCategoryInput");
+      const name = (inp.value || "").trim();
+      if (!name || name === "All") { showToast("সঠিক ক্যাটাগরির নাম লিখুন"); return; }
+      const key = name.toLowerCase();
+      deletedCategories.delete(key);
+      if (!categories.some(c => c.toLowerCase() === key)) categories.push(name);
+      inp.value = "";
+      saveCategoriesLocal();
+      populateCategorySelect();
+      renderCategoryTabs();
+      renderCategoryManagerList();
+      await persistProducts(products, `"${name}" ক্যাটাগরি যোগ হয়েছে!`);
+    };
+
+    window.renameCategory = async (encodedOld) => {
+      if (!isOwner) return;
+      const oldName = decodeURIComponent(encodedOld);
+      const nextName = prompt(`"${oldName}" ক্যাটাগরির নতুন নাম লিখুন:`, oldName);
+      if (!nextName) return;
+      const clean = nextName.trim();
+      if (!clean || clean === oldName) return;
+
+      const updatedProducts = products.map(p => p.category === oldName ? { ...p, category: clean } : p);
+      deletedCategories.delete(clean.toLowerCase());
+      categories = categories.map(c => c === oldName ? clean : c);
+      if (activeCategory === oldName) activeCategory = clean;
+      saveCategoriesLocal();
+      renderCategoryManagerList();
+      await persistProducts(updatedProducts, `"${oldName}" → "${clean}" রিনেম হয়েছে!`);
+    };
+
+    window.deleteCategory = async (encodedName) => {
+      if (!isOwner) return;
+      const name = decodeURIComponent(encodedName);
+      if (!confirm(`"${name}" ক্যাটাগরি ডিলিট করবেন? এর প্রোডাক্টগুলো "Others"-এ চলে যাবে।`)) return;
+
+      deletedCategories.add(name.toLowerCase());
+      const updatedProducts = products.map(p => p.category === name ? { ...p, category: "Others" } : p);
+      if (activeCategory === name) activeCategory = "All";
+      loadCategories();
+      saveCategoriesLocal();
+      renderCategoryManagerList();
+      await persistProducts(updatedProducts, `"${name}" ডিলিট হয়েছে!`);
+    };
 
     function applyOwnerPermissions() {
       document.getElementById("resetDataBtn")?.classList.toggle("hidden", !isOwner);
+      document.getElementById("manageCatBtn")?.classList.toggle("hidden", !isOwner);
       document.getElementById("deleteProdBtn")?.classList.toggle("hidden", !isOwner);
       document.getElementById("editRateBtn")?.classList.toggle("hidden", !isOwner);
       document.getElementById("importBox")?.classList.toggle("hidden", !isOwner);
@@ -610,16 +734,30 @@
     async function persistProducts(list, toastMessage = null) {
       products = list.map(sanitizeProduct).filter(p => p.name.length > 0);
       localStorage.setItem(STORAGE_KEYS[0], JSON.stringify(products));
-      loadCategories(); populateCategorySelect(); renderCategoryTabs(); renderProducts();
+      loadCategories(); saveCategoriesLocal(); populateCategorySelect(); renderCategoryTabs(); renderProducts();
       setSyncStatus("সিঙ্ক হচ্ছে...");
-      try { await setDoc(cloudDocRef, { items: products, categories: categories.filter(c => c !== "All"), deletedCategories: Array.from(deletedCategories), specialRates, updatedAt: new Date().toISOString() }, { merge: true }); setSyncStatus("লাইভ"); if (toastMessage) showToast(toastMessage); }
-      catch { setSyncStatus("লোকাল", true); if (toastMessage) showToast("লোকালি সেভ হয়েছে"); }
+      try {
+        await setDoc(cloudDocRef, {
+          items: products,
+          categories: categories.filter(c => c !== "All"),
+          deletedCategories: Array.from(deletedCategories),
+          specialRates,
+          updatedAt: new Date().toISOString()
+        }, { merge: true });
+        setSyncStatus("লাইভ");
+        if (toastMessage) showToast(toastMessage);
+      } catch {
+        setSyncStatus("লোকাল", true);
+        if (toastMessage) showToast("লোকালি সেভ হয়েছে");
+      }
     }
 
     function startLiveListener() {
       onSnapshot(cloudDocRef, (snap) => {
         if (!snap.exists()) return; const data = snap.data(); let changed = false;
         if (Array.isArray(data.items) && data.items.length) { products = data.items.map(sanitizeProduct).filter(p => p.name.length > 0); localStorage.setItem(STORAGE_KEYS[0], JSON.stringify(products)); changed = true; }
+        if (Array.isArray(data.deletedCategories)) { deletedCategories = new Set(data.deletedCategories.map(x => String(x).trim().toLowerCase())); localStorage.setItem(DELETED_CATEGORIES_KEY, JSON.stringify(Array.from(deletedCategories))); changed = true; }
+        if (Array.isArray(data.categories)) { localStorage.setItem(CATEGORIES_KEY, JSON.stringify(data.categories)); changed = true; }
         if (data.specialRates && typeof data.specialRates === "object") { specialRates = data.specialRates; localStorage.setItem(SPECIAL_RATES_KEY, JSON.stringify(specialRates)); changed = true; }
         if (changed) { loadCategories(); populateCategorySelect(); renderCategoryTabs(); renderProducts(); renderShopChips(); setSyncStatus("লাইভ"); }
       }, () => setSyncStatus("অফলাইন", true));
@@ -864,17 +1002,18 @@
     window.shareMemoAsJpg = async () => {
       if (!orderCart.length) { showToast("মেমোতে কোনো প্রোডাক্ট নেই"); return; }
       const btn = document.getElementById("shareMemoJpgBtn");
-      const controls = document.querySelector(".memo-controls");
       const area = document.getElementById("memoCaptureArea");
       updateMemoCaptureHeader();
       btn.disabled = true;
       showToast("JPG মেমো তৈরি হচ্ছে...");
       try {
-        controls?.classList.add("hidden");
+        area.classList.add("memo-export-mode");
+        await new Promise((r) => requestAnimationFrame(r));
         const canvas = await html2canvas(area, {
           backgroundColor: "#ffffff",
           scale: 2,
-          useCORS: true
+          useCORS: true,
+          windowWidth: Math.max(area.scrollWidth, 720)
         });
         const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.92));
         if (!blob) throw new Error("Blob failed");
@@ -906,7 +1045,7 @@
       } catch (err) {
         if (err?.name !== "AbortError") showToast("JPG তৈরি করতে সমস্যা হয়েছে");
       } finally {
-        controls?.classList.remove("hidden");
+        area.classList.remove("memo-export-mode");
         btn.disabled = false;
       }
     };
@@ -1009,7 +1148,33 @@
       empty.classList.add("hidden");
       container.innerHTML = orderCart.map((it, idx) => {
         const { totalUnits, totalTp } = calcItemTpTotal(it);
-        return `<div class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 space-y-1.5"><div class="flex items-center justify-between gap-2"><div class="text-xs font-bold text-slate-900 truncate">${escapeHtml(it.name)}</div><div class="flex items-center gap-2 shrink-0"><span class="text-xs font-extrabold text-red-600">TP: ৳${Number(it.tp || 0)}${it.isSpecial ? " ★" : ""}</span><button type="button" onclick="removeOrderItem(${idx})" class="text-slate-400 hover:text-red-600 text-xs font-bold">✕</button></div></div><div class="grid grid-cols-3 gap-1.5 items-center text-xs"><div class="flex items-center gap-1"><span class="text-[10px] text-slate-500">কা.</span><input type="number" min="0" value="${it.carton}" onchange="updateOrderQty(${idx}, 'carton', this.value)" class="w-full px-1.5 py-1 border border-slate-300 rounded-lg font-bold text-center bg-white"></div><div class="flex items-center gap-1"><span class="text-[10px] text-slate-500">লুজ</span><input type="number" min="0" value="${it.loose}" onchange="updateOrderQty(${idx}, 'loose', this.value)" class="w-full px-1.5 py-1 border border-slate-300 rounded-lg font-bold text-center bg-white"></div><div class="text-right leading-tight"><div class="text-[10px] text-slate-500">${totalUnits} পিস</div><div class="text-xs font-extrabold text-red-600">${formatMoney(totalTp)}</div></div></div></div>`;
+        const cartonVal = Number(it.carton) || 0;
+        const looseVal = Number(it.loose) || 0;
+        return `<div class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 space-y-1.5">
+          <div class="flex items-start justify-between gap-2">
+            <div class="memo-item-title text-xs font-bold text-slate-900 break-words">${it.code ? `#${escapeHtml(it.code)} ` : ""}${escapeHtml(it.name)}</div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="text-xs font-extrabold text-red-600">TP: ৳${Number(it.tp || 0)}${it.isSpecial ? " ★" : ""}</span>
+              <button type="button" onclick="removeOrderItem(${idx})" class="memo-remove-btn text-slate-400 hover:text-red-600 text-xs font-bold">✕</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-3 gap-1.5 items-center text-xs">
+            <div class="flex items-center gap-1">
+              <span class="text-[11px] font-semibold text-slate-600">কা.</span>
+              <input type="number" min="0" value="${cartonVal}" onchange="updateOrderQty(${idx}, 'carton', this.value)" class="memo-qty-input w-full px-1.5 py-1 border border-slate-300 rounded-lg font-bold text-center bg-white">
+              <span class="memo-qty-text hidden px-2 py-0.5 border border-slate-300 rounded-md font-extrabold text-slate-900 bg-white">${cartonVal}</span>
+            </div>
+            <div class="flex items-center gap-1">
+              <span class="text-[11px] font-semibold text-slate-600">লুজ</span>
+              <input type="number" min="0" value="${looseVal}" onchange="updateOrderQty(${idx}, 'loose', this.value)" class="memo-qty-input w-full px-1.5 py-1 border border-slate-300 rounded-lg font-bold text-center bg-white">
+              <span class="memo-qty-text hidden px-2 py-0.5 border border-slate-300 rounded-md font-extrabold text-slate-900 bg-white">${looseVal}</span>
+            </div>
+            <div class="text-right leading-tight">
+              <div class="text-[10px] text-slate-500">${totalUnits} পিস</div>
+              <div class="text-xs font-extrabold text-red-600">${formatMoney(totalTp)}</div>
+            </div>
+          </div>
+        </div>`;
       }).join("");
     }
 
@@ -1030,7 +1195,7 @@
       document.getElementById("searchInput").addEventListener("input", (e) => { searchQuery = e.target.value.trim(); document.getElementById("clearSearchBtn").classList.toggle("hidden", searchQuery === ""); renderProducts(); });
     }
     function populateCategorySelect() { document.getElementById("fieldCategory").innerHTML = categories.filter(c => c !== "All").map(cat => `<option value="${escapeHtml(cat)}">${escapeHtml(cat)}</option>`).join(""); }
-    function renderCategoryTabs() { document.getElementById("categoryTabs").innerHTML = categories.map(cat => { const isActive = activeCategory === cat; const count = cat === "All" ? products.length : products.filter(p => p.category === cat).length; return `<button onclick="selectCategory('${escapeHtml(cat)}')" class="whitespace-nowrap px-3 py-1 rounded-full text-xs font-semibold shrink-0 ${isActive ? "bg-emerald-600 text-white" : "bg-slate-900 text-slate-300 border border-slate-700 hover:bg-slate-800"}">${escapeHtml(cat === "All" ? `সব (${count})` : `${cat} (${count})`)}</button>`; }).join(""); }
+    function renderCategoryTabs() { document.getElementById("categoryTabs").innerHTML = categories.map(cat => { const isActive = activeCategory === cat; const count = cat === "All" ? products.length : products.filter(p => p.category === cat).length; return `<button onclick="selectCategory('${encodeURIComponent(cat)}')" class="whitespace-nowrap px-3 py-1 rounded-full text-xs font-semibold shrink-0 ${isActive ? "bg-emerald-600 text-white" : "bg-slate-900 text-slate-300 border border-slate-700 hover:bg-slate-800"}">${escapeHtml(cat === "All" ? `সব (${count})` : `${cat} (${count})`)}</button>`; }).join(""); }
 
     function renderProducts() {
       const container = document.getElementById("productContainer"); const emptyState = document.getElementById("emptyState");
@@ -1104,7 +1269,7 @@
       } catch { showToast("ফাইল পড়তে সমস্যা হয়েছে"); }
     };
 
-    window.selectCategory = (cat) => { activeCategory = cat; renderCategoryTabs(); renderProducts(); };
+    window.selectCategory = (encodedCat) => { activeCategory = decodeURIComponent(encodedCat); renderCategoryTabs(); renderProducts(); };
     window.clearSearch = () => { const s = document.getElementById("searchInput"); s.value = ""; searchQuery = ""; document.getElementById("clearSearchBtn").classList.add("hidden"); renderProducts(); };
     window.resetFilters = () => { activeCategory = "All"; window.clearSearch(); };
 
