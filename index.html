@@ -44,7 +44,7 @@
           <input type="file" id="ownerPhotoInput" accept="image/*" class="hidden" onchange="handleOwnerPhotoUpload(event)" />
         </div>
         <div class="owner-pill mt-2 rounded-full px-3 py-1 text-xs font-bold flex items-center justify-between gap-2">
-          <span class="truncate">👥 এপসের মালিক - মোঃ বেলাল মাহমুদ</span>
+          <span class="truncate">👥 Owner - MD.BELAL MAHMUD</span>
           <span id="photoBtnLabel" onclick="triggerOwnerPhotoUpload()" class="text-[11px] text-amber-300 cursor-pointer shrink-0">ছবি 🔒</span>
         </div>
         <div class="grid grid-cols-3 gap-1.5 mt-2">
@@ -54,7 +54,7 @@
         </div>
         <div class="mt-2 flex items-center justify-between gap-2 bg-emerald-950/90 border border-emerald-400/40 rounded-full px-3 py-1 text-[11px] font-semibold text-emerald-50">
           <span class="truncate">🔥 ফোন + Firebase ক্লাউড লাইভ সংরক্ষিত</span>
-          <button type="button" onclick="toggleOwnerMode()" class="text-amber-300 font-bold shrink-0">🔒 <span id="ownerBtnText">পিন</span></button>
+          <button type="button" onclick="openPinModal()" class="text-amber-300 font-bold shrink-0">🔒 <span id="ownerBtnText">পিন</span></button>
         </div>
       </section>
 
@@ -146,7 +146,6 @@
               </button>
             </div>
 
-            <!-- সিলেক্ট করা দোকান থাকলে সবুজ সামারি -->
             <div id="selectedShopSummary" class="hidden px-3 py-2.5 rounded-xl bg-emerald-50 border-2 border-emerald-500 text-xs font-bold text-emerald-950">
               <div class="flex items-start justify-between gap-2">
                 <div class="min-w-0 flex-1">
@@ -160,13 +159,10 @@
               </div>
             </div>
 
-            <!-- ড্রপডাউন (দোকান সিলেক্ট না থাকলে দেখাবে) -->
             <select id="shopSelect" onchange="onShopSelectChange()" class="w-full px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold border-2 border-slate-300 bg-slate-50 text-slate-900 outline-none transition"></select>
 
-            <!-- দোকান সার্চ -->
             <input id="shopSearchInput" type="text" oninput="renderShopChips()" placeholder="🔍 দোকান খুঁজুন..." class="hidden w-full px-3 py-2 rounded-lg text-xs border border-slate-300 bg-slate-50" />
 
-            <!-- চিপস -->
             <div id="shopChipsContainer" class="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto"></div>
 
             <div id="addShopBox" class="hidden pt-2 border-t border-slate-100 space-y-1.5">
@@ -182,7 +178,14 @@
             <input id="orderManName" type="hidden" />
             <div class="relative pt-1">
               <input id="memoProductSearch" type="text" oninput="renderMemoSearchResults()" placeholder="🔍 প্রোডাক্ট খুঁজুন (কোড বা নাম)..." class="w-full px-4 py-3.5 rounded-2xl bg-amber-300 text-slate-950 placeholder-slate-900 font-extrabold text-sm sm:text-base border-2 border-amber-500 shadow-sm outline-none focus:ring-4 focus:ring-amber-400/50" />
-              <div id="memoSearchResults" class="hidden mt-1.5 max-h-52 overflow-y-auto bg-white border-2 border-amber-500 rounded-xl divide-y divide-slate-100 shadow-lg"></div>
+              <div id="memoSearchResults" class="hidden mt-1.5 max-h-60 overflow-y-auto bg-white border-2 border-amber-500 rounded-xl divide-y divide-slate-100 shadow-lg"></div>
+              <div id="memoMultiAddBar" class="hidden mt-1.5 px-3 py-2 bg-emerald-600 text-white rounded-xl flex items-center justify-between gap-2 text-xs font-bold shadow-md">
+                <span>✅ নির্বাচিত: <span id="memoSelectedCount">0</span>টি</span>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" onclick="clearMemoSelection()" class="px-2 py-1 bg-white/20 hover:bg-white/30 rounded-lg text-[11px]">বাতিল</button>
+                  <button type="button" onclick="addAllSelectedToMemo()" class="px-3 py-1 bg-amber-400 hover:bg-amber-300 text-slate-950 rounded-lg text-[11px] font-extrabold">কার্টে যোগ করুন</button>
+                </div>
+              </div>
             </div>
           </div>
           <div id="orderItemsContainer" class="space-y-1.5"></div>
@@ -206,6 +209,44 @@
           <button type="button" onclick="clearOrderCart()" class="py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-xl text-xs font-bold">ক্লিয়ার</button>
           <button type="button" onclick="saveCurrentOrderToHistory()" class="py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold">সেভ</button>
           <button id="shareMemoJpgBtn" type="button" onclick="openShareOptions()" class="py-2.5 bg-sky-600 hover:bg-sky-700 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-1"><span>📤</span><span>শেয়ার</span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PIN Modal (Unlock + Change PIN) -->
+  <div id="pinModal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white text-slate-900 w-full sm:max-w-sm rounded-t-3xl sm:rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold text-slate-900" id="pinModalTitle">🔒 পিন আনলক</h3>
+          <p class="text-xs text-slate-500" id="pinModalSubtitle">Owner PIN দিন</p>
+        </div>
+        <button type="button" onclick="closePinModal()" class="p-1.5 text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="p-5 space-y-3">
+        <!-- Unlock section -->
+        <div id="pinUnlockSection" class="space-y-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">পিন লিখুন</label>
+            <input id="pinUnlockInput" type="password" placeholder="Owner PIN" class="w-full px-3 py-2.5 border border-slate-300 rounded-xl text-sm font-bold" />
+          </div>
+          <button type="button" onclick="submitUnlockPin()" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-bold">আনলক করুন</button>
+        </div>
+
+        <!-- Change PIN section (owner only) -->
+        <div id="pinChangeSection" class="hidden space-y-3 pt-2 border-t border-slate-200">
+          <div class="text-xs font-bold text-emerald-800">🔑 পিন পরিবর্তন করুন</div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">নতুন পিন</label>
+            <input id="pinNewInput" type="password" placeholder="নতুন পিন" class="w-full px-3 py-2.5 border border-slate-300 rounded-xl text-sm font-bold" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">নতুন পিন আবার লিখুন</label>
+            <input id="pinConfirmInput" type="password" placeholder="আবার লিখুন" class="w-full px-3 py-2.5 border border-slate-300 rounded-xl text-sm font-bold" />
+          </div>
+          <button type="button" onclick="saveNewPin()" class="w-full py-2.5 bg-sky-600 hover:bg-sky-700 text-white rounded-xl text-sm font-bold">পিন সেভ করুন</button>
+          <button type="button" onclick="lockOwnerFromModal()" class="w-full py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-sm font-semibold">লক করুন</button>
         </div>
       </div>
     </div>
@@ -385,8 +426,8 @@
           <div class="text-[11px] font-bold text-slate-700 mb-1">📋 টেক্সট মেমোতে থাকবে:</div>
           <div class="text-[11px] text-slate-600 leading-relaxed">
             • দোকানের নাম, ঠিকানা, মোবাইল<br>
-            • প্রোডাক্টের নাম ও পিস সংখ্যা<br>
-            • মোট TP
+            • প্রোডাক্টের নাম → পিস সংখ্যা<br>
+            • ছোট করে মোট আইটেম ও মোট TP
           </div>
         </div>
       </div>
@@ -412,7 +453,7 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getFirestore, doc, setDoc, deleteDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getFirestore, doc, setDoc, deleteDoc, collection, onSnapshot, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyDbXlInxWf_vR6dE3sSJxNMQc9Q9znGF8E",
@@ -429,10 +470,12 @@
     const cloudDocRef = doc(db, "pran_products", "catalog");
     const ordersColRef = collection(db, "pran_orders");
 
-    const OWNER_PIN = "B63235255H";
+    const DEFAULT_OWNER_PIN = "B63235255H";
+    const OWNER_PIN_KEY = "pran_owner_pin_v1";
     const OWNER_SESSION_KEY = "pran_owner_unlocked_v1";
     const OWNER_PHOTO_KEY = "pran_owner_photo_v1";
     let isOwner = sessionStorage.getItem(OWNER_SESSION_KEY) === "1";
+    let currentOwnerPin = localStorage.getItem(OWNER_PIN_KEY) || DEFAULT_OWNER_PIN;
     let unlockedDpKeys = new Set();
 
     const INITIAL_SHOPS = [
@@ -757,6 +800,7 @@
     let activeCategory = "All";
     let searchQuery = "";
     let selectedProductIndex = null;
+    let memoSearchSelection = new Set();
 
     function loadDeletedOrderIds() {
       try { const raw = JSON.parse(localStorage.getItem(DELETED_ORDERS_KEY) || "[]"); deletedOrderIds = new Set(Array.isArray(raw) ? raw.map(String) : []); } catch { deletedOrderIds = new Set(); }
@@ -771,6 +815,70 @@
       reader.onload = () => { const dataUrl = String(reader.result || ""); try { localStorage.setItem(OWNER_PHOTO_KEY, dataUrl); document.getElementById("ownerAvatarImg").src = dataUrl; showToast("ছবি সেভ হয়েছে!"); } catch { showToast("ছবির সাইজ বড়"); } };
       reader.readAsDataURL(file); e.target.value = "";
     };
+
+    // ===== PIN management (Unlock + Change + Cloud sync) =====
+    window.openPinModal = () => {
+      document.getElementById("pinUnlockInput").value = "";
+      document.getElementById("pinNewInput").value = "";
+      document.getElementById("pinConfirmInput").value = "";
+      const unlockSec = document.getElementById("pinUnlockSection");
+      const changeSec = document.getElementById("pinChangeSection");
+      if (isOwner) {
+        unlockSec.classList.add("hidden");
+        changeSec.classList.remove("hidden");
+        document.getElementById("pinModalTitle").textContent = "🔑 পিন পরিবর্তন";
+        document.getElementById("pinModalSubtitle").textContent = "নতুন পিন সেট করুন অথবা লক করুন";
+      } else {
+        unlockSec.classList.remove("hidden");
+        changeSec.classList.add("hidden");
+        document.getElementById("pinModalTitle").textContent = "🔒 পিন আনলক";
+        document.getElementById("pinModalSubtitle").textContent = "Owner PIN দিন";
+      }
+      document.getElementById("pinModal").classList.remove("hidden");
+      if (typeof lucide !== "undefined") lucide.createIcons();
+    };
+    window.closePinModal = () => document.getElementById("pinModal").classList.add("hidden");
+
+    window.submitUnlockPin = () => {
+      const entered = (document.getElementById("pinUnlockInput").value || "").trim();
+      if (entered === currentOwnerPin) {
+        isOwner = true;
+        sessionStorage.setItem(OWNER_SESSION_KEY, "1");
+        applyOwnerPermissions();
+        closePinModal();
+        showToast("PIN আনলক হয়েছে");
+      } else {
+        showToast("ভুল PIN");
+      }
+    };
+
+    window.saveNewPin = async () => {
+      if (!isOwner) return;
+      const n1 = (document.getElementById("pinNewInput").value || "").trim();
+      const n2 = (document.getElementById("pinConfirmInput").value || "").trim();
+      if (!n1 || n1.length < 4) { showToast("পিন কমপক্ষে ৪ অক্ষরের হতে হবে"); return; }
+      if (n1 !== n2) { showToast("দুটি পিন মিলছে না"); return; }
+      currentOwnerPin = n1;
+      localStorage.setItem(OWNER_PIN_KEY, n1);
+      try {
+        await setDoc(cloudDocRef, { ownerPin: n1, updatedAt: new Date().toISOString() }, { merge: true });
+      } catch {}
+      document.getElementById("pinNewInput").value = "";
+      document.getElementById("pinConfirmInput").value = "";
+      showToast("নতুন পিন সেভ হয়েছে!");
+      closePinModal();
+    };
+
+    window.lockOwnerFromModal = () => {
+      isOwner = false;
+      sessionStorage.removeItem(OWNER_SESSION_KEY);
+      applyOwnerPermissions();
+      closePinModal();
+      showToast("পিন লক করা হয়েছে");
+    };
+
+    // মডাল থেকে পিন আনলক করলে আগের toggleOwnerMode-এর কাজ করবে
+    // পুরনো ফাংশন আর দরকার নেই, তবে হার্ডকোড বাটন কোনো জায়গায় থাকলে安全工作
 
     function updateOrderTotalsDashboard() {
       const now = new Date();
@@ -789,7 +897,7 @@
 
     function getProductKey(p) { return `${(p.code || "").trim()}::${(p.name || "").trim()}`.toLowerCase(); }
     function isDpUnlocked(p) { return unlockedDpKeys.has(getProductKey(p)); }
-    function promptDpPinForProduct(p) { const entered = prompt(`"${p.name}"-এর DP রেট দেখতে PIN লিখুন:`); if (entered === null) return false; if (entered.trim() === OWNER_PIN) { unlockedDpKeys.add(getProductKey(p)); renderProducts(); showToast("DP আনলক হয়েছে"); return true; } showToast("ভুল PIN"); return false; }
+    function promptDpPinForProduct(p) { const entered = prompt(`"${p.name}"-এর DP রেট দেখতে PIN লিখুন:`); if (entered === null) return false; if (entered.trim() === currentOwnerPin) { unlockedDpKeys.add(getProductKey(p)); renderProducts(); showToast("DP আনলক হয়েছে"); return true; } showToast("ভুল PIN"); return false; }
     window.onCardDpClick = (event, index) => { event.stopPropagation(); const p = products[index]; if (!p) return; if (isDpUnlocked(p)) { unlockedDpKeys.delete(getProductKey(p)); renderProducts(); return; } promptDpPinForProduct(p); };
     window.unlockModalDp = () => { if (selectedProductIndex === null) return; const p = products[selectedProductIndex]; if (!p) return; if (isDpUnlocked(p)) { unlockedDpKeys.delete(getProductKey(p)); updateModalDpDisplay(p); renderProducts(); return; } if (promptDpPinForProduct(p)) { updateModalDpDisplay(p); window.updateCalculation(); } };
     function updateModalDpDisplay(p) { document.getElementById("modalDp").textContent = isDpUnlocked(p) ? formatVal(p.dp, true) : "🔒"; }
@@ -964,12 +1072,9 @@
       if (typeof lucide !== "undefined") lucide.createIcons();
     }
 
-    window.toggleOwnerMode = () => {
-      if (isOwner) { isOwner = false; sessionStorage.removeItem(OWNER_SESSION_KEY); applyOwnerPermissions(); showToast("পিন লক করা হয়েছে"); return; }
-      const entered = prompt("Owner PIN লিখুন:"); if (entered === null) return;
-      if (entered.trim() === OWNER_PIN) { isOwner = true; sessionStorage.setItem(OWNER_SESSION_KEY, "1"); applyOwnerPermissions(); showToast("PIN আনলক হয়েছে"); }
-      else showToast("ভুল PIN");
-    };
+    // পুরনো toggleOwnerMode বাদ — এখন openPinModal ব্যবহার হবে
+    // তবু কোনো জায়গায় কল হলে যেন ভেঙে না পড়ে:
+    window.toggleOwnerMode = () => window.openPinModal();
 
     function setSyncStatus(text, isError = false) { const el = document.getElementById("syncStatus"); if (!el) return; el.textContent = text; el.className = isError ? "text-[11px] text-rose-400 font-medium" : "text-[11px] text-emerald-400 font-medium"; }
     function escapeHtml(str) { return String(str ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;"); }
@@ -1004,6 +1109,10 @@
     function startLiveListener() {
       onSnapshot(cloudDocRef, (snap) => {
         if (!snap.exists()) return; const data = snap.data(); let changed = false;
+        if (typeof data.ownerPin === "string" && data.ownerPin.length >= 4) {
+          currentOwnerPin = data.ownerPin;
+          localStorage.setItem(OWNER_PIN_KEY, currentOwnerPin);
+        }
         if (Array.isArray(data.items) && data.items.length) {
           const cloudItems = data.items.map(sanitizeProduct).filter(p => p.name.length > 0);
           const cloudKeys = new Set(cloudItems.map(getProductKey));
@@ -1100,8 +1209,6 @@
 
     function updateMemoCaptureHeader() {
       const shopName = document.getElementById("orderShopName").value.trim();
-      const phone = document.getElementById("orderShopPhone").value.trim();
-      const orderMan = document.getElementById("orderManName").value.trim();
       const shopLine = document.getElementById("memoCaptureShopLine");
       const metaLine = document.getElementById("memoCaptureMetaLine");
       if (shopName) {
@@ -1281,23 +1388,113 @@
       showToast("দোকান মুছে ফেলা হয়েছে!");
     };
 
+    // ===== মাল্টি-সিলেক্ট সার্চ =====
     window.renderMemoSearchResults = () => {
       const inp = document.getElementById("memoProductSearch");
       const box = document.getElementById("memoSearchResults");
+      const bar = document.getElementById("memoMultiAddBar");
       const q = (inp.value || "").trim().toLowerCase();
-      if (!q) { box.classList.add("hidden"); box.innerHTML = ""; return; }
+
+      if (!q) {
+        box.classList.add("hidden");
+        box.innerHTML = "";
+        bar.classList.add("hidden");
+        return;
+      }
+
       const shopName = document.getElementById("orderShopName").value.trim();
-      const matches = products.map((p, idx) => ({ p, idx })).filter(({ p }) => (p.name || "").toLowerCase().includes(q) || (p.code || "").toLowerCase().includes(q)).slice(0, 12);
-      if (!matches.length) { box.innerHTML = `<div class="px-3 py-2 text-xs text-slate-500">কিছু পাওয়া যায়নি</div>`; box.classList.remove("hidden"); return; }
+      const matches = products
+        .map((p, idx) => ({ p, idx }))
+        .filter(({ p }) => (p.name || "").toLowerCase().includes(q) || (p.code || "").toLowerCase().includes(q))
+        .slice(0, 25);
+
+      if (!matches.length) {
+        box.innerHTML = `<div class="px-3 py-2 text-xs text-slate-500">কিছু পাওয়া যায়নি</div>`;
+        box.classList.remove("hidden");
+        bar.classList.add("hidden");
+        return;
+      }
+
+      const matchIndices = new Set(matches.map(m => m.idx));
+      memoSearchSelection = new Set(Array.from(memoSearchSelection).filter(i => matchIndices.has(i)));
+
       box.innerHTML = matches.map(({ p, idx }) => {
         const sp = getSpecialTp(shopName, getProductKey(p));
         const rate = sp !== null ? sp : (p.tp ?? 0);
-        return `<button type="button" onclick="quickAddProductToMemo(${idx})" class="w-full px-3 py-2 text-left hover:bg-amber-50 flex items-center justify-between gap-2 text-xs">
-          <span class="font-bold text-slate-900 truncate">${p.code ? `#${escapeHtml(p.code)} ` : ""}${escapeHtml(p.name)}</span>
-          <span class="font-extrabold text-red-600 shrink-0">৳${rate}${sp !== null ? " ★" : ""}</span>
-        </button>`;
+        const isSelected = memoSearchSelection.has(idx);
+        const inCart = orderCart.find(x => x.key === getProductKey(p) && (x.shopName || "") === shopName);
+
+        return `<div class="flex items-center gap-2 px-2.5 py-2 hover:bg-amber-50 transition ${isSelected ? "bg-emerald-50" : ""}">
+          <button type="button" onclick="toggleMemoSelect(${idx})" class="w-6 h-6 shrink-0 rounded-md border-2 flex items-center justify-center text-xs font-extrabold transition ${isSelected ? "bg-emerald-600 border-emerald-600 text-white" : "bg-white border-slate-300 text-transparent"}">✓</button>
+          <button type="button" onclick="toggleMemoSelect(${idx})" class="flex-1 min-w-0 text-left">
+            <div class="text-xs font-bold text-slate-900 truncate">${p.code ? `#${escapeHtml(p.code)} ` : ""}${escapeHtml(p.name)}</div>
+            ${inCart ? `<div class="text-[10px] text-emerald-700 font-semibold">কার্টে আছে: ${Number(inCart.carton)||0}কা + ${Number(inCart.loose)||0}পিস</div>` : ""}
+          </button>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <span class="text-xs font-extrabold text-red-600">৳${rate}${sp !== null ? " ★" : ""}</span>
+            <button type="button" onclick="quickAddProductToMemo(${idx})" title="সরাসরি ১ পিস যোগ" class="w-6 h-6 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold flex items-center justify-center">+</button>
+          </div>
+        </div>`;
       }).join("");
+
       box.classList.remove("hidden");
+      updateMemoMultiBar();
+    };
+
+    window.toggleMemoSelect = (idx) => {
+      if (memoSearchSelection.has(idx)) memoSearchSelection.delete(idx);
+      else memoSearchSelection.add(idx);
+      window.renderMemoSearchResults();
+    };
+
+    window.clearMemoSelection = () => {
+      memoSearchSelection.clear();
+      updateMemoMultiBar();
+      window.renderMemoSearchResults();
+    };
+
+    function updateMemoMultiBar() {
+      const bar = document.getElementById("memoMultiAddBar");
+      const countEl = document.getElementById("memoSelectedCount");
+      const n = memoSearchSelection.size;
+      countEl.textContent = String(n);
+      if (n > 0) bar.classList.remove("hidden");
+      else bar.classList.add("hidden");
+    }
+
+    window.addAllSelectedToMemo = () => {
+      if (!memoSearchSelection.size) { showToast("কিছু সিলেক্ট করুন"); return; }
+      const shopName = document.getElementById("orderShopName").value.trim();
+      let added = 0;
+
+      memoSearchSelection.forEach(idx => {
+        const p = products[idx];
+        if (!p) return;
+        const key = getProductKey(p);
+        const sp = getSpecialTp(shopName, key);
+        const effectiveTp = sp !== null ? sp : (p.tp ?? 0);
+        const existing = orderCart.find(x => x.key === key && (x.shopName || "") === shopName);
+
+        if (existing) {
+          existing.loose = (Number(existing.loose) || 0) + 1;
+          existing.tp = effectiveTp;
+          existing.isSpecial = sp !== null;
+        } else {
+          orderCart.push({
+            key, code: p.code || "", name: p.name, factor: p.factor ?? null,
+            tp: effectiveTp, baseTp: p.tp ?? 0, isSpecial: sp !== null,
+            shopName, carton: 0, loose: 1
+          });
+        }
+        added++;
+      });
+
+      saveOrderCart();
+      memoSearchSelection.clear();
+      document.getElementById("memoProductSearch").value = "";
+      document.getElementById("memoSearchResults").classList.add("hidden");
+      document.getElementById("memoMultiAddBar").classList.add("hidden");
+      showToast(`${added}টি প্রোডাক্ট কার্টে যোগ হয়েছে!`);
     };
 
     window.quickAddProductToMemo = (idx) => {
@@ -1307,17 +1504,21 @@
       const sp = getSpecialTp(shopName, key);
       const effectiveTp = sp !== null ? sp : (p.tp ?? 0);
       const existing = orderCart.find(x => x.key === key && (x.shopName || "") === shopName);
+
       if (existing) {
         existing.loose = (Number(existing.loose) || 0) + 1;
         existing.tp = effectiveTp;
         existing.isSpecial = sp !== null;
       } else {
-        orderCart.push({ key, code: p.code || "", name: p.name, factor: p.factor ?? null, tp: effectiveTp, baseTp: p.tp ?? 0, isSpecial: sp !== null, shopName, carton: 0, loose: 1 });
+        orderCart.push({
+          key, code: p.code || "", name: p.name, factor: p.factor ?? null,
+          tp: effectiveTp, baseTp: p.tp ?? 0, isSpecial: sp !== null,
+          shopName, carton: 0, loose: 1
+        });
       }
       saveOrderCart();
-      document.getElementById("memoProductSearch").value = "";
-      document.getElementById("memoSearchResults").classList.add("hidden");
-      showToast(sp !== null ? `স্পেশাল TP ৳${sp} দিয়ে যোগ হয়েছে!` : "মেমোতে যোগ হয়েছে!");
+      window.renderMemoSearchResults();
+      showToast(sp !== null ? `স্পেশাল TP ৳${sp} দিয়ে যোগ হয়েছে!` : "কার্টে যোগ হয়েছে!");
     };
 
     function loadOrderCart() {
@@ -1373,38 +1574,30 @@
     };
     window.closeShareOptions = () => document.getElementById("shareOptionsModal").classList.add("hidden");
 
+    // ===== নতুন টেক্সট মেমো ফরম্যাট =====
     function buildMemoText() {
       const shopName = document.getElementById("orderShopName").value.trim() || "নামহীন দোকান";
       const phone = document.getElementById("orderShopPhone").value.trim();
-      const orderMan = document.getElementById("orderManName").value.trim();
-      const now = new Date();
       const lines = [];
-      lines.push("📦 PRAN Products - অর্ডার মেমো");
+
+      lines.push("PRAN Products - অর্ডার মেমো");
       lines.push("━━━━━━━━━━━━━━━━━━");
-      lines.push(`🏪 দোকান: ${shopName}`);
-      if (phone) lines.push(`📞 মোবাইল: ${phone}`);
-      if (orderMan) lines.push(`👤 অর্ডারম্যান: ${orderMan}`);
-      lines.push(`📅 তারিখ: ${now.toLocaleString("bn-BD")}`);
+      lines.push(`দোকান: ${shopName}`);
+      if (phone) lines.push(`মোবাইল: ${phone}`);
       lines.push("━━━━━━━━━━━━━━━━━━");
       lines.push("");
-      orderCart.forEach((it, idx) => {
+
+      orderCart.forEach((it) => {
         const { totalUnits } = calcItemTpTotal(it);
-        const cartonVal = Number(it.carton) || 0;
-        const looseVal = Number(it.loose) || 0;
-        let qtyText = "";
-        if (cartonVal > 0 && looseVal > 0) qtyText = `${cartonVal} কার্টন + ${looseVal} পিস = ${totalUnits} পিস`;
-        else if (cartonVal > 0) qtyText = `${cartonVal} কার্টন = ${totalUnits} পিস`;
-        else qtyText = `${looseVal} পিস`;
-        lines.push(`${idx + 1}. ${it.name}`);
-        lines.push(`   ➤ ${qtyText}`);
+        lines.push(`${it.name} → ${totalUnits} পিস`);
       });
+
       lines.push("");
       lines.push("━━━━━━━━━━━━━━━━━━");
       const totalTpSum = orderCart.reduce((acc, it) => acc + calcItemTpTotal(it).totalTp, 0);
-      lines.push(`📦 মোট আইটেম: ${orderCart.length} টি`);
-      lines.push(`💰 মোট TP: ${formatMoney(totalTpSum)}`);
-      lines.push("");
-      lines.push("ধন্যবাদ! 🙏");
+      lines.push(`মোট আইটেম: ${orderCart.length} টি`);
+      lines.push(`মোট TP: ${formatMoney(totalTpSum)}`);
+
       return lines.join("\n");
     }
 
@@ -1497,6 +1690,8 @@
       document.getElementById("orderManName").value = "";
       document.getElementById("memoProductSearch").value = "";
       document.getElementById("memoSearchResults").classList.add("hidden");
+      document.getElementById("memoMultiAddBar").classList.add("hidden");
+      memoSearchSelection.clear();
       renderShopSelect(); renderShopChips(); renderOrderUI(); renderSavedOrders();
       try { await setDoc(doc(db, "pran_orders", orderId), record); } catch {}
       window.switchOrderTab("history");
