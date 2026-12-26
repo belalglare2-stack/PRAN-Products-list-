@@ -40,11 +40,11 @@
       <div class="space-y-2.5">
         <div>
           <label class="block text-xs font-semibold text-slate-300 mb-1">ইমেইল (আইডি)</label>
-          <input id="loginUserId" type="email" autocomplete="username" placeholder="যেমন: belal1@pran.com" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm outline-none focus:border-emerald-500" />
+          <input id="loginUserId" type="text" autocomplete="off" placeholder="যেমন: belal1@pran.com" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm outline-none focus:border-emerald-500" />
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-300 mb-1">পাসওয়ার্ড</label>
-          <input id="loginPassword" type="password" autocomplete="current-password" placeholder="পাসওয়ার্ড" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm outline-none focus:border-emerald-500" />
+          <input id="loginPassword" type="password" autocomplete="new-password" placeholder="পাসওয়ার্ড" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm outline-none focus:border-emerald-500" />
         </div>
         <div id="loginError" class="hidden text-xs font-bold text-rose-400 text-center"></div>
         <button type="button" onclick="doLogin()" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-sm font-bold">লগইন করুন</button>
@@ -481,7 +481,6 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getFirestore, doc, setDoc, deleteDoc, collection, onSnapshot, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-    import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyDbXlInxWf_vR6dE3sSJxNMQc9Q9znGF8E",
@@ -495,11 +494,19 @@
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
-    const auth = getAuth(app);
     const cloudDocRef = doc(db, "pran_products", "catalog");
     const ordersColRef = collection(db, "pran_orders");
 
-    const OWNER_EMAIL = "belal.glare2@gmail.com";
+    // ===== সরাসরি ৫টি ইউজারের আইডি ও পাসওয়ার্ড =====
+    const USER_ACCOUNTS = {
+      "belal.glare2@gmail.com": { pass: "B63235255H", role: "owner" },
+      "belal1@pran.com":        { pass: "40502",      role: "user"  },
+      "belal2@pran.com":        { pass: "40502",      role: "user"  },
+      "belal3@pran.com":        { pass: "40502",      role: "user"  },
+      "belal4@pran.com":        { pass: "40502",      role: "user"  }
+    };
+    const LOCAL_USER_KEY = "pran_logged_in_user_v1";
+
     const DEFAULT_OWNER_PIN = "B63235255H";
     const OWNER_PIN_KEY = "pran_owner_pin_v1";
     const OWNER_SESSION_KEY = "pran_owner_unlocked_v1";
@@ -527,6 +534,7 @@
       { name: "গ্রামীণ ইউনিভার্সিটি (মেট্রো সেন্টার স্টেশন)", phone: "01540-107770", orderMan: "শহিদুল ইসলাম" }
     ];
 
+    // ===== আপনার ২৫৫টি পুরনো প্রোডাক্ট এখানে বসবে =====
     const OLD_PRODUCTS = [
       { code: "45959", name: "Naples Spread Chocolate 300gm Jar", category: "Others", factor: 24, dp: 273.5, tp: 290, mrp: 350 },
       { code: "45756", name: "Naples Mayonnaise 970 ml", category: "Vinegar", factor: 12, dp: 391.5, tp: 415, mrp: 550 },
@@ -831,127 +839,107 @@
     let selectedProductIndex = null;
     let memoSearchSelection = new Set();
 
-    // ===== AUTH =====
+    // ===== AUTH SYSTEM =====
     function isAdmin() {
-      return currentUser && currentUser.email === OWNER_EMAIL.toLowerCase();
+      return currentUser && currentUser.role === "owner";
     }
 
-    window.doLogin = async () => {
+    window.doLogin = () => {
       const email = (document.getElementById("loginUserId").value || "").trim().toLowerCase();
-      // ===== সরাসরি ৫টি ইউজারের আইডি ও পাসওয়ার্ড =====
-const USER_ACCOUNTS = {
-  "belal.glare2@gmail.com": { pass: "B63235255H", role: "owner" },
-  "belal1@pran.com":        { pass: "40502",      role: "user"  },
-  "belal2@pran.com":        { pass: "40502",      role: "user"  },
-  "belal3@pran.com":        { pass: "40502",      role: "user"  },
-  "belal4@pran.com":        { pass: "40502",      role: "user"  }
-};
+      const pass = (document.getElementById("loginPassword").value || "").trim();
+      const errEl = document.getElementById("loginError");
+      errEl.classList.add("hidden");
 
-const LOCAL_USER_KEY = "pran_logged_in_user_v1";
-
-// লগইন বাটনে ক্লিক করলে এটি চলবে
-window.doLogin = () => {
-  const email = (document.getElementById("loginUserId").value || "").trim().toLowerCase();
-  const pass = (document.getElementById("loginPassword").value || "").trim();
-  const errEl = document.getElementById("loginError");
-  errEl.classList.add("hidden");
-
-  if (!email || !pass) {
-    errEl.textContent = "ইমেইল ও পাসওয়ার্ড দুটোই দিন";
-    errEl.classList.remove("hidden");
-    return;
-  }
-
-  const account = USER_ACCOUNTS[email];
-  if (!account || account.pass !== pass) {
-    errEl.textContent = "ভুল আইডি বা পাসওয়ার্ড! (পাসওয়ার্ড ৫ সংখ্যার 40502)";
-    errEl.classList.remove("hidden");
-    return;
-  }
-
-  // লগইন সফল হলে ব্রাউজারে সেভ করি
-  const userData = {
-    email: email,
-    userName: email.split("@")[0],
-    role: account.role
-  };
-  localStorage.setItem(LOCAL_USER_KEY, JSON.stringify(userData));
-  currentUser = userData;
-
-  // মালিক হলে অটো-আনলক করে দিই
-  if (account.role === "owner") {
-    isOwner = true;
-    sessionStorage.setItem(OWNER_SESSION_KEY, "1");
-    applyOwnerPermissions();
-  } else {
-    isOwner = false;
-    sessionStorage.removeItem(OWNER_SESSION_KEY);
-    applyOwnerPermissions();
-  }
-
-  document.getElementById("loginScreen").classList.add("hidden");
-  showApp();
-  updateCurrentUserDisplay();
-  renderSavedOrders();
-  updateOrderTotalsDashboard();
-  showToast(`স্বাগতম, ${userData.userName}!`);
-};
-
-// লগআউট করলে
-window.logoutUser = () => {
-  if (!confirm("লগআউট করবেন?")) return;
-  localStorage.removeItem(LOCAL_USER_KEY);
-  sessionStorage.removeItem(OWNER_SESSION_KEY);
-  location.reload();
-};
-
-// পেজ খোলার সময় লগইন চেক
-function setupAuthListener() {
-  const saved = localStorage.getItem(LOCAL_USER_KEY);
-  if (saved) {
-    try {
-      const parsed = JSON.parse(saved);
-      const account = USER_ACCOUNTS[parsed.email];
-      if (account && account.pass) {
-        currentUser = {
-          email: parsed.email,
-          userName: parsed.email.split("@")[0],
-          role: account.role
-        };
-        if (account.role === "owner") {
-          isOwner = true;
-          sessionStorage.setItem(OWNER_SESSION_KEY, "1");
-        }
-        document.getElementById("loginScreen").classList.add("hidden");
-        showApp();
-        updateCurrentUserDisplay();
-        applyOwnerPermissions();
+      if (!email || !pass) {
+        errEl.textContent = "ইমেইল ও পাসওয়ার্ড দুটোই দিন";
+        errEl.classList.remove("hidden");
         return;
       }
-    } catch {}
-  }
-  // লগইন না থাকলে লগইন স্ক্রিন দেখাই
-  hideApp();
-  document.getElementById("loginScreen").classList.remove("hidden");
-}
 
-    function setupAuthListener() {
-      onAuthStateChanged(auth, (user) => {
-        if (user) {
-          currentUser = { uid: user.uid, email: (user.email || "").toLowerCase() };
-          showApp();
-          updateCurrentUserDisplay();
-          // সবাই সব অর্ডার লোড করবে (Rules-এ read allowed), UI-তে ফিল্টার হবে
-          renderSavedOrders();
-          updateOrderTotalsDashboard();
-        } else {
-          currentUser = null;
-          hideApp();
-        }
-      });
+      const account = USER_ACCOUNTS[email];
+      if (!account || account.pass !== pass) {
+        errEl.textContent = "ভুল আইডি বা পাসওয়ার্ড!";
+        errEl.classList.remove("hidden");
+        return;
+      }
+
+      const userData = {
+        email: email,
+        userName: email.split("@")[0],
+        role: account.role
+      };
+      localStorage.setItem(LOCAL_USER_KEY, JSON.stringify(userData));
+      currentUser = userData;
+
+      if (account.role === "owner") {
+        isOwner = true;
+        sessionStorage.setItem(OWNER_SESSION_KEY, "1");
+      } else {
+        isOwner = false;
+        sessionStorage.removeItem(OWNER_SESSION_KEY);
+      }
+
+      document.getElementById("loginScreen").classList.add("hidden");
+      showApp();
+      applyOwnerPermissions();
+      updateCurrentUserDisplay();
+      renderSavedOrders();
+      updateOrderTotalsDashboard();
+      showToast(`স্বাগতম, ${userData.userName}!`);
+    };
+
+    window.logoutUser = () => {
+      if (!confirm("লগআউট করবেন?")) return;
+      localStorage.removeItem(LOCAL_USER_KEY);
+      sessionStorage.removeItem(OWNER_SESSION_KEY);
+      location.reload();
+    };
+
+    function hideApp() {
+      const h = document.querySelector("header"); if (h) h.style.display = "none";
+      const m = document.querySelector("main"); if (m) m.style.display = "none";
+      const b = document.getElementById("floatingOrderBar"); if (b) b.style.display = "none";
+      const login = document.getElementById("loginScreen"); if (login) login.classList.remove("hidden");
+    }
+    function showApp() {
+      const h = document.querySelector("header"); if (h) h.style.display = "";
+      const m = document.querySelector("main"); if (m) m.style.display = "";
+      const login = document.getElementById("loginScreen"); if (login) login.classList.add("hidden");
     }
 
-    // Enter কী দিয়ে লগইন
+    function updateCurrentUserDisplay() {
+      const el = document.getElementById("currentUserLabel");
+      if (el && currentUser) el.textContent = `👤 ${currentUser.email}${isAdmin() ? " (মালিক)" : ""}`;
+    }
+
+    function setupAuthListener() {
+      const saved = localStorage.getItem(LOCAL_USER_KEY);
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+          const account = USER_ACCOUNTS[parsed.email];
+          if (account && account.pass) {
+            currentUser = {
+              email: parsed.email,
+              userName: parsed.email.split("@")[0],
+              role: account.role
+            };
+            if (account.role === "owner") {
+              isOwner = true;
+              sessionStorage.setItem(OWNER_SESSION_KEY, "1");
+            }
+            document.getElementById("loginScreen").classList.add("hidden");
+            showApp();
+            updateCurrentUserDisplay();
+            applyOwnerPermissions();
+            return;
+          }
+        } catch {}
+      }
+      hideApp();
+      document.getElementById("loginScreen").classList.remove("hidden");
+    }
+
     document.addEventListener("DOMContentLoaded", () => {
       const passEl = document.getElementById("loginPassword");
       if (passEl) passEl.addEventListener("keydown", (e) => { if (e.key === "Enter") window.doLogin(); });
@@ -1227,8 +1215,6 @@ function setupAuthListener() {
       renderCategoryTabs();
       if (typeof lucide !== "undefined") lucide.createIcons();
     }
-
-    window.toggleOwnerMode = () => window.openPinModal();
 
     function setSyncStatus(text, isError = false) { const el = document.getElementById("syncStatus"); if (!el) return; el.textContent = text; el.className = isError ? "text-[11px] text-rose-400 font-medium" : "text-[11px] text-emerald-400 font-medium"; }
     function escapeHtml(str) { return String(str ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;"); }
@@ -1818,7 +1804,7 @@ function setupAuthListener() {
     window.saveCurrentOrderToHistory = async () => {
       if (!orderCart.length) { showToast("অর্ডার খালি"); return; }
       if (!currentUser) { showToast("আগে লগইন করুন"); return; }
-      const now = new Date(); const orderId = `ord_${now.getTime()}_${currentUser.uid.slice(0,6)}`;
+      const now = new Date(); const orderId = `ord_${now.getTime()}_${Math.random().toString(36).slice(2,6)}`;
       const totalTp = orderCart.reduce((acc, it) => acc + calcItemTpTotal(it).totalTp, 0);
       const record = {
         id: orderId,
@@ -1830,7 +1816,7 @@ function setupAuthListener() {
         totalTp,
         items: orderCart.map(x => ({ ...x })),
         userEmail: currentUser.email,
-        userName: currentUser.email.split("@")[0]
+        userName: currentUser.userName
       };
       deletedOrderIds.delete(String(orderId)); saveDeletedOrderIds();
       savedOrders.unshift(record); localStorage.setItem(SAVED_ORDERS_KEY, JSON.stringify(savedOrders));
