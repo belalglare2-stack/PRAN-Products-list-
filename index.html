@@ -838,45 +838,102 @@
 
     window.doLogin = async () => {
       const email = (document.getElementById("loginUserId").value || "").trim().toLowerCase();
-      const pass = (document.getElementById("loginPassword").value || "").trim();
-      const errEl = document.getElementById("loginError");
-      errEl.classList.add("hidden");
-      if (!email || !pass) {
-        errEl.textContent = "ইমেইল ও পাসওয়ার্ড দুটোই দিন";
-        errEl.classList.remove("hidden");
+      // ===== সরাসরি ৫টি ইউজারের আইডি ও পাসওয়ার্ড =====
+const USER_ACCOUNTS = {
+  "belal.glare2@gmail.com": { pass: "B63235255H", role: "owner" },
+  "belal1@pran.com":        { pass: "40502",      role: "user"  },
+  "belal2@pran.com":        { pass: "40502",      role: "user"  },
+  "belal3@pran.com":        { pass: "40502",      role: "user"  },
+  "belal4@pran.com":        { pass: "40502",      role: "user"  }
+};
+
+const LOCAL_USER_KEY = "pran_logged_in_user_v1";
+
+// লগইন বাটনে ক্লিক করলে এটি চলবে
+window.doLogin = () => {
+  const email = (document.getElementById("loginUserId").value || "").trim().toLowerCase();
+  const pass = (document.getElementById("loginPassword").value || "").trim();
+  const errEl = document.getElementById("loginError");
+  errEl.classList.add("hidden");
+
+  if (!email || !pass) {
+    errEl.textContent = "ইমেইল ও পাসওয়ার্ড দুটোই দিন";
+    errEl.classList.remove("hidden");
+    return;
+  }
+
+  const account = USER_ACCOUNTS[email];
+  if (!account || account.pass !== pass) {
+    errEl.textContent = "ভুল আইডি বা পাসওয়ার্ড! (পাসওয়ার্ড ৫ সংখ্যার 40502)";
+    errEl.classList.remove("hidden");
+    return;
+  }
+
+  // লগইন সফল হলে ব্রাউজারে সেভ করি
+  const userData = {
+    email: email,
+    userName: email.split("@")[0],
+    role: account.role
+  };
+  localStorage.setItem(LOCAL_USER_KEY, JSON.stringify(userData));
+  currentUser = userData;
+
+  // মালিক হলে অটো-আনলক করে দিই
+  if (account.role === "owner") {
+    isOwner = true;
+    sessionStorage.setItem(OWNER_SESSION_KEY, "1");
+    applyOwnerPermissions();
+  } else {
+    isOwner = false;
+    sessionStorage.removeItem(OWNER_SESSION_KEY);
+    applyOwnerPermissions();
+  }
+
+  document.getElementById("loginScreen").classList.add("hidden");
+  showApp();
+  updateCurrentUserDisplay();
+  renderSavedOrders();
+  updateOrderTotalsDashboard();
+  showToast(`স্বাগতম, ${userData.userName}!`);
+};
+
+// লগআউট করলে
+window.logoutUser = () => {
+  if (!confirm("লগআউট করবেন?")) return;
+  localStorage.removeItem(LOCAL_USER_KEY);
+  sessionStorage.removeItem(OWNER_SESSION_KEY);
+  location.reload();
+};
+
+// পেজ খোলার সময় লগইন চেক
+function setupAuthListener() {
+  const saved = localStorage.getItem(LOCAL_USER_KEY);
+  if (saved) {
+    try {
+      const parsed = JSON.parse(saved);
+      const account = USER_ACCOUNTS[parsed.email];
+      if (account && account.pass) {
+        currentUser = {
+          email: parsed.email,
+          userName: parsed.email.split("@")[0],
+          role: account.role
+        };
+        if (account.role === "owner") {
+          isOwner = true;
+          sessionStorage.setItem(OWNER_SESSION_KEY, "1");
+        }
+        document.getElementById("loginScreen").classList.add("hidden");
+        showApp();
+        updateCurrentUserDisplay();
+        applyOwnerPermissions();
         return;
       }
-      try {
-        await signInWithEmailAndPassword(auth, email, pass);
-      } } catch (e) {
-  console.error("Login error code:", e.code, e.message);
-  errEl.textContent = "এরর: " + (e.code || "unknown");
-  errEl.classList.remove("hidden");
+    } catch {}
+  }
+  // লগইন না থাকলে লগইন স্ক্রিন দেখাই
+  hideApp();
+  document.getElementById("loginScreen").classList.remove("hidden");
 }
-    };
-
-    window.logoutUser = async () => {
-      if (!confirm("লগআউট করবেন?")) return;
-      await signOut(auth);
-      location.reload();
-    };
-
-    function hideApp() {
-      const h = document.querySelector("header"); if (h) h.style.display = "none";
-      const m = document.querySelector("main"); if (m) m.style.display = "none";
-      const b = document.getElementById("floatingOrderBar"); if (b) b.style.display = "none";
-      const login = document.getElementById("loginScreen"); if (login) login.classList.remove("hidden");
-    }
-    function showApp() {
-      const h = document.querySelector("header"); if (h) h.style.display = "";
-      const m = document.querySelector("main"); if (m) m.style.display = "";
-      const login = document.getElementById("loginScreen"); if (login) login.classList.add("hidden");
-    }
-
-    function updateCurrentUserDisplay() {
-      const el = document.getElementById("currentUserLabel");
-      if (el && currentUser) el.textContent = `👤 ${currentUser.email}${isAdmin() ? " (মালিক)" : ""}`;
-    }
 
     function setupAuthListener() {
       onAuthStateChanged(auth, (user) => {
