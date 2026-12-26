@@ -29,6 +29,32 @@
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen pb-24">
 
+  <!-- Login Screen -->
+  <div id="loginScreen" class="fixed inset-0 z-[100] bg-slate-950 flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-slate-900 border border-emerald-700/50 rounded-2xl p-6 space-y-4 shadow-2xl">
+      <div class="text-center space-y-1">
+        <div class="text-4xl">📦</div>
+        <h1 class="text-lg font-extrabold text-white">PRAN Products List</h1>
+        <p class="text-xs text-slate-400">ইমেইল ও পাসওয়ার্ড দিয়ে লগইন করুন</p>
+      </div>
+      <div class="space-y-2.5">
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">ইমেইল (আইডি)</label>
+          <input id="loginUserId" type="email" autocomplete="username" placeholder="যেমন: belal1@pran.com" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm outline-none focus:border-emerald-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">পাসওয়ার্ড</label>
+          <input id="loginPassword" type="password" autocomplete="current-password" placeholder="পাসওয়ার্ড" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm outline-none focus:border-emerald-500" />
+        </div>
+        <div id="loginError" class="hidden text-xs font-bold text-rose-400 text-center"></div>
+        <button type="button" onclick="doLogin()" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-sm font-bold">লগইন করুন</button>
+      </div>
+      <div class="text-center text-[11px] text-slate-500 pt-2 border-t border-slate-800">
+        লগইন ছাড়া অ্যাপ ব্যবহার করা যাবে না
+      </div>
+    </div>
+  </div>
+
   <!-- Header -->
   <header class="sticky top-0 z-30 bg-slate-950/95 backdrop-blur border-b border-slate-800 px-3 py-2.5">
     <div class="max-w-5xl mx-auto space-y-2.5">
@@ -44,7 +70,7 @@
           <input type="file" id="ownerPhotoInput" accept="image/*" class="hidden" onchange="handleOwnerPhotoUpload(event)" />
         </div>
         <div class="owner-pill mt-2 rounded-full px-3 py-1 text-xs font-bold flex items-center justify-between gap-2">
-          <span class="truncate">👥 Owner - MD.BELAL MAHMUD</span>
+          <span class="truncate">👥 এপসের মালিক - মোঃ বেলাল মাহমুদ</span>
           <span id="photoBtnLabel" onclick="triggerOwnerPhotoUpload()" class="text-[11px] text-amber-300 cursor-pointer shrink-0">ছবি 🔒</span>
         </div>
         <div class="grid grid-cols-3 gap-1.5 mt-2">
@@ -55,6 +81,10 @@
         <div class="mt-2 flex items-center justify-between gap-2 bg-emerald-950/90 border border-emerald-400/40 rounded-full px-3 py-1 text-[11px] font-semibold text-emerald-50">
           <span class="truncate">🔥 ফোন + Firebase ক্লাউড লাইভ সংরক্ষিত</span>
           <button type="button" onclick="openPinModal()" class="text-amber-300 font-bold shrink-0">🔒 <span id="ownerBtnText">পিন</span></button>
+        </div>
+        <div class="mt-1.5 flex items-center justify-between gap-2 bg-slate-900/60 border border-slate-700 rounded-full px-3 py-1 text-[11px] font-semibold text-slate-300">
+          <span id="currentUserLabel" class="truncate">👤 লোড হচ্ছে...</span>
+          <button type="button" onclick="logoutUser()" class="text-rose-300 font-bold shrink-0">লগআউট</button>
         </div>
       </section>
 
@@ -214,7 +244,7 @@
     </div>
   </div>
 
-  <!-- PIN Modal (Unlock + Change PIN) -->
+  <!-- PIN Modal -->
   <div id="pinModal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white text-slate-900 w-full sm:max-w-sm rounded-t-3xl sm:rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
@@ -225,7 +255,6 @@
         <button type="button" onclick="closePinModal()" class="p-1.5 text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
       <div class="p-5 space-y-3">
-        <!-- Unlock section -->
         <div id="pinUnlockSection" class="space-y-3">
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">পিন লিখুন</label>
@@ -233,8 +262,6 @@
           </div>
           <button type="button" onclick="submitUnlockPin()" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-bold">আনলক করুন</button>
         </div>
-
-        <!-- Change PIN section (owner only) -->
         <div id="pinChangeSection" class="hidden space-y-3 pt-2 border-t border-slate-200">
           <div class="text-xs font-bold text-emerald-800">🔑 পিন পরিবর্তন করুন</div>
           <div>
@@ -383,7 +410,7 @@
   <div id="backupModal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white text-slate-900 w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
-        <div><h3 class="text-base font-bold text-slate-900">JSON, CSV &amp; Excel ব্যাকআপ / রিস্টোর</h3><p class="text-xs text-slate-500">ডাউনলোড সবার জন্য, ইমপোর্ট শুধু পিন আনলক অবস্থায়</p></div>
+        <div><h3 class="text-base font-bold text-slate-900">JSON, CSV &amp; Excel ব্যাকআপ / রিস্টোর</h3><p class="text-xs text-slate-500">ডাউনলোড সবার জন্য, ইমপোর্ট শুধু মালিকের জন্য</p></div>
         <button type="button" onclick="closeBackupModal()" class="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
       <div class="p-5 space-y-4">
@@ -400,7 +427,7 @@
             <button type="button" onclick="importBackupFile('merge')" class="flex-1 py-2 px-3 bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 text-xs font-semibold rounded-lg">মার্জ (আপডেট + নতুন)</button>
           </div>
         </div>
-        <div id="importLockedNotice" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-900">ইমপোর্ট/রিস্টোর করতে <strong>পিন</strong> বাটনে ক্লিক করে PIN দিন।</div>
+        <div id="importLockedNotice" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-900">ইমপোর্ট/রিস্টোর করতে শুধুমাত্র মালিকের অ্যাকাউন্ট লাগবে।</div>
       </div>
     </div>
   </div>
@@ -454,6 +481,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getFirestore, doc, setDoc, deleteDoc, collection, onSnapshot, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyDbXlInxWf_vR6dE3sSJxNMQc9Q9znGF8E",
@@ -467,9 +495,11 @@
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
+    const auth = getAuth(app);
     const cloudDocRef = doc(db, "pran_products", "catalog");
     const ordersColRef = collection(db, "pran_orders");
 
+    const OWNER_EMAIL = "belal.glare2@gmail.com";
     const DEFAULT_OWNER_PIN = "B63235255H";
     const OWNER_PIN_KEY = "pran_owner_pin_v1";
     const OWNER_SESSION_KEY = "pran_owner_unlocked_v1";
@@ -477,6 +507,7 @@
     let isOwner = sessionStorage.getItem(OWNER_SESSION_KEY) === "1";
     let currentOwnerPin = localStorage.getItem(OWNER_PIN_KEY) || DEFAULT_OWNER_PIN;
     let unlockedDpKeys = new Set();
+    let currentUser = null;
 
     const INITIAL_SHOPS = [
       { name: "আলাদিন সুপার শপ (রূপায়ন সিটি)", phone: "01735579546", orderMan: "রথিন" },
@@ -496,7 +527,6 @@
       { name: "গ্রামীণ ইউনিভার্সিটি (মেট্রো সেন্টার স্টেশন)", phone: "01540-107770", orderMan: "শহিদুল ইসলাম" }
     ];
 
-    // ===== ২৫৫টি পুরনো প্রোডাক্ট =====
     const OLD_PRODUCTS = [
       { code: "45959", name: "Naples Spread Chocolate 300gm Jar", category: "Others", factor: 24, dp: 273.5, tp: 290, mrp: 350 },
       { code: "45756", name: "Naples Mayonnaise 970 ml", category: "Vinegar", factor: 12, dp: 391.5, tp: 415, mrp: 550 },
@@ -755,7 +785,6 @@
       { code: "", name: "The chef white vinegar 330ml", category: "Vinegar", factor: null, dp: null, tp: null, mrp: null }
     ];
 
-    // ===== নতুন ১০টি (৬-১৭) =====
     const NEW_PRODUCTS = [
       { code: "32731", name: "Full Cream Milk Powder 1000gm", category: "Milk-Powder", factor: 12, dp: 851.15, tp: 893.7, mrp: 950 },
       { code: "47091", name: "Full Cream Milk Powder 12gm Chain", category: "Milk-Powder", factor: 120, dp: 8, tp: 8.2, mrp: 10 },
@@ -802,6 +831,76 @@
     let selectedProductIndex = null;
     let memoSearchSelection = new Set();
 
+    // ===== AUTH =====
+    function isAdmin() {
+      return currentUser && currentUser.email === OWNER_EMAIL.toLowerCase();
+    }
+
+    window.doLogin = async () => {
+      const email = (document.getElementById("loginUserId").value || "").trim().toLowerCase();
+      const pass = (document.getElementById("loginPassword").value || "").trim();
+      const errEl = document.getElementById("loginError");
+      errEl.classList.add("hidden");
+      if (!email || !pass) {
+        errEl.textContent = "ইমেইল ও পাসওয়ার্ড দুটোই দিন";
+        errEl.classList.remove("hidden");
+        return;
+      }
+      try {
+        await signInWithEmailAndPassword(auth, email, pass);
+      } catch (e) {
+        errEl.textContent = "ভুল আইডি বা পাসওয়ার্ড";
+        errEl.classList.remove("hidden");
+      }
+    };
+
+    window.logoutUser = async () => {
+      if (!confirm("লগআউট করবেন?")) return;
+      await signOut(auth);
+      location.reload();
+    };
+
+    function hideApp() {
+      const h = document.querySelector("header"); if (h) h.style.display = "none";
+      const m = document.querySelector("main"); if (m) m.style.display = "none";
+      const b = document.getElementById("floatingOrderBar"); if (b) b.style.display = "none";
+      const login = document.getElementById("loginScreen"); if (login) login.classList.remove("hidden");
+    }
+    function showApp() {
+      const h = document.querySelector("header"); if (h) h.style.display = "";
+      const m = document.querySelector("main"); if (m) m.style.display = "";
+      const login = document.getElementById("loginScreen"); if (login) login.classList.add("hidden");
+    }
+
+    function updateCurrentUserDisplay() {
+      const el = document.getElementById("currentUserLabel");
+      if (el && currentUser) el.textContent = `👤 ${currentUser.email}${isAdmin() ? " (মালিক)" : ""}`;
+    }
+
+    function setupAuthListener() {
+      onAuthStateChanged(auth, (user) => {
+        if (user) {
+          currentUser = { uid: user.uid, email: (user.email || "").toLowerCase() };
+          showApp();
+          updateCurrentUserDisplay();
+          // সবাই সব অর্ডার লোড করবে (Rules-এ read allowed), UI-তে ফিল্টার হবে
+          renderSavedOrders();
+          updateOrderTotalsDashboard();
+        } else {
+          currentUser = null;
+          hideApp();
+        }
+      });
+    }
+
+    // Enter কী দিয়ে লগইন
+    document.addEventListener("DOMContentLoaded", () => {
+      const passEl = document.getElementById("loginPassword");
+      if (passEl) passEl.addEventListener("keydown", (e) => { if (e.key === "Enter") window.doLogin(); });
+      const userEl = document.getElementById("loginUserId");
+      if (userEl) userEl.addEventListener("keydown", (e) => { if (e.key === "Enter") document.getElementById("loginPassword").focus(); });
+    });
+
     function loadDeletedOrderIds() {
       try { const raw = JSON.parse(localStorage.getItem(DELETED_ORDERS_KEY) || "[]"); deletedOrderIds = new Set(Array.isArray(raw) ? raw.map(String) : []); } catch { deletedOrderIds = new Set(); }
     }
@@ -816,7 +915,7 @@
       reader.readAsDataURL(file); e.target.value = "";
     };
 
-    // ===== PIN management (Unlock + Change + Cloud sync) =====
+    // ===== PIN management =====
     window.openPinModal = () => {
       document.getElementById("pinUnlockInput").value = "";
       document.getElementById("pinNewInput").value = "";
@@ -860,9 +959,7 @@
       if (n1 !== n2) { showToast("দুটি পিন মিলছে না"); return; }
       currentOwnerPin = n1;
       localStorage.setItem(OWNER_PIN_KEY, n1);
-      try {
-        await setDoc(cloudDocRef, { ownerPin: n1, updatedAt: new Date().toISOString() }, { merge: true });
-      } catch {}
+      try { await setDoc(cloudDocRef, { ownerPin: n1, updatedAt: new Date().toISOString() }, { merge: true }); } catch {}
       document.getElementById("pinNewInput").value = "";
       document.getElementById("pinConfirmInput").value = "";
       showToast("নতুন পিন সেভ হয়েছে!");
@@ -877,9 +974,6 @@
       showToast("পিন লক করা হয়েছে");
     };
 
-    // মডাল থেকে পিন আনলক করলে আগের toggleOwnerMode-এর কাজ করবে
-    // পুরনো ফাংশন আর দরকার নেই, তবে হার্ডকোড বাটন কোনো জায়গায় থাকলে安全工作
-
     function updateOrderTotalsDashboard() {
       const now = new Date();
       const todayKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
@@ -887,6 +981,10 @@
       let todaySum = 0, monthSum = 0;
       for (const o of savedOrders) {
         if (deletedOrderIds.has(String(o.id))) continue;
+        if (!isAdmin()) {
+          const ownerEmail = (o.userEmail || "").toLowerCase();
+          if (!currentUser || ownerEmail !== currentUser.email) continue;
+        }
         const iso = o.createdAt || ""; const val = Number(o.totalTp) || 0;
         if (iso.startsWith(todayKey)) todaySum += val;
         if (iso.startsWith(monthKey)) monthSum += val;
@@ -1072,8 +1170,6 @@
       if (typeof lucide !== "undefined") lucide.createIcons();
     }
 
-    // পুরনো toggleOwnerMode বাদ — এখন openPinModal ব্যবহার হবে
-    // তবু কোনো জায়গায় কল হলে যেন ভেঙে না পড়ে:
     window.toggleOwnerMode = () => window.openPinModal();
 
     function setSyncStatus(text, isError = false) { const el = document.getElementById("syncStatus"); if (!el) return; el.textContent = text; el.className = isError ? "text-[11px] text-rose-400 font-medium" : "text-[11px] text-emerald-400 font-medium"; }
@@ -1319,7 +1415,6 @@
       showToast("দোকান যুক্ত হয়েছে!");
     };
 
-    // ===== দোকান এডিট / ডিলিট =====
     window.openEditShopModal = (idx = -1) => {
       let targetIdx = idx;
       if (targetIdx < 0) {
@@ -1574,30 +1669,25 @@
     };
     window.closeShareOptions = () => document.getElementById("shareOptionsModal").classList.add("hidden");
 
-    // ===== নতুন টেক্সট মেমো ফরম্যাট =====
     function buildMemoText() {
       const shopName = document.getElementById("orderShopName").value.trim() || "নামহীন দোকান";
       const phone = document.getElementById("orderShopPhone").value.trim();
       const lines = [];
-
       lines.push("PRAN Products - অর্ডার মেমো");
       lines.push("━━━━━━━━━━━━━━━━━━");
       lines.push(`দোকান: ${shopName}`);
       if (phone) lines.push(`মোবাইল: ${phone}`);
       lines.push("━━━━━━━━━━━━━━━━━━");
       lines.push("");
-
       orderCart.forEach((it) => {
         const { totalUnits } = calcItemTpTotal(it);
         lines.push(`${it.name} → ${totalUnits} পিস`);
       });
-
       lines.push("");
       lines.push("━━━━━━━━━━━━━━━━━━");
       const totalTpSum = orderCart.reduce((acc, it) => acc + calcItemTpTotal(it).totalTp, 0);
       lines.push(`মোট আইটেম: ${orderCart.length} টি`);
       lines.push(`মোট TP: ${formatMoney(totalTpSum)}`);
-
       return lines.join("\n");
     }
 
@@ -1669,7 +1759,8 @@
 
     window.saveCurrentOrderToHistory = async () => {
       if (!orderCart.length) { showToast("অর্ডার খালি"); return; }
-      const now = new Date(); const orderId = `ord_${now.getTime()}`;
+      if (!currentUser) { showToast("আগে লগইন করুন"); return; }
+      const now = new Date(); const orderId = `ord_${now.getTime()}_${currentUser.uid.slice(0,6)}`;
       const totalTp = orderCart.reduce((acc, it) => acc + calcItemTpTotal(it).totalTp, 0);
       const record = {
         id: orderId,
@@ -1679,7 +1770,9 @@
         dateLabel: now.toLocaleString("bn-BD"),
         createdAt: now.toISOString(),
         totalTp,
-        items: orderCart.map(x => ({ ...x }))
+        items: orderCart.map(x => ({ ...x })),
+        userEmail: currentUser.email,
+        userName: currentUser.email.split("@")[0]
       };
       deletedOrderIds.delete(String(orderId)); saveDeletedOrderIds();
       savedOrders.unshift(record); localStorage.setItem(SAVED_ORDERS_KEY, JSON.stringify(savedOrders));
@@ -1718,15 +1811,40 @@
     };
 
     function renderSavedOrders() {
-      const visibleOrders = savedOrders.filter(o => !deletedOrderIds.has(String(o.id)));
+      const visibleOrders = savedOrders.filter(o => {
+        if (deletedOrderIds.has(String(o.id))) return false;
+        if (isAdmin()) return true;
+        const ownerEmail = (o.userEmail || "").toLowerCase();
+        return ownerEmail && currentUser && ownerEmail === currentUser.email;
+      });
+
       document.getElementById("savedOrdersCount").textContent = visibleOrders.length;
       document.getElementById("drawerSavedCount").textContent = visibleOrders.length;
       updateOrderTotalsDashboard();
+
       const listEl = document.getElementById("savedOrdersList");
       const emptyEl = document.getElementById("savedOrdersEmpty");
       if (!visibleOrders.length) { listEl.innerHTML = ""; emptyEl.classList.remove("hidden"); return; }
       emptyEl.classList.add("hidden");
-      listEl.innerHTML = visibleOrders.map(o => `<div class="bg-white border border-slate-200 rounded-xl p-3 space-y-2"><div class="flex items-start justify-between gap-2"><div class="min-w-0"><div class="text-sm font-bold text-slate-900 truncate">${escapeHtml(o.shop)}</div><div class="text-[11px] text-slate-500">${o.phone ? `${escapeHtml(o.phone)} • ` : ""}${escapeHtml(o.dateLabel || "")}</div></div><span class="text-xs font-extrabold text-red-600">${formatMoney(o.totalTp)}</span></div><div class="flex gap-2"><button onclick="loadSavedOrderToCart('${escapeHtml(o.id)}')" class="flex-1 py-1.5 bg-slate-900 text-white rounded-lg text-xs font-semibold">মেমোতে খুলুন</button><button onclick="deleteSavedOrder('${escapeHtml(o.id)}')" class="px-3 py-1.5 bg-rose-50 text-rose-700 rounded-lg text-xs font-semibold">মুছুন</button></div></div>`).join("");
+
+      listEl.innerHTML = visibleOrders.map(o => {
+        const who = o.userName || (o.userEmail ? o.userEmail.split("@")[0] : "অজানা");
+        const canDelete = isAdmin() || (o.userEmail && currentUser && o.userEmail.toLowerCase() === currentUser.email);
+        return `<div class="bg-white border border-slate-200 rounded-xl p-3 space-y-2">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-sm font-bold text-slate-900 truncate">${escapeHtml(o.shop)}</div>
+              <div class="text-[11px] text-slate-500">${o.phone ? `${escapeHtml(o.phone)} • ` : ""}${escapeHtml(o.dateLabel || "")}</div>
+              <div class="text-[11px] text-emerald-700 font-bold mt-0.5">👤 ${escapeHtml(who)}${isAdmin() && o.userEmail ? ` (${escapeHtml(o.userEmail)})` : ""}</div>
+            </div>
+            <span class="text-xs font-extrabold text-red-600">${formatMoney(o.totalTp)}</span>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="loadSavedOrderToCart('${escapeHtml(o.id)}')" class="flex-1 py-1.5 bg-slate-900 text-white rounded-lg text-xs font-semibold">মেমোতে খুলুন</button>
+            ${canDelete ? `<button onclick="deleteSavedOrder('${escapeHtml(o.id)}')" class="px-3 py-1.5 bg-rose-50 text-rose-700 rounded-lg text-xs font-semibold">মুছুন</button>` : ""}
+          </div>
+        </div>`;
+      }).join("");
     }
 
     function renderOrderUI() {
@@ -1788,6 +1906,7 @@
     window.closeOrderDrawer = () => document.getElementById("orderDrawer").classList.add("hidden");
 
     function init() {
+      setupAuthListener();
       loadDeletedOrderIds();
       products = loadLocalProducts();
       loadOwnerPhoto(); loadSpecialRates(); loadCategories();
