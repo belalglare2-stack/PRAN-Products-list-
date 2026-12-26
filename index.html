@@ -848,10 +848,11 @@
       }
       try {
         await signInWithEmailAndPassword(auth, email, pass);
-      } catch (e) {
-        errEl.textContent = "ভুল আইডি বা পাসওয়ার্ড";
-        errEl.classList.remove("hidden");
-      }
+      } } catch (e) {
+  console.error("Login error code:", e.code, e.message);
+  errEl.textContent = "এরর: " + (e.code || "unknown");
+  errEl.classList.remove("hidden");
+}
     };
 
     window.logoutUser = async () => {
