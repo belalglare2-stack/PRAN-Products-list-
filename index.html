@@ -8,8 +8,7 @@
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/..."></script>
-<link rel="manifest" href="manifest.json" />
+  <link rel="manifest" href="manifest.json" />
   <style>
     .dash-card {
       width: 100%; max-width: 440px; border-radius: 20px; padding: 12px 14px; color: #f3fff6;
@@ -90,7 +89,8 @@
         </div>
       </section>
 
-      <div class="max-w-5xl mx-auto grid grid-cols-2 sm:grid-cols-4 gap-2">
+      <!-- Stats & Action Bar (Added Special Product Button) -->
+      <div class="max-w-5xl mx-auto grid grid-cols-2 sm:grid-cols-5 gap-2">
         <div class="bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 flex items-center justify-between">
           <span class="text-[11px] text-slate-400">মোট প্রোডাক্ট</span>
           <span id="totalBadge" class="text-sm font-bold text-emerald-400">(0)</span>
@@ -103,7 +103,11 @@
           <span class="text-[11px] text-slate-400">মাসিক অর্ডার</span>
           <span id="monthOrdersTotal" class="text-sm font-bold text-lime-300">৳0</span>
         </div>
-        <button type="button" onclick="openOrderDrawer('memo')" class="bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl px-3 py-2 text-xs font-bold flex items-center justify-center gap-1.5">
+        <button type="button" onclick="openSpecialProductModal()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 rounded-xl px-3 py-2 text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-sm transition">
+          <span>★ স্পেশাল প্রোডাক্ট</span>
+          <span class="bg-black/20 px-1.5 py-0.5 rounded-md">(<span id="specialProductsCountBadge">0</span>)</span>
+        </button>
+        <button type="button" onclick="openOrderDrawer('memo')" class="col-span-2 sm:col-span-1 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl px-3 py-2 text-xs font-bold flex items-center justify-center gap-1.5 transition">
           <span>মেমো</span><span class="bg-black/25 px-1.5 py-0.5 rounded-md">(<span id="orderCountBadge">0</span>)</span>
         </button>
       </div>
@@ -141,6 +145,70 @@
     <span>আইটেম: <strong id="barItemCount">0</strong></span>
     <span>মোট TP: <strong id="barTpTotal" class="text-red-400 font-extrabold">৳ 0.00</strong></span>
     <button type="button" onclick="openOrderDrawer('memo')" class="bg-emerald-600 hover:bg-emerald-500 px-3 py-1 rounded-full font-bold">মেমো দেখুন</button>
+  </div>
+
+  <!-- Special Product Manager Modal -->
+  <div id="specialProductModal" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white text-slate-900 w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl shadow-2xl border border-slate-200 overflow-hidden max-h-[90vh] flex flex-col">
+      <div class="px-5 py-4 bg-amber-500 text-slate-950 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-extrabold flex items-center gap-1.5"><span>★</span><span>স্পেশাল প্রোডাক্ট ও রেট ম্যানেজার</span></h3>
+          <p class="text-xs font-semibold text-slate-900/80">দোকান অনুযায়ী স্পেশাল প্রোডাক্ট যোগ ও এডিট করুন</p>
+        </div>
+        <button type="button" onclick="closeSpecialProductModal()" class="p-1.5 bg-black/10 hover:bg-black/20 rounded-full text-slate-950"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+
+      <div class="p-4 space-y-4 overflow-y-auto flex-1">
+        <!-- Shop Selection -->
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-bold text-slate-800">১. দোকান নির্বাচন করুন</label>
+            <button type="button" onclick="toggleQuickAddShopInSpecial()" class="text-xs font-bold text-emerald-700 hover:underline">➕ নতুন দোকান</button>
+          </div>
+          <select id="spModalShopSelect" onchange="onSpModalShopChange()" class="w-full px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold border-2 border-amber-400 bg-white text-slate-900 outline-none"></select>
+
+          <div id="spQuickAddShopBox" class="hidden pt-2 border-t border-slate-200 space-y-1.5">
+            <input id="spNewShopName" type="text" placeholder="নতুন দোকানের নাম" class="w-full px-2.5 py-2 border border-slate-300 rounded-lg text-xs bg-white" />
+            <div class="grid grid-cols-2 gap-1.5">
+              <input id="spNewShopPhone" type="text" placeholder="মোবাইল" class="w-full px-2.5 py-2 border border-slate-300 rounded-lg text-xs bg-white" />
+              <input id="spNewShopOrderMan" type="text" placeholder="অর্ডারম্যান" class="w-full px-2.5 py-2 border border-slate-300 rounded-lg text-xs bg-white" />
+            </div>
+            <button type="button" onclick="saveNewShopFromSpecial()" class="w-full py-2 bg-emerald-600 text-white rounded-lg text-xs font-bold">দোকান সেভ করুন</button>
+          </div>
+        </div>
+
+        <!-- Add Special Product Form -->
+        <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3 space-y-2.5">
+          <label class="block text-xs font-bold text-emerald-950">২. স্পেশাল প্রোডাক্ট ও রেট যোগ করুন</label>
+          <div class="relative">
+            <input id="spProductSearchInput" type="text" oninput="renderSpProductSearchDropdown()" placeholder="🔍 প্রোডাক্টের নাম বা কোড লিখুন..." class="w-full px-3 py-2.5 rounded-xl border border-emerald-300 bg-white text-xs sm:text-sm font-semibold outline-none focus:border-emerald-600" />
+            <div id="spProductDropdown" class="hidden mt-1 max-h-44 overflow-y-auto bg-white border border-slate-300 rounded-xl divide-y divide-slate-100 shadow-lg z-10"></div>
+          </div>
+
+          <div id="spSelectedProductPreview" class="hidden bg-white border border-emerald-300 rounded-lg px-3 py-2 flex items-center justify-between text-xs">
+            <div class="min-w-0 pr-2">
+              <div id="spSelectedProdName" class="font-bold text-slate-900 truncate"></div>
+              <div id="spSelectedProdBaseTp" class="text-[11px] text-slate-500"></div>
+            </div>
+            <button type="button" onclick="clearSpSelectedProduct()" class="text-rose-600 font-bold text-xs shrink-0">✕</button>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <input id="spModalRateInput" type="number" step="any" placeholder="স্পেশাল TP রেট (৳)" class="flex-1 px-3 py-2.5 border border-emerald-300 rounded-xl text-xs sm:text-sm font-bold bg-white outline-none focus:border-emerald-600" />
+            <button type="button" onclick="addSpecialProductEntry()" class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs sm:text-sm font-bold shrink-0">সেভ করুন</button>
+          </div>
+        </div>
+
+        <!-- List of Saved Special Products -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <span id="spListHeaderTitle" class="text-xs font-extrabold text-slate-800">সংরক্ষিত স্পেশাল প্রোডাক্ট তালিকা</span>
+            <span id="spListCountBadge" class="text-[11px] font-bold bg-amber-100 text-amber-900 px-2 py-0.5 rounded-full">0টি</span>
+          </div>
+          <div id="spSavedItemsList" class="space-y-2"></div>
+        </div>
+      </div>
+    </div>
   </div>
 
   <!-- Order Drawer -->
@@ -482,7 +550,7 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getFirestore, doc, setDoc, deleteDoc, collection, onSnapshot, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getFirestore, doc, setDoc, deleteDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyDbXlInxWf_vR6dE3sSJxNMQc9Q9znGF8E",
@@ -499,7 +567,6 @@
     const cloudDocRef = doc(db, "pran_products", "catalog");
     const ordersColRef = collection(db, "pran_orders");
 
-    // ===== সরাসরি ৫টি ইউজারের আইডি ও পাসওয়ার্ড =====
     const USER_ACCOUNTS = {
       "belal.glare2@gmail.com": { pass: "B63235255H", role: "owner" },
       "belal1@pran.com":        { pass: "40502",      role: "user"  },
@@ -536,7 +603,6 @@
       { name: "গ্রামীণ ইউনিভার্সিটি (মেট্রো সেন্টার স্টেশন)", phone: "01540-107770", orderMan: "শহিদুল ইসলাম" }
     ];
 
-    // ===== আপনার ২৫৫টি পুরনো প্রোডাক্ট এখানে বসবে =====
     const OLD_PRODUCTS = [
       { code: "45959", name: "Naples Spread Chocolate 300gm Jar", category: "Others", factor: 24, dp: 273.5, tp: 290, mrp: 350 },
       { code: "45756", name: "Naples Mayonnaise 970 ml", category: "Vinegar", factor: 12, dp: 391.5, tp: 415, mrp: 550 },
@@ -840,6 +906,7 @@
     let searchQuery = "";
     let selectedProductIndex = null;
     let memoSearchSelection = new Set();
+    let spModalSelectedProductIndex = null;
 
     // ===== AUTH SYSTEM =====
     function isAdmin() {
@@ -1048,8 +1115,21 @@
     window.unlockModalDp = () => { if (selectedProductIndex === null) return; const p = products[selectedProductIndex]; if (!p) return; if (isDpUnlocked(p)) { unlockedDpKeys.delete(getProductKey(p)); updateModalDpDisplay(p); renderProducts(); return; } if (promptDpPinForProduct(p)) { updateModalDpDisplay(p); window.updateCalculation(); } };
     function updateModalDpDisplay(p) { document.getElementById("modalDp").textContent = isDpUnlocked(p) ? formatVal(p.dp, true) : "🔒"; }
 
+    // ===== SPECIAL RATES & SPECIAL PRODUCT MANAGER =====
+    function updateSpecialProductsCountBadge() {
+      let total = 0;
+      Object.values(specialRates || {}).forEach(shopMap => {
+        if (shopMap && typeof shopMap === "object") {
+          total += Object.keys(shopMap).length;
+        }
+      });
+      const badge = document.getElementById("specialProductsCountBadge");
+      if (badge) badge.textContent = String(total);
+    }
+
     function loadSpecialRates() {
       try { const raw = localStorage.getItem(SPECIAL_RATES_KEY); specialRates = raw ? JSON.parse(raw) : {}; if (!specialRates || typeof specialRates !== "object") specialRates = {}; } catch { specialRates = {}; }
+      updateSpecialProductsCountBadge();
     }
     function getSpecialTp(shopName, productKey) {
       const cleanShop = String(shopName || "").trim();
@@ -1059,8 +1139,244 @@
     }
     async function saveSpecialRatesCloud() {
       localStorage.setItem(SPECIAL_RATES_KEY, JSON.stringify(specialRates));
+      updateSpecialProductsCountBadge();
       try { await setDoc(cloudDocRef, { specialRates, updatedAt: new Date().toISOString() }, { merge: true }); } catch {}
     }
+
+    window.openSpecialProductModal = () => {
+      spModalSelectedProductIndex = null;
+      document.getElementById("spProductSearchInput").value = "";
+      document.getElementById("spProductDropdown").classList.add("hidden");
+      document.getElementById("spSelectedProductPreview").classList.add("hidden");
+      document.getElementById("spModalRateInput").value = "";
+      populateSpModalShopSelect();
+      renderSpSavedItemsList();
+      document.getElementById("specialProductModal").classList.remove("hidden");
+      if (typeof lucide !== "undefined") lucide.createIcons();
+    };
+
+    window.closeSpecialProductModal = () => {
+      document.getElementById("specialProductModal").classList.add("hidden");
+    };
+
+    function populateSpModalShopSelect(preferredShop = "") {
+      const sel = document.getElementById("spModalShopSelect");
+      const names = new Set(shops.map(s => s.name).filter(Boolean));
+      const metaShop = document.getElementById("orderShopName")?.value.trim();
+      if (metaShop) names.add(metaShop);
+      Object.keys(specialRates).forEach(k => { if (k) names.add(k); });
+      const list = Array.from(names);
+      sel.innerHTML = `<option value="">-- সব দোকান (ফিল্টার / দোকান বেছে নিন) --</option>` + list.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join("");
+      const target = preferredShop || metaShop || "";
+      sel.value = (target && list.includes(target)) ? target : "";
+    }
+
+    window.onSpModalShopChange = () => {
+      renderSpSavedItemsList();
+    };
+
+    window.toggleQuickAddShopInSpecial = () => {
+      document.getElementById("spQuickAddShopBox").classList.toggle("hidden");
+    };
+
+    window.saveNewShopFromSpecial = () => {
+      const name = document.getElementById("spNewShopName").value.trim();
+      if (!name) { showToast("দোকানের নাম লিখুন"); return; }
+      const phone = document.getElementById("spNewShopPhone").value.trim();
+      const orderMan = document.getElementById("spNewShopOrderMan").value.trim();
+      shops.unshift({ name, phone, orderMan });
+      localStorage.setItem(SHOPS_KEY, JSON.stringify(shops));
+      document.getElementById("spNewShopName").value = "";
+      document.getElementById("spNewShopPhone").value = "";
+      document.getElementById("spNewShopOrderMan").value = "";
+      document.getElementById("spQuickAddShopBox").classList.add("hidden");
+      populateSpModalShopSelect(name);
+      renderShopSelect();
+      renderShopChips();
+      renderSpSavedItemsList();
+      showToast("নতুন দোকান যুক্ত হয়েছে!");
+    };
+
+    window.renderSpProductSearchDropdown = () => {
+      const inp = document.getElementById("spProductSearchInput");
+      const box = document.getElementById("spProductDropdown");
+      const q = (inp.value || "").trim().toLowerCase();
+      if (!q) {
+        box.classList.add("hidden");
+        box.innerHTML = "";
+        return;
+      }
+      const matches = products
+        .map((p, idx) => ({ p, idx }))
+        .filter(({ p }) => (p.name || "").toLowerCase().includes(q) || (p.code || "").toLowerCase().includes(q))
+        .slice(0, 20);
+
+      if (!matches.length) {
+        box.innerHTML = `<div class="px-3 py-2 text-xs text-slate-500">কোনো প্রোডাক্ট পাওয়া যায়নি</div>`;
+        box.classList.remove("hidden");
+        return;
+      }
+
+      box.innerHTML = matches.map(({ p, idx }) => `
+        <button type="button" onclick="selectProductForSpecial(${idx})" class="w-full text-left px-3 py-2 hover:bg-amber-50 flex items-center justify-between gap-2 text-xs">
+          <span class="font-bold text-slate-900 truncate">${p.code ? `#${escapeHtml(p.code)} ` : ""}${escapeHtml(p.name)}</span>
+          <span class="text-slate-500 shrink-0">TP: ৳${p.tp ?? "-"}</span>
+        </button>
+      `).join("");
+      box.classList.remove("hidden");
+    };
+
+    window.selectProductForSpecial = (idx) => {
+      const p = products[idx];
+      if (!p) return;
+      spModalSelectedProductIndex = idx;
+      document.getElementById("spProductDropdown").classList.add("hidden");
+      document.getElementById("spProductSearchInput").value = "";
+      document.getElementById("spSelectedProdName").textContent = `${p.code ? `#${p.code} ` : ""}${p.name}`;
+      document.getElementById("spSelectedProdBaseTp").textContent = `সাধারণ TP রেট: ৳${p.tp ?? "-"} | ফ্যাক্টর: ${p.factor ?? "-"}`;
+      document.getElementById("spSelectedProductPreview").classList.remove("hidden");
+
+      const shopName = document.getElementById("spModalShopSelect").value.trim();
+      const existingSp = getSpecialTp(shopName, getProductKey(p));
+      document.getElementById("spModalRateInput").value = existingSp !== null ? existingSp : "";
+      document.getElementById("spModalRateInput").focus();
+    };
+
+    window.clearSpSelectedProduct = () => {
+      spModalSelectedProductIndex = null;
+      document.getElementById("spSelectedProductPreview").classList.add("hidden");
+      document.getElementById("spModalRateInput").value = "";
+    };
+
+    window.addSpecialProductEntry = async () => {
+      const shopName = document.getElementById("spModalShopSelect").value.trim();
+      if (!shopName) { showToast("আগে একটি দোকান নির্বাচন করুন"); return; }
+      if (spModalSelectedProductIndex === null || !products[spModalSelectedProductIndex]) {
+        showToast("একটি প্রোডাক্ট নির্বাচন করুন");
+        return;
+      }
+      const rate = Number(document.getElementById("spModalRateInput").value.trim());
+      if (!Number.isFinite(rate) || rate <= 0) {
+        showToast("সঠিক স্পেশাল TP রেট লিখুন");
+        return;
+      }
+      const p = products[spModalSelectedProductIndex];
+      const key = getProductKey(p);
+      if (!specialRates[shopName]) specialRates[shopName] = {};
+      specialRates[shopName][key] = rate;
+
+      await saveSpecialRatesCloud();
+      repriceOrderCartForShop(shopName);
+      renderShopChips();
+      clearSpSelectedProduct();
+      renderSpSavedItemsList();
+      showToast(`"${p.name}" স্পেশাল প্রোডাক্ট হিসেবে সেভ হয়েছে!`);
+    };
+
+    window.removeSpecialProductEntry = async (encodedShop, encodedKey) => {
+      const shopName = decodeURIComponent(encodedShop);
+      const key = decodeURIComponent(encodedKey);
+      if (specialRates[shopName]) {
+        delete specialRates[shopName][key];
+        if (!Object.keys(specialRates[shopName]).length) delete specialRates[shopName];
+      }
+      await saveSpecialRatesCloud();
+      repriceOrderCartForShop(shopName);
+      renderShopChips();
+      renderSpSavedItemsList();
+      showToast("স্পেশাল প্রোডাক্ট মুছে ফেলা হয়েছে");
+    };
+
+    window.addSpecialProductToMemo = (encodedShop, encodedKey) => {
+      const shopName = decodeURIComponent(encodedShop);
+      const key = decodeURIComponent(encodedKey);
+      const p = products.find(item => getProductKey(item) === key);
+      if (!p) { showToast("প্রোডাক্টটি ক্যাটালগে পাওয়া যায়নি"); return; }
+
+      const shopObj = shops.find(s => s.name === shopName);
+      document.getElementById("orderShopName").value = shopName;
+      document.getElementById("orderShopPhone").value = shopObj?.phone || "";
+      document.getElementById("orderManName").value = shopObj?.orderMan || "";
+      window.saveOrderMeta();
+
+      const sp = getSpecialTp(shopName, key);
+      const effectiveTp = sp !== null ? sp : (p.tp ?? 0);
+      const existing = orderCart.find(x => x.key === key && (x.shopName || "") === shopName);
+
+      if (existing) {
+        existing.loose = (Number(existing.loose) || 0) + 1;
+        existing.tp = effectiveTp;
+        existing.isSpecial = sp !== null;
+      } else {
+        orderCart.push({
+          key, code: p.code || "", name: p.name, factor: p.factor ?? null,
+          tp: effectiveTp, baseTp: p.tp ?? 0, isSpecial: sp !== null,
+          shopName, carton: 0, loose: 1
+        });
+      }
+      saveOrderCart();
+      renderShopSelect();
+      renderShopChips();
+      showToast(`"${p.name}" (৳${effectiveTp}) মেমোতে যোগ হয়েছে!`);
+    };
+
+    function renderSpSavedItemsList() {
+      const listEl = document.getElementById("spSavedItemsList");
+      const countBadge = document.getElementById("spListCountBadge");
+      const titleEl = document.getElementById("spListHeaderTitle");
+      const selectedShop = document.getElementById("spModalShopSelect").value.trim();
+
+      const entries = [];
+      const targetShops = selectedShop ? [selectedShop] : Object.keys(specialRates);
+
+      targetShops.forEach(shop => {
+        const map = specialRates[shop];
+        if (!map || typeof map !== "object") return;
+        Object.entries(map).forEach(([key, rate]) => {
+          const prod = products.find(p => getProductKey(p) === key);
+          const fallbackName = key.split("::")[1] || key;
+          const fallbackCode = key.split("::")[0] || "";
+          entries.push({
+            shop,
+            key,
+            code: prod ? prod.code : fallbackCode,
+            name: prod ? prod.name : fallbackName,
+            baseTp: prod ? prod.tp : null,
+            specialTp: rate
+          });
+        });
+      });
+
+      titleEl.textContent = selectedShop ? `${selectedShop}-এর স্পেশাল প্রোডাক্ট` : "সকল দোকানের স্পেশাল প্রোডাক্ট";
+      countBadge.textContent = `${entries.length}টি`;
+
+      if (!entries.length) {
+        listEl.innerHTML = `<div class="text-center py-6 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-500">কোনো স্পেশাল প্রোডাক্ট যোগ করা হয়নি।</div>`;
+        return;
+      }
+
+      listEl.innerHTML = entries.map(item => {
+        const encShop = encodeURIComponent(item.shop);
+        const encKey = encodeURIComponent(item.key);
+        return `
+          <div class="bg-white border border-slate-200 rounded-xl p-2.5 flex items-center justify-between gap-2 shadow-2xs">
+            <div class="min-w-0 flex-1">
+              ${!selectedShop ? `<div class="text-[10px] font-bold text-emerald-700 truncate">🏪 ${escapeHtml(item.shop)}</div>` : ""}
+              <div class="text-xs font-bold text-slate-900 truncate">${item.code ? `#${escapeHtml(item.code)} ` : ""}${escapeHtml(item.name)}</div>
+              <div class="text-[11px] text-slate-500 mt-0.5">
+                সাধারণ TP: <span class="line-through">৳${item.baseTp ?? "-"}</span> →
+                <span class="font-extrabold text-red-600">স্পেশাল TP: ৳${item.specialTp} ★</span>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" onclick="addSpecialProductToMemo('${encShop}', '${encKey}')" title="মেমোতে যোগ করুন" class="px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-[11px] font-bold">+ মেমো</button>
+              <button type="button" onclick="removeSpecialProductEntry('${encShop}', '${encKey}')" title="মুছুন" class="px-2 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-lg text-[11px] font-bold">✕</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
     function getActiveShopForCalc() { return document.getElementById("calcShopSelect")?.value || document.getElementById("orderShopName")?.value.trim() || ""; }
 
     function populateCalcShopSelect(preferredShop = "") {
@@ -1265,7 +1581,7 @@
         }
         if (Array.isArray(data.deletedCategories)) { deletedCategories = new Set(data.deletedCategories.map(x => String(x).trim().toLowerCase())); localStorage.setItem(DELETED_CATEGORIES_KEY, JSON.stringify(Array.from(deletedCategories))); changed = true; }
         if (Array.isArray(data.categories)) { localStorage.setItem(CATEGORIES_KEY, JSON.stringify(data.categories)); changed = true; }
-        if (data.specialRates && typeof data.specialRates === "object") { specialRates = data.specialRates; localStorage.setItem(SPECIAL_RATES_KEY, JSON.stringify(specialRates)); changed = true; }
+        if (data.specialRates && typeof data.specialRates === "object") { specialRates = data.specialRates; localStorage.setItem(SPECIAL_RATES_KEY, JSON.stringify(specialRates)); updateSpecialProductsCountBadge(); changed = true; }
         if (changed) { loadCategories(); populateCategorySelect(); renderCategoryTabs(); renderProducts(); renderShopChips(); setSyncStatus("লাইভ"); }
       }, () => setSyncStatus("অফলাইন", true));
 
@@ -2076,7 +2392,7 @@
     window.copyProductInfo = () => { if (selectedProductIndex === null) return; const p = products[selectedProductIndex]; navigator.clipboard?.writeText(`${p.name} | TP: ${formatVal(p.tp)} | MRP: ${formatVal(p.mrp)}`).catch(() => {}); showToast("কপি করা হয়েছে!"); };
 
     window.openAddModal = () => { if (!isOwner) { showToast("পিন ছাড়া নতুন প্রোডাক্ট যোগ করা যাবে না"); return; } populateCategorySelect(); document.getElementById("editModalTitle").textContent = "নতুন প্রোডাক্ট যোগ করুন"; document.getElementById("editIndex").value = "-1"; document.getElementById("deleteProdBtn").classList.add("hidden"); document.getElementById("editModal").classList.remove("hidden"); };
-    window.openEditFromCalc = () => { if (!isOwner) return; const p = products[selectedProductIndex]; populateCategorySelect(); window.closeCalcModal(); document.getElementById("editModalTitle").textContent = "প্রোডাক্ট রেট এডিট করুন"; document.getElementById("editIndex").value = selectedProductIndex; document.getElementById("fieldCode").value = p.code || ""; document.getElementById("fieldCategory").value = p.category || "Others"; document.getElementById("fieldName").value = p.name || ""; document.getElementById("fieldFactor").value = p.factor ?? ""; document.getElementById("fieldDp").value = p.dp ?? ""; document.getElementById("fieldTp").value = p.tp ?? ""; document.getElementById("fieldMrp").value = p.mrp ?? ""; document.getElementById("deleteProdBtn").classList.remove("hidden"); document.getElementById("editModal").classList.remove("hidden"); };
+    window.openEditFromCalc = () => { if (!isOwner) return; const p = products[selectedProductIndex]; populateCategorySelect(); window.closeCalcModal(); document.getElementById("editModalTitle").textContent = "প্রোডাক্ট রেট এডিট করুন"; document.getElementById("editIndex").value = selectedProductIndex; document.getElementById("fieldCode").value = p.code || ""; document.getElementById("fieldCategory").value = p.category || "Others"; document.getElementById("fieldName").value = p.name || ""; document.getElementById("fieldFactor").value = p.factor ?? ""; document.getElementById("fieldDp").value = p.dp ?? ""; document.getElementById("fieldTp").value = p.tp ?? ""; document.getElementById("fieldMrp").value = p.mrp ?? ""; document.getElementById("deleteProdBtn").classList.remove("hidden"); document.getElementById("editModal").classList.add("hidden"); };
     window.closeEditModal = () => document.getElementById("editModal").classList.add("hidden");
     window.saveProduct = async (e) => { e.preventDefault(); if (!isOwner) return; const idx = parseInt(document.getElementById("editIndex").value, 10); const updatedObj = sanitizeProduct({ code: document.getElementById("fieldCode").value, category: document.getElementById("fieldCategory").value, name: document.getElementById("fieldName").value, factor: document.getElementById("fieldFactor").value, dp: document.getElementById("fieldDp").value, tp: document.getElementById("fieldTp").value, mrp: document.getElementById("fieldMrp").value }); const next = [...products]; if (idx >= 0 && idx < next.length) next[idx] = updatedObj; else next.unshift(updatedObj); window.closeEditModal(); await persistProducts(next, "সেভ হয়েছে!"); };
     window.deleteCurrentProduct = async () => { if (!isOwner) return; const idx = parseInt(document.getElementById("editIndex").value, 10); if (idx >= 0) { const next = products.filter((_, i) => i !== idx); window.closeEditModal(); await persistProducts(next, "মুছে ফেলা হয়েছে"); } };
