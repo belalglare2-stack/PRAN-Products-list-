@@ -89,7 +89,7 @@
         </div>
       </section>
 
-      <!-- Stats & Action Bar -->
+      <!-- Stats & Actions -->
       <div class="max-w-5xl mx-auto grid grid-cols-2 sm:grid-cols-5 gap-2">
         <div class="bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 flex items-center justify-between">
           <span class="text-[11px] text-slate-400">মোট প্রোডাক্ট</span>
@@ -112,6 +112,7 @@
         </button>
       </div>
 
+      <!-- Search -->
       <div class="max-w-5xl mx-auto flex items-center gap-2">
         <div class="relative flex-1">
           <input id="searchInput" type="text" placeholder="🔍 কোড, নাম বা গ্রুপ দিয়ে খুঁজুন..." class="w-full bg-amber-300 text-slate-950 placeholder-slate-900 font-extrabold rounded-xl pl-3.5 pr-9 py-2.5 text-sm outline-none border-2 border-amber-500 focus:ring-4 focus:ring-amber-400/40" />
@@ -122,6 +123,7 @@
     </div>
   </header>
 
+  <!-- Main -->
   <main class="max-w-5xl mx-auto px-3 pt-3.5 space-y-3">
     <div class="flex items-center gap-2">
       <div id="categoryTabs" class="flex-1 flex items-center gap-2 overflow-x-auto pb-1"></div>
@@ -141,13 +143,14 @@
     </div>
   </main>
 
+  <!-- Floating Order Bar -->
   <div id="floatingOrderBar" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-40 bg-slate-900 text-white px-4 py-2.5 rounded-full shadow-2xl border border-emerald-500/50 flex items-center gap-4 text-xs sm:text-sm">
     <span>আইটেম: <strong id="barItemCount">0</strong></span>
     <span>মোট TP: <strong id="barTpTotal" class="text-red-400 font-extrabold">৳ 0.00</strong></span>
     <button type="button" onclick="openOrderDrawer('memo')" class="bg-emerald-600 hover:bg-emerald-500 px-3 py-1 rounded-full font-bold">মেমো দেখুন</button>
   </div>
 
-  <!-- Window 1: Special Products List Modal (Searchable, Normal List) -->
+  <!-- Window 1: Special Products Catalog Modal (Normal list + Search/Filter) -->
   <div id="specialProductModal" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-slate-950 text-slate-100 w-full sm:max-w-3xl rounded-t-3xl sm:rounded-2xl shadow-2xl border border-amber-500/50 overflow-hidden max-h-[90vh] flex flex-col">
       <div class="px-4 py-3.5 bg-amber-500 text-slate-950 flex items-center justify-between gap-2">
@@ -167,7 +170,7 @@
       <div class="p-3.5 border-b border-slate-800 bg-slate-900/80 flex flex-col sm:flex-row gap-2">
         <div class="relative flex-1">
           <input id="spListSearchInput" type="text" oninput="renderSpecialProductsCatalog()" placeholder="🔍 স্পেশাল প্রোডাক্টের নাম বা কোড লিখে খুঁজুন..." class="w-full bg-amber-300 text-slate-950 placeholder-slate-900 font-extrabold rounded-xl pl-3.5 pr-8 py-2 text-xs sm:text-sm outline-none border-2 border-amber-500" />
-          <button type="button" onclick="clearSpecialListSearch()" class="hidden id_clear_sp absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-900 text-xs font-extrabold">✕</button>
+          <button id="clearSpSearchBtn" type="button" onclick="clearSpecialListSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-900 text-xs font-extrabold">✕</button>
         </div>
         <select id="spListShopFilter" onchange="renderSpecialProductsCatalog()" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-slate-200 text-xs font-bold outline-none">
           <option value="">সব দোকান</option>
@@ -239,7 +242,7 @@
     </div>
   </div>
 
-  <!-- Order Drawer (same structure as before) -->
+  <!-- Order Drawer -->
   <div id="orderDrawer" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-xs flex">
     <div class="bg-slate-50 text-slate-900 w-full max-w-none h-full flex flex-col">
       <div class="px-4 py-3 bg-slate-900 text-white flex items-center justify-between gap-3 border-b border-slate-800">
@@ -335,7 +338,7 @@
     </div>
   </div>
 
-  <!-- Keep your existing modals (pinModal, categoryModal, calcModal, editModal, editShopModal, backupModal, shareOptionsModal, resetModal, toast) unchanged below -->
+  <!-- PIN Modal -->
   <div id="pinModal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white text-slate-900 w-full sm:max-w-sm rounded-t-3xl sm:rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
@@ -358,6 +361,7 @@
     </div>
   </div>
 
+  <!-- Category Modal -->
   <div id="categoryModal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white text-slate-900 w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl shadow-2xl border border-slate-200 overflow-hidden max-h-[85vh] flex flex-col">
       <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
@@ -374,6 +378,7 @@
     </div>
   </div>
 
+  <!-- Calc Modal -->
   <div id="calcModal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white text-slate-900 w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
       <div class="px-5 py-3.5 bg-emerald-800 text-white flex items-center justify-between">
@@ -415,6 +420,7 @@
     </div>
   </div>
 
+  <!-- Edit/Add Product Modal -->
   <div id="editModal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white text-slate-900 w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between"><h3 id="editModalTitle" class="text-base font-bold text-slate-900">প্রোডাক্ট</h3><button type="button" onclick="closeEditModal()" class="p-1.5 text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button></div>
@@ -440,6 +446,7 @@
     </div>
   </div>
 
+  <!-- Edit Shop Modal -->
   <div id="editShopModal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white text-slate-900 w-full sm:max-w-sm rounded-t-3xl sm:rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between"><div><h3 class="text-base font-bold text-slate-900">দোকান এডিট করুন</h3><p class="text-xs text-slate-500">নাম, মোবাইল ও অর্ডারম্যান পরিবর্তন করুন</p></div><button type="button" onclick="closeEditShopModal()" class="p-1.5 text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button></div>
@@ -457,6 +464,7 @@
     </div>
   </div>
 
+  <!-- Backup Modal -->
   <div id="backupModal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white text-slate-900 w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between"><div><h3 class="text-base font-bold text-slate-900">JSON, CSV &amp; Excel ব্যাকআপ / রিস্টোর</h3><p class="text-xs text-slate-500">ডাউনলোড সবার জন্য, ইমপোর্ট শুধু মালিকের জন্য</p></div><button type="button" onclick="closeBackupModal()" class="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg"><i data-lucide="x" class="w-5 h-5"></i></button></div>
@@ -479,6 +487,7 @@
     </div>
   </div>
 
+  <!-- Share Options Modal -->
   <div id="shareOptionsModal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white text-slate-900 w-full sm:max-w-sm rounded-t-3xl sm:rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between"><div><h3 class="text-base font-bold text-slate-900">শেয়ার অপশন</h3><p class="text-xs text-slate-500">কীভাবে মেমো শেয়ার করবেন?</p></div><button type="button" onclick="closeShareOptions()" class="p-1.5 text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button></div>
@@ -489,6 +498,7 @@
     </div>
   </div>
 
+  <!-- Reset Modal -->
   <div id="resetModal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white text-slate-900 w-full max-w-sm rounded-2xl shadow-2xl border border-slate-200 p-5 text-center">
       <div class="w-12 h-12 bg-red-100 text-red-600 rounded-full flex items-center justify-center mx-auto mb-3"><i data-lucide="alert-triangle" class="w-6 h-6"></i></div>
@@ -500,6 +510,7 @@
     </div>
   </div>
 
+  <!-- Toast -->
   <div id="toast" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 hidden bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2">
     <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
     <span id="toastMsg">সফলভাবে সম্পন্ন হয়েছে</span>
@@ -549,12 +560,6 @@
       { name: "লাজ ফার্মা (১২/১৩/২৪ মোড়)", phone: "", orderMan: "" }
     ];
 
-    const NEW_PRODUCTS = [
-      { code: "32731", name: "Full Cream Milk Powder 1000gm", category: "Milk-Powder", factor: 12, dp: 851.15, tp: 893.7, mrp: 950 },
-      { code: "32744", name: "Premium Ghee 100gm", category: "Ghee", factor: 36, dp: 166, tp: 176, mrp: 205 }
-    ];
-    const INITIAL_PRODUCTS = [...NEW_PRODUCTS];
-
     const DEFAULT_CATEGORIES = ["All", "Beverages", "Sauce", "Jam/Jelly", "Pran Pickle", "Biscuits", "Others", "Noodles", "Rice", "Milk-Powder", "Ghee"];
     const CATEGORIES_KEY = "pran_categories_v1";
     const DELETED_CATEGORIES_KEY = "pran_deleted_categories_v1";
@@ -565,7 +570,6 @@
     const SHOPS_KEY = "pran_shops_list_v1";
     const SAVED_ORDERS_KEY = "pran_saved_orders_v1";
     const DELETED_ORDERS_KEY = "pran_deleted_orders_v1";
-    const MIGRATION_FLAG = "pran_migrated_v5";
 
     let categories = [...DEFAULT_CATEGORIES];
     let deletedCategories = new Set();
@@ -580,16 +584,156 @@
     let selectedProductIndex = null;
     let memoSearchSelection = new Set();
     let spModalSelectedProductIndex = null;
+    let activeOrderTab = "memo";
 
-    function isAdmin() { return currentUser && currentUser.role === "owner"; }
-    function escapeHtml(str) { return String(str ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;"); }
-    function parseNumOrNull(val) { if (val === "" || val === null || val === undefined) return null; const n = Number(String(val).trim()); return Number.isFinite(n) ? n : null; }
-    function sanitizeProduct(item) { return { code: String(item?.code ?? "").trim(), name: String(item?.name ?? "").trim(), category: String(item?.category ?? "").trim() || "Others", factor: parseNumOrNull(item?.factor), dp: parseNumOrNull(item?.dp), tp: parseNumOrNull(item?.tp), mrp: parseNumOrNull(item?.mrp) }; }
-    function formatMoney(num) { return `৳ ${(Number(num) || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`; }
-    function formatVal(val, isCurrency = false) { if (val === null || val === undefined || val === "" || Number.isNaN(Number(val))) return "-"; const num = Number(val); const f = Number.isInteger(num) ? num.toString() : num.toFixed(2).replace(/\.?0+$/, ""); return isCurrency ? `৳${f}` : f; }
-    function getProductKey(p) { return `${(p.code || "").trim()}::${(p.name || "").trim()}`.toLowerCase(); }
+    const isAdmin = () => currentUser && currentUser.role === "owner";
+    const escapeHtml = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+    const parseNumOrNull = (v) => { if (v === "" || v === null || v === undefined) return null; const n = Number(String(v).trim()); return Number.isFinite(n) ? n : null; };
+    const sanitizeProduct = (item) => ({ code: String(item?.code ?? "").trim(), name: String(item?.name ?? "").trim(), category: String(item?.category ?? "").trim() || "Others", factor: parseNumOrNull(item?.factor), dp: parseNumOrNull(item?.dp), tp: parseNumOrNull(item?.tp), mrp: parseNumOrNull(item?.mrp) });
+    const formatMoney = (n) => `৳ ${(Number(n) || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    const formatVal = (v, isCurrency = false) => { if (v === null || v === undefined || v === "" || Number.isNaN(Number(v))) return "-"; const num = Number(v); const f = Number.isInteger(num) ? num.toString() : num.toFixed(2).replace(/\.?0+$/, ""); return isCurrency ? `৳${f}` : f; };
+    const getProductKey = (p) => `${(p.code || "").trim()}::${(p.name || "").trim()}`.toLowerCase();
 
-    // ===== Special Products Entries Helper =====
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      document.getElementById("toastMsg").textContent = msg;
+      t.classList.remove("hidden");
+      clearTimeout(window._tt);
+      window._tt = setTimeout(() => t.classList.add("hidden"), 2500);
+    }
+
+    function setSyncStatus(text, isErr = false) {
+      const el = document.getElementById("syncStatus");
+      if (!el) return;
+      el.textContent = text;
+      el.className = `text-[11px] ${isErr ? "text-rose-400" : "text-emerald-400"}`;
+    }
+
+    // ===== Auth & Owner UI =====
+    function applyUserUI() {
+      const lbl = document.getElementById("currentUserLabel");
+      const resetBtn = document.getElementById("resetDataBtn");
+      const catBtn = document.getElementById("manageCatBtn");
+      const ownerBtnText = document.getElementById("ownerBtnText");
+      const photoBtnLabel = document.getElementById("photoBtnLabel");
+      const importBox = document.getElementById("importBox");
+      const importLockedNotice = document.getElementById("importLockedNotice");
+      if (!currentUser) {
+        document.getElementById("loginScreen").classList.remove("hidden");
+        return;
+      }
+      document.getElementById("loginScreen").classList.add("hidden");
+      lbl.textContent = `👤 ${currentUser.email}${isAdmin() ? " (মালিক)" : ""}`;
+      if (resetBtn) resetBtn.classList.toggle("hidden", !isAdmin());
+      if (catBtn) catBtn.classList.toggle("hidden", !isAdmin());
+      if (ownerBtnText) ownerBtnText.textContent = isOwner ? "আনলকড" : "পিন";
+      if (photoBtnLabel) photoBtnLabel.textContent = isOwner ? "ছবি বদলান" : "ছবি 🔒";
+      if (importBox) importBox.classList.toggle("hidden", !isAdmin());
+      if (importLockedNotice) importLockedNotice.classList.toggle("hidden", isAdmin());
+      renderProducts();
+    }
+
+    window.doLogin = () => {
+      const email = (document.getElementById("loginUserId").value || "").trim().toLowerCase();
+      const pass = (document.getElementById("loginPassword").value || "").trim();
+      const acc = USER_ACCOUNTS[email];
+      if (!acc || acc.pass !== pass) {
+        const e = document.getElementById("loginError");
+        e.textContent = "ভুল আইডি বা পাসওয়ার্ড!";
+        e.classList.remove("hidden");
+        return;
+      }
+      currentUser = { email, userName: email.split("@")[0], role: acc.role };
+      localStorage.setItem(LOCAL_USER_KEY, JSON.stringify(currentUser));
+      isOwner = acc.role === "owner";
+      sessionStorage.setItem(OWNER_SESSION_KEY, isOwner ? "1" : "0");
+      applyUserUI();
+      showToast("লগইন সফল হয়েছে!");
+    };
+    window.logoutUser = () => { localStorage.removeItem(LOCAL_USER_KEY); sessionStorage.removeItem(OWNER_SESSION_KEY); location.reload(); };
+
+    window.triggerOwnerPhotoUpload = () => {
+      if (!isOwner) { openPinModal(); showToast("ছবি বদলাতে মালিকের পিন দিন"); return; }
+      document.getElementById("ownerPhotoInput").click();
+    };
+    window.handleOwnerPhotoUpload = (e) => {
+      const file = e.target.files?.[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async () => {
+        const dataUrl = reader.result;
+        localStorage.setItem(OWNER_PHOTO_KEY, dataUrl);
+        document.getElementById("ownerAvatarImg").src = dataUrl;
+        try { await setDoc(cloudDocRef, { ownerPhoto: dataUrl }, { merge: true }); } catch {}
+        showToast("Owner ছবি আপডেট হয়েছে!");
+      };
+      reader.readAsDataURL(file);
+    };
+
+    window.openPinModal = () => {
+      document.getElementById("pinUnlockSection").classList.toggle("hidden", isOwner);
+      document.getElementById("pinChangeSection").classList.toggle("hidden", !isOwner);
+      document.getElementById("pinModalTitle").textContent = isOwner ? "🔓 মালিক আনলকড" : "🔒 পিন আনলক";
+      document.getElementById("pinModal").classList.remove("hidden");
+    };
+    window.closePinModal = () => document.getElementById("pinModal").classList.add("hidden");
+    window.submitUnlockPin = () => {
+      const val = (document.getElementById("pinUnlockInput").value || "").trim();
+      if (val !== currentOwnerPin) { showToast("ভুল পিন!"); return; }
+      isOwner = true;
+      sessionStorage.setItem(OWNER_SESSION_KEY, "1");
+      document.getElementById("pinUnlockInput").value = "";
+      applyUserUI();
+      openPinModal();
+      showToast("মালিক মোড আনলক হয়েছে!");
+    };
+    window.saveNewPin = () => {
+      const n1 = (document.getElementById("pinNewInput").value || "").trim();
+      const n2 = (document.getElementById("pinConfirmInput").value || "").trim();
+      if (!n1 || n1 !== n2) { showToast("নতুন পিন মিলছে না"); return; }
+      currentOwnerPin = n1;
+      localStorage.setItem(OWNER_PIN_KEY, n1);
+      document.getElementById("pinNewInput").value = "";
+      document.getElementById("pinConfirmInput").value = "";
+      showToast("পিন পরিবর্তন হয়েছে!");
+    };
+    window.lockOwnerFromModal = () => { isOwner = false; sessionStorage.setItem(OWNER_SESSION_KEY, "0"); unlockedDpKeys.clear(); applyUserUI(); closePinModal(); showToast("লক করা হয়েছে"); };
+
+    // ===== Local Storage Load =====
+    function loadLocalState() {
+      try {
+        for (const k of STORAGE_KEYS) {
+          const raw = localStorage.getItem(k);
+          if (raw) { const arr = JSON.parse(raw); if (Array.isArray(arr) && arr.length) { products = arr.map(sanitizeProduct); break; } }
+        }
+      } catch { products = []; }
+      try { const raw = localStorage.getItem(SHOPS_KEY); shops = raw ? JSON.parse(raw) : [...INITIAL_SHOPS]; if (!Array.isArray(shops) || !shops.length) shops = [...INITIAL_SHOPS]; } catch { shops = [...INITIAL_SHOPS]; }
+      try { const raw = localStorage.getItem(CATEGORIES_KEY); const saved = raw ? JSON.parse(raw) : []; categories = Array.from(new Set([...DEFAULT_CATEGORIES, ...(Array.isArray(saved) ? saved : [])])); } catch { categories = [...DEFAULT_CATEGORIES]; }
+      try { const raw = localStorage.getItem(DELETED_CATEGORIES_KEY); deletedCategories = new Set(raw ? JSON.parse(raw) : []); } catch { deletedCategories = new Set(); }
+      try { const raw = localStorage.getItem(SPECIAL_RATES_KEY); specialRates = raw ? JSON.parse(raw) : {}; } catch { specialRates = {}; }
+      try { const raw = localStorage.getItem(ORDER_KEY); orderCart = raw ? JSON.parse(raw) : []; } catch { orderCart = []; }
+      try { const raw = localStorage.getItem(SAVED_ORDERS_KEY); savedOrders = raw ? JSON.parse(raw) : []; } catch { savedOrders = []; }
+      try { const raw = localStorage.getItem(DELETED_ORDERS_KEY); deletedOrderIds = new Set(raw ? JSON.parse(raw) : []); } catch { deletedOrderIds = new Set(); }
+      const photo = localStorage.getItem(OWNER_PHOTO_KEY);
+      if (photo) document.getElementById("ownerAvatarImg").src = photo;
+      try {
+        const meta = JSON.parse(localStorage.getItem(ORDER_META_KEY) || "{}");
+        if (meta.shop) document.getElementById("orderShopName").value = meta.shop;
+        if (meta.phone) document.getElementById("orderShopPhone").value = meta.phone;
+        if (meta.orderMan) document.getElementById("orderManName").value = meta.orderMan;
+      } catch {}
+    }
+
+    async function saveCatalogCloud() {
+      localStorage.setItem(STORAGE_KEYS[0], JSON.stringify(products));
+      localStorage.setItem(CATEGORIES_KEY, JSON.stringify(categories));
+      localStorage.setItem(DELETED_CATEGORIES_KEY, JSON.stringify([...deletedCategories]));
+      try {
+        await setDoc(cloudDocRef, { products, categories, deletedCategories: [...deletedCategories], specialRates, updatedAt: new Date().toISOString() }, { merge: true });
+        setSyncStatus("ক্লাউড সিঙ্কড ✓");
+      } catch { setSyncStatus("অফলাইন (লোকাল)", true); }
+    }
+
+    // ===== Special Rates & 2 Separate Windows =====
     function getAllSpecialEntries() {
       const entries = [];
       Object.entries(specialRates || {}).forEach(([shop, map]) => {
@@ -599,15 +743,10 @@
           const prod = prodIdx >= 0 ? products[prodIdx] : null;
           const [fallbackCode = "", fallbackName = key] = key.split("::");
           entries.push({
-            shop,
-            key,
-            productIndex: prodIdx,
+            shop, key, productIndex: prodIdx,
             code: prod ? prod.code : fallbackCode,
             name: prod ? prod.name : fallbackName,
-            category: prod ? prod.category : "Special",
             factor: prod ? prod.factor : null,
-            dp: prod ? prod.dp : null,
-            mrp: prod ? prod.mrp : null,
             baseTp: prod ? prod.tp : null,
             specialTp: Number(rate)
           });
@@ -618,15 +757,10 @@
 
     function updateSpecialProductsCountBadge() {
       const total = getAllSpecialEntries().length;
-      const badge = document.getElementById("specialProductsCountBadge");
-      const headerBadge = document.getElementById("spModalCountHeader");
-      if (badge) badge.textContent = String(total);
-      if (headerBadge) headerBadge.textContent = `(${total})`;
-    }
-
-    function loadSpecialRates() {
-      try { const raw = localStorage.getItem(SPECIAL_RATES_KEY); specialRates = raw ? JSON.parse(raw) : {}; if (!specialRates || typeof specialRates !== "object") specialRates = {}; } catch { specialRates = {}; }
-      updateSpecialProductsCountBadge();
+      const b1 = document.getElementById("specialProductsCountBadge");
+      const b2 = document.getElementById("spModalCountHeader");
+      if (b1) b1.textContent = String(total);
+      if (b2) b2.textContent = `(${total})`;
     }
 
     function getSpecialTp(shopName, productKey) {
@@ -642,78 +776,61 @@
       try { await setDoc(cloudDocRef, { specialRates, updatedAt: new Date().toISOString() }, { merge: true }); } catch {}
     }
 
-    // ===== Window 1: Special Products List Modal =====
     window.openSpecialProductModal = () => {
       const shopFilter = document.getElementById("spListShopFilter");
       const activeShop = document.getElementById("orderShopName")?.value.trim() || "";
-      const shopNames = Array.from(new Set([
-        ...shops.map(s => s.name).filter(Boolean),
-        ...Object.keys(specialRates || {}).filter(Boolean)
-      ]));
+      const shopNames = Array.from(new Set([...shops.map(s => s.name).filter(Boolean), ...Object.keys(specialRates || {}).filter(Boolean)]));
       shopFilter.innerHTML = `<option value="">সব দোকান</option>` + shopNames.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join("");
       if (activeShop && shopNames.includes(activeShop)) shopFilter.value = activeShop;
       document.getElementById("spListSearchInput").value = "";
       updateSpecialProductsCountBadge();
       renderSpecialProductsCatalog();
       document.getElementById("specialProductModal").classList.remove("hidden");
-      if (typeof lucide !== "undefined") lucide.createIcons();
+      lucide.createIcons();
     };
-
     window.closeSpecialProductModal = () => document.getElementById("specialProductModal").classList.add("hidden");
     window.clearSpecialListSearch = () => { document.getElementById("spListSearchInput").value = ""; renderSpecialProductsCatalog(); };
 
     window.renderSpecialProductsCatalog = () => {
       const q = (document.getElementById("spListSearchInput")?.value || "").trim().toLowerCase();
       const shopFilter = document.getElementById("spListShopFilter")?.value || "";
+      document.getElementById("clearSpSearchBtn")?.classList.toggle("hidden", !q);
       const container = document.getElementById("spCatalogContainer");
-
       const entries = getAllSpecialEntries().filter(item => {
-        const matchesShop = !shopFilter || item.shop === shopFilter;
-        const matchesQuery = !q ||
-          (item.name || "").toLowerCase().includes(q) ||
-          (item.code || "").toLowerCase().includes(q) ||
-          (item.shop || "").toLowerCase().includes(q);
-        return matchesShop && matchesQuery;
+        const okShop = !shopFilter || item.shop === shopFilter;
+        const okQ = !q || (item.name || "").toLowerCase().includes(q) || (item.code || "").toLowerCase().includes(q) || (item.shop || "").toLowerCase().includes(q);
+        return okShop && okQ;
       });
-
       updateSpecialProductsCountBadge();
-
       if (!entries.length) {
-        container.innerHTML = `<div class="col-span-full bg-slate-900 border border-slate-800 rounded-2xl p-6 text-center space-y-2">
-          <div class="text-sm font-bold text-slate-200">কোনো স্পেশাল প্রোডাক্ট পাওয়া যায়নি</div>
-          <button type="button" onclick="openRateManagerModal()" class="px-4 py-2 bg-amber-500 text-slate-950 rounded-xl text-xs font-extrabold">⚙️ রেট ম্যানেজারে যোগ করুন</button>
-        </div>`;
+        container.innerHTML = `<div class="col-span-full bg-slate-900 border border-slate-800 rounded-2xl p-6 text-center space-y-2"><div class="text-sm font-bold text-slate-200">কোনো স্পেশাল প্রোডাক্ট পাওয়া যায়নি</div><button type="button" onclick="openRateManagerModal()" class="px-4 py-2 bg-amber-500 text-slate-950 rounded-xl text-xs font-extrabold">⚙️ রেট ম্যানেজারে যোগ করুন</button></div>`;
         return;
       }
-
       container.innerHTML = entries.map(item => {
         const encShop = encodeURIComponent(item.shop);
         const encKey = encodeURIComponent(item.key);
         const openArg = item.productIndex >= 0 ? `openCalcModal(${item.productIndex}, decodeURIComponent('${encShop}'))` : `addSpecialProductToMemo('${encShop}', '${encKey}')`;
-        return `
-          <div class="bg-slate-900 hover:bg-slate-800/90 border border-slate-800 hover:border-amber-400 rounded-2xl p-3.5 flex flex-col justify-between gap-2.5 transition">
-            <div onclick="${openArg}" class="cursor-pointer space-y-1.5">
-              <div class="flex items-center justify-between gap-2">
-                <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-300">${item.code ? `#${escapeHtml(item.code)}` : "কোড নেই"}</span>
-                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 truncate max-w-[65%]">🏪 ${escapeHtml(item.shop)}</span>
-              </div>
-              <div class="text-sm font-bold text-white leading-snug">${escapeHtml(item.name)}</div>
-              <div class="grid grid-cols-3 gap-1.5 pt-1 text-center">
-                <div class="bg-slate-950 rounded-lg py-1"><div class="text-[10px] text-slate-400">ফ্যাক্টর</div><div class="text-xs font-bold">${formatVal(item.factor)}</div></div>
-                <div class="bg-slate-950 rounded-lg py-1"><div class="text-[10px] text-slate-400">সাধারণ TP</div><div class="text-xs font-semibold text-slate-400 line-through">${formatVal(item.baseTp)}</div></div>
-                <div class="bg-red-950/70 rounded-lg py-1 border border-red-700/40"><div class="text-[10px] text-red-300">স্পেশাল TP</div><div class="text-xs font-extrabold text-red-400">৳${item.specialTp} ★</div></div>
-              </div>
+        return `<div class="bg-slate-900 hover:bg-slate-800/90 border border-slate-800 hover:border-amber-400 rounded-2xl p-3.5 flex flex-col justify-between gap-2.5 transition">
+          <div onclick="${openArg}" class="cursor-pointer space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-300">${item.code ? `#${escapeHtml(item.code)}` : "কোড নেই"}</span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 truncate max-w-[65%]">🏪 ${escapeHtml(item.shop)}</span>
             </div>
-            <div class="flex items-center gap-1.5 pt-1 border-t border-slate-800">
-              <button type="button" onclick="addSpecialProductToMemo('${encShop}', '${encKey}')" class="flex-1 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-bold">+ মেমোতে যোগ</button>
-              <button type="button" onclick="openRateManagerModal('${encShop}', '${encKey}')" class="px-2.5 py-1.5 bg-amber-400 hover:bg-amber-300 text-slate-950 rounded-lg text-xs font-extrabold">✏️ রেট</button>
+            <div class="text-sm font-bold text-white leading-snug">${escapeHtml(item.name)}</div>
+            <div class="grid grid-cols-3 gap-1.5 pt-1 text-center">
+              <div class="bg-slate-950 rounded-lg py-1"><div class="text-[10px] text-slate-400">ফ্যাক্টর</div><div class="text-xs font-bold">${formatVal(item.factor)}</div></div>
+              <div class="bg-slate-950 rounded-lg py-1"><div class="text-[10px] text-slate-400">সাধারণ TP</div><div class="text-xs font-semibold text-slate-400 line-through">${formatVal(item.baseTp)}</div></div>
+              <div class="bg-red-950/70 rounded-lg py-1 border border-red-700/40"><div class="text-[10px] text-red-300">স্পেশাল TP</div><div class="text-xs font-extrabold text-red-400">৳${item.specialTp} ★</div></div>
             </div>
           </div>
-        `;
+          <div class="flex items-center gap-1.5 pt-1 border-t border-slate-800">
+            <button type="button" onclick="addSpecialProductToMemo('${encShop}', '${encKey}')" class="flex-1 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-bold">+ মেমোতে যোগ</button>
+            <button type="button" onclick="openRateManagerModal('${encShop}', '${encKey}')" class="px-2.5 py-1.5 bg-amber-400 hover:bg-amber-300 text-slate-950 rounded-lg text-xs font-extrabold">✏️ রেট</button>
+          </div>
+        </div>`;
       }).join("");
     };
 
-    // ===== Window 2: Separate Rate Manager Modal =====
     window.openRateManagerModal = (encodedShop = "", encodedKey = "") => {
       const shopName = encodedShop ? decodeURIComponent(encodedShop) : (document.getElementById("spListShopFilter")?.value || document.getElementById("orderShopName")?.value.trim() || "");
       spModalSelectedProductIndex = null;
@@ -722,7 +839,6 @@
       document.getElementById("spSelectedProductPreview").classList.add("hidden");
       document.getElementById("spModalRateInput").value = "";
       populateSpModalShopSelect(shopName);
-
       if (encodedKey) {
         const key = decodeURIComponent(encodedKey);
         const idx = products.findIndex(p => getProductKey(p) === key);
@@ -732,46 +848,30 @@
           if (rate !== null) document.getElementById("spModalRateInput").value = rate;
         }
       }
-
       renderSpSavedItemsList();
       document.getElementById("rateManagerModal").classList.remove("hidden");
-      if (typeof lucide !== "undefined") lucide.createIcons();
+      lucide.createIcons();
     };
-
-    window.closeRateManagerModal = () => {
-      document.getElementById("rateManagerModal").classList.add("hidden");
-      renderSpecialProductsCatalog();
-    };
+    window.closeRateManagerModal = () => { document.getElementById("rateManagerModal").classList.add("hidden"); renderSpecialProductsCatalog(); };
 
     function populateSpModalShopSelect(preferredShop = "") {
       const sel = document.getElementById("spModalShopSelect");
-      const names = Array.from(new Set([
-        ...shops.map(s => s.name).filter(Boolean),
-        ...Object.keys(specialRates || {}).filter(Boolean)
-      ]));
+      const names = Array.from(new Set([...shops.map(s => s.name).filter(Boolean), ...Object.keys(specialRates || {}).filter(Boolean)]));
       sel.innerHTML = `<option value="">-- দোকান বেছে নিন --</option>` + names.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join("");
       if (preferredShop && names.includes(preferredShop)) sel.value = preferredShop;
     }
-
     window.onSpModalShopChange = () => renderSpSavedItemsList();
     window.toggleQuickAddShopInSpecial = () => document.getElementById("spQuickAddShopBox").classList.toggle("hidden");
-
     window.saveNewShopFromSpecial = () => {
       const name = document.getElementById("spNewShopName").value.trim();
       if (!name) { showToast("দোকানের নাম লিখুন"); return; }
-      const phone = document.getElementById("spNewShopPhone").value.trim();
-      const orderMan = document.getElementById("spNewShopOrderMan").value.trim();
-      shops.unshift({ name, phone, orderMan });
+      shops.unshift({ name, phone: document.getElementById("spNewShopPhone").value.trim(), orderMan: document.getElementById("spNewShopOrderMan").value.trim() });
       localStorage.setItem(SHOPS_KEY, JSON.stringify(shops));
-      document.getElementById("spNewShopName").value = "";
-      document.getElementById("spNewShopPhone").value = "";
-      document.getElementById("spNewShopOrderMan").value = "";
+      document.getElementById("spNewShopName").value = ""; document.getElementById("spNewShopPhone").value = ""; document.getElementById("spNewShopOrderMan").value = "";
       document.getElementById("spQuickAddShopBox").classList.add("hidden");
-      populateSpModalShopSelect(name);
-      renderShopSelect(); renderShopChips(); renderSpSavedItemsList();
+      populateSpModalShopSelect(name); renderShopSelect(); renderShopChips(); renderSpSavedItemsList();
       showToast("নতুন দোকান যুক্ত হয়েছে!");
     };
-
     window.renderSpProductSearchDropdown = () => {
       const q = (document.getElementById("spProductSearchInput").value || "").trim().toLowerCase();
       const box = document.getElementById("spProductDropdown");
@@ -781,7 +881,6 @@
       box.innerHTML = matches.map(({ p, idx }) => `<button type="button" onclick="selectProductForSpecial(${idx})" class="w-full text-left px-3 py-2 hover:bg-amber-50 flex items-center justify-between gap-2 text-xs"><span class="font-bold text-slate-900 truncate">${p.code ? `#${escapeHtml(p.code)} ` : ""}${escapeHtml(p.name)}</span><span class="text-slate-500 shrink-0">TP: ৳${p.tp ?? "-"}</span></button>`).join("");
       box.classList.remove("hidden");
     };
-
     window.selectProductForSpecial = (idx) => {
       const p = products[idx]; if (!p) return;
       spModalSelectedProductIndex = idx;
@@ -795,13 +894,7 @@
       document.getElementById("spModalRateInput").value = sp !== null ? sp : "";
       document.getElementById("spModalRateInput").focus();
     };
-
-    window.clearSpSelectedProduct = () => {
-      spModalSelectedProductIndex = null;
-      document.getElementById("spSelectedProductPreview").classList.add("hidden");
-      document.getElementById("spModalRateInput").value = "";
-    };
-
+    window.clearSpSelectedProduct = () => { spModalSelectedProductIndex = null; document.getElementById("spSelectedProductPreview").classList.add("hidden"); document.getElementById("spModalRateInput").value = ""; };
     window.addSpecialProductEntry = async () => {
       const shopName = document.getElementById("spModalShopSelect").value.trim();
       if (!shopName) { showToast("আগে একটি দোকান নির্বাচন করুন"); return; }
@@ -814,38 +907,26 @@
       specialRates[shopName][key] = rate;
       await saveSpecialRatesCloud();
       repriceOrderCartForShop(shopName);
-      renderShopChips();
-      clearSpSelectedProduct();
-      renderSpSavedItemsList();
-      renderSpecialProductsCatalog();
+      renderShopChips(); clearSpSelectedProduct(); renderSpSavedItemsList(); renderSpecialProductsCatalog(); renderProducts();
       showToast(`"${p.name}" স্পেশাল রেট সেভ হয়েছে!`);
     };
-
     window.removeSpecialProductEntry = async (encodedShop, encodedKey) => {
-      const shopName = decodeURIComponent(encodedShop);
-      const key = decodeURIComponent(encodedKey);
-      if (specialRates[shopName]) {
-        delete specialRates[shopName][key];
-        if (!Object.keys(specialRates[shopName]).length) delete specialRates[shopName];
-      }
+      const shopName = decodeURIComponent(encodedShop); const key = decodeURIComponent(encodedKey);
+      if (specialRates[shopName]) { delete specialRates[shopName][key]; if (!Object.keys(specialRates[shopName]).length) delete specialRates[shopName]; }
       await saveSpecialRatesCloud();
       repriceOrderCartForShop(shopName);
-      renderShopChips();
-      renderSpSavedItemsList();
-      renderSpecialProductsCatalog();
+      renderShopChips(); renderSpSavedItemsList(); renderSpecialProductsCatalog(); renderProducts();
       showToast("স্পেশাল প্রোডাক্ট মুছে ফেলা হয়েছে");
     };
-
     window.addSpecialProductToMemo = (encodedShop, encodedKey) => {
-      const shopName = decodeURIComponent(encodedShop);
-      const key = decodeURIComponent(encodedKey);
+      const shopName = decodeURIComponent(encodedShop); const key = decodeURIComponent(encodedKey);
       const p = products.find(item => getProductKey(item) === key);
       if (!p) { showToast("প্রোডাক্টটি ক্যাটালগে পাওয়া যায়নি"); return; }
       const shopObj = shops.find(s => s.name === shopName);
       document.getElementById("orderShopName").value = shopName;
       document.getElementById("orderShopPhone").value = shopObj?.phone || "";
       document.getElementById("orderManName").value = shopObj?.orderMan || "";
-      window.saveOrderMeta();
+      saveOrderMeta();
       const sp = getSpecialTp(shopName, key);
       const effectiveTp = sp !== null ? sp : (p.tp ?? 0);
       const existing = orderCart.find(x => x.key === key && (x.shopName || "") === shopName);
@@ -854,7 +935,6 @@
       saveOrderCart(); renderShopSelect(); renderShopChips();
       showToast(`"${p.name}" (৳${effectiveTp}) মেমোতে যোগ হয়েছে!`);
     };
-
     function renderSpSavedItemsList() {
       const listEl = document.getElementById("spSavedItemsList");
       const countBadge = document.getElementById("spListCountBadge");
@@ -865,8 +945,7 @@
       countBadge.textContent = `${entries.length}টি`;
       if (!entries.length) { listEl.innerHTML = `<div class="text-center py-5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-500">কোনো রেট সেভ করা হয়নি।</div>`; return; }
       listEl.innerHTML = entries.map(item => {
-        const encShop = encodeURIComponent(item.shop);
-        const encKey = encodeURIComponent(item.key);
+        const encShop = encodeURIComponent(item.shop); const encKey = encodeURIComponent(item.key);
         return `<div class="bg-white border border-slate-200 rounded-xl p-2.5 flex items-center justify-between gap-2">
           <div class="min-w-0 flex-1">
             ${!selectedShop ? `<div class="text-[10px] font-bold text-emerald-700 truncate">🏪 ${escapeHtml(item.shop)}</div>` : ""}
@@ -878,63 +957,629 @@
       }).join("");
     }
 
-    // ===== Minimal wiring to keep all existing functions working =====
+    // ===== Category & Product Rendering =====
+    function getVisibleCategories() { return categories.filter(c => c === "All" || !deletedCategories.has(c)); }
+    function renderCategoryTabs() {
+      const visible = getVisibleCategories();
+      if (!visible.includes(activeCategory)) activeCategory = "All";
+      document.getElementById("categoryTabs").innerHTML = visible.map(cat => {
+        const active = cat === activeCategory;
+        return `<button type="button" onclick="selectCategory('${escapeHtml(cat)}')" class="shrink-0 px-3 py-1 rounded-full text-xs font-bold border transition ${active ? "bg-emerald-500 text-slate-950 border-emerald-400" : "bg-slate-900 text-slate-300 border-slate-700 hover:border-emerald-500"}">${escapeHtml(cat === "All" ? "সব" : cat)}</button>`;
+      }).join("");
+    }
+    window.selectCategory = (cat) => { activeCategory = cat; renderCategoryTabs(); renderProducts(); };
+    window.resetFilters = () => { activeCategory = "All"; searchQuery = ""; document.getElementById("searchInput").value = ""; document.getElementById("clearSearchBtn").classList.add("hidden"); renderCategoryTabs(); renderProducts(); };
+    window.clearSearch = () => { searchQuery = ""; document.getElementById("searchInput").value = ""; document.getElementById("clearSearchBtn").classList.add("hidden"); renderProducts(); };
+
+    function renderProducts() {
+      const activeShop = document.getElementById("orderShopName")?.value.trim() || "";
+      const q = searchQuery.trim().toLowerCase();
+      const filtered = products.map((p, idx) => ({ p, idx })).filter(({ p }) => {
+        const okCat = activeCategory === "All" || p.category === activeCategory;
+        const okQ = !q || (p.name || "").toLowerCase().includes(q) || (p.code || "").toLowerCase().includes(q) || (p.category || "").toLowerCase().includes(q);
+        return okCat && okQ;
+      });
+      document.getElementById("totalBadge").textContent = `(${products.length})`;
+      document.getElementById("resultCountText").textContent = `${filtered.length}টি প্রোডাক্ট পাওয়া গেছে`;
+      const container = document.getElementById("productContainer");
+      const empty = document.getElementById("emptyState");
+      if (!filtered.length) { container.innerHTML = ""; empty.classList.remove("hidden"); return; }
+      empty.classList.add("hidden");
+      container.innerHTML = filtered.map(({ p, idx }) => {
+        const key = getProductKey(p);
+        const sp = activeShop ? getSpecialTp(activeShop, key) : null;
+        const dpText = (isOwner || unlockedDpKeys.has(key)) ? formatVal(p.dp, true) : "🔒";
+        return `<div onclick="openCalcModal(${idx})" class="bg-slate-900 hover:bg-slate-800/90 border border-slate-800 hover:border-emerald-500/60 rounded-2xl p-3.5 cursor-pointer flex flex-col justify-between gap-2.5 transition">
+          <div class="space-y-1">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-300">${p.code ? `#${escapeHtml(p.code)}` : "কোড নেই"}</span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-700/50">${escapeHtml(p.category)}</span>
+            </div>
+            <div class="text-sm font-bold text-white leading-snug">${escapeHtml(p.name)}</div>
+          </div>
+          <div class="grid grid-cols-4 gap-1.5 text-center pt-1">
+            <div class="bg-slate-950 rounded-lg py-1"><div class="text-[10px] text-slate-400">ফ্যাক্টর</div><div class="text-xs font-bold">${formatVal(p.factor)}</div></div>
+            <div class="bg-slate-950 rounded-lg py-1"><div class="text-[10px] text-blue-400">DP</div><div class="text-xs font-bold text-blue-300">${dpText}</div></div>
+            <div class="bg-slate-950 rounded-lg py-1"><div class="text-[10px] text-emerald-400">TP</div><div class="text-xs font-extrabold ${sp !== null ? "text-amber-300" : "text-red-400"}">${sp !== null ? `৳${sp}★` : formatVal(p.tp, true)}</div></div>
+            <div class="bg-slate-950 rounded-lg py-1"><div class="text-[10px] text-rose-400">MRP</div><div class="text-xs font-bold text-rose-300">${formatVal(p.mrp, true)}</div></div>
+          </div>
+        </div>`;
+      }).join("");
+    }
+
+    // ===== Calc Modal =====
+    window.openCalcModal = (idx, overrideShop = "") => {
+      selectedProductIndex = idx;
+      const p = products[idx]; if (!p) return;
+      const key = getProductKey(p);
+      document.getElementById("modalCode").textContent = p.code ? `#${p.code}` : "N/A";
+      document.getElementById("modalCategory").textContent = p.category || "Others";
+      document.getElementById("modalName").textContent = p.name;
+      document.getElementById("modalFactor").textContent = formatVal(p.factor);
+      document.getElementById("modalDp").textContent = (isOwner || unlockedDpKeys.has(key)) ? formatVal(p.dp, true) : "🔒";
+      document.getElementById("modalTp").textContent = formatVal(p.tp, true);
+      document.getElementById("modalMrp").textContent = formatVal(p.mrp, true);
+      document.getElementById("calcCarton").value = "";
+      document.getElementById("calcLoose").value = "";
+      document.getElementById("editRateBtn").classList.toggle("hidden", !isAdmin());
+
+      const shopSel = document.getElementById("calcShopSelect");
+      const names = Array.from(new Set([...shops.map(s => s.name).filter(Boolean), ...Object.keys(specialRates || {}).filter(Boolean)]));
+      shopSel.innerHTML = `<option value="">-- দোকান সিলেক্ট করুন --</option>` + names.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join("");
+      const chosenShop = overrideShop || document.getElementById("orderShopName")?.value.trim() || "";
+      if (chosenShop && names.includes(chosenShop)) shopSel.value = chosenShop;
+      onCalcShopChange();
+      document.getElementById("calcModal").classList.remove("hidden");
+      lucide.createIcons();
+    };
+    window.closeCalcModal = () => document.getElementById("calcModal").classList.add("hidden");
+    window.unlockModalDp = () => {
+      if (isOwner) return;
+      const p = products[selectedProductIndex]; if (!p) return;
+      const pin = prompt("DP দেখতে পিন দিন:");
+      if (pin === currentOwnerPin) { unlockedDpKeys.add(getProductKey(p)); document.getElementById("modalDp").textContent = formatVal(p.dp, true); updateCalculation(); renderProducts(); }
+      else if (pin !== null) showToast("ভুল পিন!");
+    };
+    window.onCalcShopChange = () => {
+      const p = products[selectedProductIndex]; if (!p) return;
+      const shop = document.getElementById("calcShopSelect").value.trim();
+      document.getElementById("activeShopLabel").textContent = shop || "দোকান সিলেক্ট করুন";
+      const sp = shop ? getSpecialTp(shop, getProductKey(p)) : null;
+      document.getElementById("specialTpInput").value = sp !== null ? sp : "";
+      document.getElementById("specialRateBadge").textContent = sp !== null ? `স্পেশাল ৳${sp} ★` : "ডিফল্ট TP";
+      updateCalculation();
+    };
+    window.focusSpecialRateFromShopClick = () => document.getElementById("specialTpInput").focus();
+    window.saveSpecialRate = async () => {
+      const p = products[selectedProductIndex]; if (!p) return;
+      const shop = document.getElementById("calcShopSelect").value.trim();
+      const rate = Number(document.getElementById("specialTpInput").value.trim());
+      if (!shop) { showToast("আগে দোকান সিলেক্ট করুন"); return; }
+      if (!Number.isFinite(rate) || rate <= 0) { showToast("সঠিক রেট দিন"); return; }
+      if (!specialRates[shop]) specialRates[shop] = {};
+      specialRates[shop][getProductKey(p)] = rate;
+      await saveSpecialRatesCloud();
+      onCalcShopChange(); renderProducts();
+      showToast("স্পেশাল রেট সেভ হয়েছে!");
+    };
+    window.clearSpecialRate = async () => {
+      const p = products[selectedProductIndex]; if (!p) return;
+      const shop = document.getElementById("calcShopSelect").value.trim();
+      if (shop && specialRates[shop]) { delete specialRates[shop][getProductKey(p)]; if (!Object.keys(specialRates[shop]).length) delete specialRates[shop]; }
+      await saveSpecialRatesCloud();
+      onCalcShopChange(); renderProducts();
+      showToast("স্পেশাল রেট মুছে ফেলা হয়েছে");
+    };
+    window.updateCalculation = () => {
+      const p = products[selectedProductIndex]; if (!p) return;
+      const factor = Number(p.factor) || 1;
+      const carton = Number(document.getElementById("calcCarton").value) || 0;
+      const loose = Number(document.getElementById("calcLoose").value) || 0;
+      const totalPcs = carton * factor + loose;
+      const spInput = Number(document.getElementById("specialTpInput").value);
+      const effTp = (Number.isFinite(spInput) && spInput > 0) ? spInput : (Number(p.tp) || 0);
+      document.getElementById("calcTotalPcsBadge").textContent = `মোট: ${totalPcs} পিস`;
+      const key = getProductKey(p);
+      document.getElementById("totalDpResult").textContent = (isOwner || unlockedDpKeys.has(key)) ? formatMoney(totalPcs * (Number(p.dp) || 0)) : "🔒";
+      document.getElementById("totalTpResult").textContent = formatMoney(totalPcs * effTp);
+      document.getElementById("totalMrpResult").textContent = formatMoney(totalPcs * (Number(p.mrp) || 0));
+    };
+    window.copyProductInfo = () => {
+      const p = products[selectedProductIndex]; if (!p) return;
+      navigator.clipboard?.writeText(`${p.code ? `#${p.code} ` : ""}${p.name} - TP: ৳${p.tp ?? "-"}`);
+      showToast("কপি হয়েছে!");
+    };
+    window.addCalcToOrder = () => {
+      const p = products[selectedProductIndex]; if (!p) return;
+      const carton = Number(document.getElementById("calcCarton").value) || 0;
+      const loose = Number(document.getElementById("calcLoose").value) || 0;
+      if (carton <= 0 && loose <= 0) { showToast("কার্টন বা পিস লিখুন"); return; }
+      const shop = document.getElementById("calcShopSelect").value.trim() || document.getElementById("orderShopName").value.trim();
+      const spInput = Number(document.getElementById("specialTpInput").value);
+      const isSp = Number.isFinite(spInput) && spInput > 0;
+      const effTp = isSp ? spInput : (Number(p.tp) || 0);
+      const key = getProductKey(p);
+      if (shop) {
+        const sObj = shops.find(s => s.name === shop);
+        document.getElementById("orderShopName").value = shop;
+        document.getElementById("orderShopPhone").value = sObj?.phone || "";
+        document.getElementById("orderManName").value = sObj?.orderMan || "";
+        saveOrderMeta();
+      }
+      const existing = orderCart.find(x => x.key === key && (x.shopName || "") === shop);
+      if (existing) { existing.carton += carton; existing.loose += loose; existing.tp = effTp; existing.isSpecial = isSp; }
+      else { orderCart.push({ key, code: p.code || "", name: p.name, factor: p.factor ?? null, tp: effTp, baseTp: p.tp ?? 0, isSpecial: isSp, shopName: shop, carton, loose }); }
+      saveOrderCart(); closeCalcModal(); renderShopSelect(); renderShopChips();
+      showToast("মেমোতে যোগ হয়েছে!");
+    };
+
+    // ===== Product Add/Edit/Delete & Categories =====
+    window.openAddModal = () => {
+      if (!isAdmin()) { showToast("শুধুমাত্র মালিক নতুন প্রোডাক্ট যোগ করতে পারবেন"); return; }
+      document.getElementById("editIndex").value = "-1";
+      document.getElementById("editModalTitle").textContent = "নতুন প্রোডাক্ট যোগ";
+      document.getElementById("deleteProdBtn").classList.add("hidden");
+      ["fieldCode", "fieldName", "fieldFactor", "fieldDp", "fieldTp", "fieldMrp"].forEach(id => document.getElementById(id).value = "");
+      const catSel = document.getElementById("fieldCategory");
+      catSel.innerHTML = getVisibleCategories().filter(c => c !== "All").map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
+      document.getElementById("editModal").classList.remove("hidden");
+    };
+    window.openEditFromCalc = () => {
+      if (!isAdmin()) return;
+      const p = products[selectedProductIndex]; if (!p) return;
+      closeCalcModal();
+      document.getElementById("editIndex").value = String(selectedProductIndex);
+      document.getElementById("editModalTitle").textContent = "প্রোডাক্ট এডিট";
+      document.getElementById("deleteProdBtn").classList.remove("hidden");
+      document.getElementById("fieldCode").value = p.code || "";
+      document.getElementById("fieldName").value = p.name || "";
+      document.getElementById("fieldFactor").value = p.factor ?? "";
+      document.getElementById("fieldDp").value = p.dp ?? "";
+      document.getElementById("fieldTp").value = p.tp ?? "";
+      document.getElementById("fieldMrp").value = p.mrp ?? "";
+      const catSel = document.getElementById("fieldCategory");
+      catSel.innerHTML = getVisibleCategories().filter(c => c !== "All").map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
+      catSel.value = p.category || "Others";
+      document.getElementById("editModal").classList.remove("hidden");
+    };
+    window.closeEditModal = () => document.getElementById("editModal").classList.add("hidden");
+    window.saveProduct = async (e) => {
+      e.preventDefault();
+      if (!isAdmin()) return;
+      const idx = Number(document.getElementById("editIndex").value);
+      const item = sanitizeProduct({
+        code: document.getElementById("fieldCode").value,
+        category: document.getElementById("fieldCategory").value,
+        name: document.getElementById("fieldName").value,
+        factor: document.getElementById("fieldFactor").value,
+        dp: document.getElementById("fieldDp").value,
+        tp: document.getElementById("fieldTp").value,
+        mrp: document.getElementById("fieldMrp").value
+      });
+      if (!item.name) return;
+      if (idx >= 0) products[idx] = item; else products.unshift(item);
+      await saveCatalogCloud(); closeEditModal(); renderProducts();
+      showToast("প্রোডাক্ট সেভ হয়েছে!");
+    };
+    window.deleteCurrentProduct = async () => {
+      const idx = Number(document.getElementById("editIndex").value);
+      if (idx < 0) return;
+      products.splice(idx, 1);
+      await saveCatalogCloud(); closeEditModal(); renderProducts();
+      showToast("প্রোডাক্ট মুছে ফেলা হয়েছে");
+    };
+
+    window.openCategoryModal = () => { renderCategoryManager(); document.getElementById("categoryModal").classList.remove("hidden"); };
+    window.closeCategoryModal = () => document.getElementById("categoryModal").classList.add("hidden");
+    function renderCategoryManager() {
+      const list = document.getElementById("categoryManagerList");
+      const cats = getVisibleCategories().filter(c => c !== "All");
+      list.innerHTML = cats.map(c => `<div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold"><span>${escapeHtml(c)}</span><button type="button" onclick="deleteCategory('${escapeHtml(c)}')" class="text-rose-600">মুছুন</button></div>`).join("");
+    }
+    window.addCategory = async () => {
+      const name = (document.getElementById("newCategoryInput").value || "").trim();
+      if (!name) return;
+      deletedCategories.delete(name);
+      if (!categories.includes(name)) categories.push(name);
+      document.getElementById("newCategoryInput").value = "";
+      await saveCatalogCloud(); renderCategoryTabs(); renderCategoryManager();
+    };
+    window.deleteCategory = async (cat) => { deletedCategories.add(cat); await saveCatalogCloud(); renderCategoryTabs(); renderCategoryManager(); };
+
+    // ===== Order Drawer, Shops & Saved Orders =====
+    window.openOrderDrawer = (tab = "memo") => { switchOrderTab(tab); renderShopSelect(); renderShopChips(); updateShopSummaryUI(); renderOrderCart(); renderSavedOrders(); document.getElementById("orderDrawer").classList.remove("hidden"); lucide.createIcons(); };
+    window.closeOrderDrawer = () => document.getElementById("orderDrawer").classList.add("hidden");
+    window.switchOrderTab = (tab) => {
+      activeOrderTab = tab;
+      document.getElementById("memoTabPanel").classList.toggle("hidden", tab !== "memo");
+      document.getElementById("historyTabPanel").classList.toggle("hidden", tab !== "history");
+      document.getElementById("memoFooter").classList.toggle("hidden", tab !== "memo");
+      document.getElementById("tabMemoBtn").className = `py-2.5 text-xs sm:text-sm font-bold border-b-2 ${tab === "memo" ? "border-emerald-600 text-emerald-700 bg-white" : "border-transparent text-slate-600"}`;
+      document.getElementById("tabHistoryBtn").className = `py-2.5 text-xs sm:text-sm font-bold border-b-2 ${tab === "history" ? "border-emerald-600 text-emerald-700 bg-white" : "border-transparent text-slate-600"}`;
+    };
+
+    function renderShopSelect() {
+      const sel = document.getElementById("shopSelect"); if (!sel) return;
+      const cur = document.getElementById("orderShopName").value.trim();
+      sel.innerHTML = `<option value="">-- দোকান বেছে নিন --</option>` + shops.map((s, i) => `<option value="${i}" ${s.name === cur ? "selected" : ""}>${escapeHtml(s.name)}</option>`).join("");
+    }
+    window.onShopSelectChange = () => {
+      const idx = Number(document.getElementById("shopSelect").value);
+      const s = shops[idx];
+      document.getElementById("orderShopName").value = s ? s.name : "";
+      document.getElementById("orderShopPhone").value = s ? (s.phone || "") : "";
+      document.getElementById("orderManName").value = s ? (s.orderMan || "") : "";
+      saveOrderMeta(); repriceOrderCartForShop(s ? s.name : ""); updateShopSummaryUI(); renderShopChips(); renderProducts();
+    };
+    window.clearSelectedShop = () => {
+      document.getElementById("orderShopName").value = ""; document.getElementById("orderShopPhone").value = ""; document.getElementById("orderManName").value = "";
+      saveOrderMeta(); updateShopSummaryUI(); renderShopSelect(); renderShopChips(); renderProducts();
+    };
+    function updateShopSummaryUI() {
+      const name = document.getElementById("orderShopName").value.trim();
+      const phone = document.getElementById("orderShopPhone").value.trim();
+      const man = document.getElementById("orderManName").value.trim();
+      const box = document.getElementById("selectedShopSummary");
+      const sel = document.getElementById("shopSelect");
+      if (name) {
+        box.classList.remove("hidden"); sel.classList.add("hidden");
+        document.getElementById("selectedShopName").textContent = name;
+        document.getElementById("selectedShopMeta").textContent = [phone && `📞 ${phone}`, man && `👤 ${man}`].filter(Boolean).join(" • ");
+        document.getElementById("memoCaptureShopLine").textContent = `দোকান: ${name}`;
+        document.getElementById("memoCaptureMetaLine").textContent = [phone && `মোবাইল: ${phone}`, man && `অর্ডারম্যান: ${man}`].filter(Boolean).join(" | ");
+      } else {
+        box.classList.add("hidden"); sel.classList.remove("hidden");
+        document.getElementById("memoCaptureShopLine").textContent = "দোকান: নির্বাচিত নয়";
+        document.getElementById("memoCaptureMetaLine").textContent = "";
+      }
+      document.getElementById("memoCaptureDate").textContent = new Date().toLocaleString("bn-BD");
+    }
+    window.renderShopChips = () => {
+      const q = (document.getElementById("shopSearchInput")?.value || "").trim().toLowerCase();
+      const cur = document.getElementById("orderShopName").value.trim();
+      const box = document.getElementById("shopChipsContainer"); if (!box) return;
+      const list = shops.filter(s => !q || (s.name || "").toLowerCase().includes(q));
+      box.innerHTML = list.map(s => `<button type="button" onclick="selectShopByName('${encodeURIComponent(s.name)}')" class="px-2.5 py-1 rounded-full text-[11px] font-bold border ${s.name === cur ? "bg-emerald-600 text-white border-emerald-600" : "bg-slate-100 text-slate-700 border-slate-300"}">${escapeHtml(s.name)}</button>`).join("");
+    };
+    window.selectShopByName = (enc) => {
+      const name = decodeURIComponent(enc);
+      const s = shops.find(x => x.name === name);
+      document.getElementById("orderShopName").value = name;
+      document.getElementById("orderShopPhone").value = s?.phone || "";
+      document.getElementById("orderManName").value = s?.orderMan || "";
+      saveOrderMeta(); repriceOrderCartForShop(name); updateShopSummaryUI(); renderShopSelect(); renderShopChips(); renderProducts();
+    };
+    window.toggleAddShopForm = () => document.getElementById("addShopBox").classList.toggle("hidden");
+    window.saveNewShop = () => {
+      const name = document.getElementById("newShopName").value.trim(); if (!name) return;
+      shops.unshift({ name, phone: document.getElementById("newShopPhone").value.trim(), orderMan: document.getElementById("newShopOrderMan").value.trim() });
+      localStorage.setItem(SHOPS_KEY, JSON.stringify(shops));
+      document.getElementById("newShopName").value = ""; document.getElementById("newShopPhone").value = ""; document.getElementById("newShopOrderMan").value = "";
+      document.getElementById("addShopBox").classList.add("hidden");
+      document.getElementById("orderShopName").value = name; saveOrderMeta();
+      updateShopSummaryUI(); renderShopSelect(); renderShopChips();
+    };
+    window.openEditShopModal = () => {
+      const name = document.getElementById("orderShopName").value.trim();
+      const idx = shops.findIndex(s => s.name === name); if (idx < 0) return;
+      const s = shops[idx];
+      document.getElementById("editShopIndex").value = String(idx);
+      document.getElementById("editShopName").value = s.name;
+      document.getElementById("editShopPhone").value = s.phone || "";
+      document.getElementById("editShopOrderMan").value = s.orderMan || "";
+      document.getElementById("editShopModal").classList.remove("hidden");
+    };
+    window.closeEditShopModal = () => document.getElementById("editShopModal").classList.add("hidden");
+    window.saveEditedShop = () => {
+      const idx = Number(document.getElementById("editShopIndex").value); if (idx < 0) return;
+      const name = document.getElementById("editShopName").value.trim(); if (!name) return;
+      shops[idx] = { name, phone: document.getElementById("editShopPhone").value.trim(), orderMan: document.getElementById("editShopOrderMan").value.trim() };
+      localStorage.setItem(SHOPS_KEY, JSON.stringify(shops));
+      document.getElementById("orderShopName").value = name; document.getElementById("orderShopPhone").value = shops[idx].phone; document.getElementById("orderManName").value = shops[idx].orderMan;
+      saveOrderMeta(); closeEditShopModal(); updateShopSummaryUI(); renderShopSelect(); renderShopChips();
+    };
+    window.deleteCurrentShop = () => {
+      const idx = Number(document.getElementById("editShopIndex").value); if (idx < 0) return;
+      shops.splice(idx, 1); localStorage.setItem(SHOPS_KEY, JSON.stringify(shops));
+      clearSelectedShop(); closeEditShopModal();
+    };
+
+    window.renderMemoSearchResults = () => {
+      const q = (document.getElementById("memoProductSearch").value || "").trim().toLowerCase();
+      const box = document.getElementById("memoSearchResults");
+      if (!q) { box.classList.add("hidden"); return; }
+      const matches = products.map((p, idx) => ({ p, idx })).filter(({ p }) => (p.name || "").toLowerCase().includes(q) || (p.code || "").toLowerCase().includes(q)).slice(0, 20);
+      box.innerHTML = matches.map(({ p, idx }) => {
+        const checked = memoSearchSelection.has(idx);
+        return `<label class="flex items-center justify-between gap-2 px-3 py-2 text-xs hover:bg-amber-50 cursor-pointer"><span class="flex items-center gap-2 min-w-0"><input type="checkbox" ${checked ? "checked" : ""} onchange="toggleMemoSelect(${idx})" /><span class="font-bold truncate">${p.code ? `#${escapeHtml(p.code)} ` : ""}${escapeHtml(p.name)}</span></span><span class="text-red-600 font-bold shrink-0">৳${p.tp ?? "-"}</span></label>`;
+      }).join("");
+      box.classList.remove("hidden");
+      updateMemoMultiBar();
+    };
+    window.toggleMemoSelect = (idx) => { if (memoSearchSelection.has(idx)) memoSearchSelection.delete(idx); else memoSearchSelection.add(idx); updateMemoMultiBar(); };
+    function updateMemoMultiBar() {
+      const bar = document.getElementById("memoMultiAddBar");
+      document.getElementById("memoSelectedCount").textContent = String(memoSearchSelection.size);
+      bar.classList.toggle("hidden", memoSearchSelection.size === 0);
+    }
+    window.clearMemoSelection = () => { memoSearchSelection.clear(); updateMemoMultiBar(); renderMemoSearchResults(); };
+    window.addAllSelectedToMemo = () => {
+      const shop = document.getElementById("orderShopName").value.trim();
+      memoSearchSelection.forEach(idx => {
+        const p = products[idx]; if (!p) return;
+        const key = getProductKey(p);
+        const sp = shop ? getSpecialTp(shop, key) : null;
+        orderCart.push({ key, code: p.code || "", name: p.name, factor: p.factor ?? null, tp: sp !== null ? sp : (p.tp ?? 0), baseTp: p.tp ?? 0, isSpecial: sp !== null, shopName: shop, carton: 0, loose: 1 });
+      });
+      memoSearchSelection.clear(); document.getElementById("memoProductSearch").value = ""; document.getElementById("memoSearchResults").classList.add("hidden");
+      updateMemoMultiBar(); saveOrderCart(); showToast("নির্বাচিত প্রোডাক্ট মেমোতে যোগ হয়েছে!");
+    };
+
     function repriceOrderCartForShop(shopName) {
       orderCart = orderCart.map(it => {
-        const sp = getSpecialTp(shopName, it.key);
+        const sp = shopName ? getSpecialTp(shopName, it.key) : null;
         const prod = products.find(p => getProductKey(p) === it.key);
         return { ...it, tp: sp !== null ? sp : (prod?.tp ?? it.baseTp ?? it.tp ?? 0), isSpecial: sp !== null, shopName: shopName || "" };
       });
       saveOrderCart();
     }
-    function showToast(msg) { const t = document.getElementById("toast"); document.getElementById("toastMsg").textContent = msg; t.classList.remove("hidden"); clearTimeout(window._tt); window._tt = setTimeout(() => t.classList.add("hidden"), 2500); }
-    window.doLogin = () => {
-      const email = (document.getElementById("loginUserId").value || "").trim().toLowerCase();
-      const pass = (document.getElementById("loginPassword").value || "").trim();
-      const acc = USER_ACCOUNTS[email];
-      if (!acc || acc.pass !== pass) { const e = document.getElementById("loginError"); e.textContent = "ভুল আইডি বা পাসওয়ার্ড!"; e.classList.remove("hidden"); return; }
-      currentUser = { email, userName: email.split("@")[0], role: acc.role };
-      localStorage.setItem(LOCAL_USER_KEY, JSON.stringify(currentUser));
-      isOwner = acc.role === "owner";
-      document.getElementById("loginScreen").classList.add("hidden");
-      document.getElementById("currentUserLabel").textContent = `👤 ${email}${isOwner ? " (মালিক)" : ""}`;
-    };
-    window.logoutUser = () => { localStorage.removeItem(LOCAL_USER_KEY); location.reload(); };
-    function init() {
-      const savedUser = localStorage.getItem(LOCAL_USER_KEY);
-      if (savedUser) { try { currentUser = JSON.parse(savedUser); isOwner = currentUser?.role === "owner"; document.getElementById("loginScreen").classList.add("hidden"); document.getElementById("currentUserLabel").textContent = `👤 ${currentUser.email}${isOwner ? " (মালিক)" : ""}`; } catch {} }
-      try { products = JSON.parse(localStorage.getItem(STORAGE_KEYS[0]) || "null") || [...INITIAL_PRODUCTS]; } catch { products = [...INITIAL_PRODUCTS]; }
-      try { shops = JSON.parse(localStorage.getItem(SHOPS_KEY) || "null") || [...INITIAL_SHOPS]; } catch { shops = [...INITIAL_SHOPS]; }
-      try { orderCart = JSON.parse(localStorage.getItem(ORDER_KEY) || "[]"); } catch { orderCart = []; }
-      loadSpecialRates();
-      document.getElementById("totalBadge").textContent = `(${products.length})`;
-      document.getElementById("resultCountText").textContent = `${products.length}টি প্রোডাক্ট পাওয়া গেছে`;
-      document.getElementById("productContainer").innerHTML = products.map((p, i) => `<div onclick="openCalcModal(${i})" class="bg-slate-900 rounded-2xl border border-slate-800 p-3.5 cursor-pointer"><div class="text-sm font-bold text-white">${escapeHtml(p.name)}</div><div class="text-xs text-red-400 mt-1">TP: ৳${p.tp ?? "-"}</div></div>`).join("");
-      lucide.createIcons();
+    function saveOrderCart() {
+      localStorage.setItem(ORDER_KEY, JSON.stringify(orderCart));
+      renderOrderCart();
     }
-    window.openOrderDrawer = () => document.getElementById("orderDrawer").classList.remove("hidden");
-    window.closeOrderDrawer = () => document.getElementById("orderDrawer").classList.add("hidden");
-    window.openCalcModal = (i) => { selectedProductIndex = i; const p = products[i]; document.getElementById("modalName").textContent = p.name; document.getElementById("modalTp").textContent = `৳${p.tp ?? "-"}`; document.getElementById("calcModal").classList.remove("hidden"); };
-    window.closeCalcModal = () => document.getElementById("calcModal").classList.add("hidden");
-    window.saveOrderMeta = () => localStorage.setItem(ORDER_META_KEY, JSON.stringify({ shop: document.getElementById("orderShopName").value }));
-    function saveOrderCart() { localStorage.setItem(ORDER_KEY, JSON.stringify(orderCart)); document.getElementById("orderCountBadge").textContent = orderCart.length; }
-    function renderShopSelect() { const s = document.getElementById("shopSelect"); if (s) s.innerHTML = `<option value="">-- দোকান বেছে নিন --</option>` + shops.map((x, i) => `<option value="${i}">${escapeHtml(x.name)}</option>`).join(""); }
-    function renderShopChips() {}
-    window.openPinModal = () => document.getElementById("pinModal").classList.remove("hidden");
-    window.closePinModal = () => document.getElementById("pinModal").classList.add("hidden");
-    window.openBackupModal = () => document.getElementById("backupModal").classList.remove("hidden");
-    window.closeBackupModal = () => document.getElementById("backupModal").classList.add("hidden");
-    window.openAddModal = () => document.getElementById("editModal").classList.remove("hidden");
-    window.closeEditModal = () => document.getElementById("editModal").classList.add("hidden");
-    window.openCategoryModal = () => document.getElementById("categoryModal").classList.remove("hidden");
-    window.closeCategoryModal = () => document.getElementById("categoryModal").classList.add("hidden");
-    window.openResetModal = () => document.getElementById("resetModal").classList.remove("hidden");
-    window.closeResetModal = () => document.getElementById("resetModal").classList.add("hidden");
+    window.saveOrderMeta = () => {
+      localStorage.setItem(ORDER_META_KEY, JSON.stringify({
+        shop: document.getElementById("orderShopName").value,
+        phone: document.getElementById("orderShopPhone").value,
+        orderMan: document.getElementById("orderManName").value
+      }));
+    };
+    window.updateCartQty = (idx, field, val) => {
+      if (!orderCart[idx]) return;
+      orderCart[idx][field] = Math.max(0, Number(val) || 0);
+      saveOrderCart();
+    };
+    window.removeCartItem = (idx) => { orderCart.splice(idx, 1); saveOrderCart(); };
+    window.clearOrderCart = () => { orderCart = []; saveOrderCart(); };
+
+    function renderOrderCart() {
+      const box = document.getElementById("orderItemsContainer");
+      const empty = document.getElementById("orderEmptyState");
+      let totalItems = 0, totalTp = 0;
+      if (!orderCart.length) {
+        box.innerHTML = ""; empty.classList.remove("hidden");
+      } else {
+        empty.classList.add("hidden");
+        box.innerHTML = orderCart.map((it, i) => {
+          const factor = Number(it.factor) || 1;
+          const pcs = (Number(it.carton) || 0) * factor + (Number(it.loose) || 0);
+          const lineTp = pcs * (Number(it.tp) || 0);
+          totalItems += 1; totalTp += lineTp;
+          return `<div class="border border-slate-200 rounded-xl p-2.5 flex items-center justify-between gap-2 text-xs">
+            <div class="min-w-0 flex-1">
+              <div class="memo-item-title font-bold text-slate-900 truncate">${it.code ? `#${escapeHtml(it.code)} ` : ""}${escapeHtml(it.name)}</div>
+              <div class="text-[11px] text-slate-500">TP: ৳${it.tp}${it.isSpecial ? " ★" : ""} • মোট: ${pcs} পিস • <strong class="text-red-600">${formatMoney(lineTp)}</strong></div>
+            </div>
+            <div class="memo-controls flex items-center gap-1 shrink-0">
+              <input type="number" min="0" value="${it.carton || 0}" onchange="updateCartQty(${i},'carton',this.value)" class="memo-qty-input w-12 px-1.5 py-1 border rounded text-center font-bold" title="কার্টন" />
+              <input type="number" min="0" value="${it.loose || 0}" onchange="updateCartQty(${i},'loose',this.value)" class="memo-qty-input w-12 px-1.5 py-1 border rounded text-center font-bold" title="পিস" />
+              <button type="button" onclick="removeCartItem(${i})" class="memo-remove-btn px-2 py-1 bg-rose-50 text-rose-600 rounded font-bold">✕</button>
+            </div>
+          </div>`;
+        }).join("");
+      }
+      document.getElementById("orderCountBadge").textContent = String(totalItems);
+      document.getElementById("barItemCount").textContent = String(totalItems);
+      document.getElementById("barTpTotal").textContent = formatMoney(totalTp);
+      document.getElementById("memoTotalItems").textContent = String(totalItems);
+      document.getElementById("memoTotalTp").textContent = formatMoney(totalTp);
+      document.getElementById("captureTotalItems").textContent = String(totalItems);
+      document.getElementById("captureTotalTp").textContent = formatMoney(totalTp);
+      document.getElementById("floatingOrderBar").classList.toggle("hidden", totalItems === 0 || !document.getElementById("orderDrawer").classList.contains("hidden"));
+    }
+
+    // ===== Saved Orders & Today/Month Totals =====
+    function updateTodayAndMonthTotals() {
+      const now = new Date();
+      const y = now.getFullYear(), m = now.getMonth(), d = now.getDate();
+      let todaySum = 0, monthSum = 0;
+      savedOrders.forEach(o => {
+        if (deletedOrderIds.has(o.id)) return;
+        const dt = new Date(o.createdAt || o.date || Date.now());
+        const amt = Number(o.totalTp) || 0;
+        if (dt.getFullYear() === y && dt.getMonth() === m) {
+          monthSum += amt;
+          if (dt.getDate() === d) todaySum += amt;
+        }
+      });
+      document.getElementById("todayOrdersTotal").textContent = `৳${Math.round(todaySum).toLocaleString("en-US")}`;
+      document.getElementById("monthOrdersTotal").textContent = `৳${Math.round(monthSum).toLocaleString("en-US")}`;
+      const cnt = savedOrders.filter(o => !deletedOrderIds.has(o.id)).length;
+      document.getElementById("savedOrdersCount").textContent = String(cnt);
+      document.getElementById("drawerSavedCount").textContent = String(cnt);
+    }
+
+    window.saveCurrentOrderToHistory = async () => {
+      if (!orderCart.length) { showToast("মেমো খালি!"); return; }
+      const shopName = document.getElementById("orderShopName").value.trim() || "নামহীন দোকান";
+      const totalTp = orderCart.reduce((s, it) => s + (((Number(it.carton) || 0) * (Number(it.factor) || 1) + (Number(it.loose) || 0)) * (Number(it.tp) || 0)), 0);
+      const id = `ord_${Date.now()}`;
+      const rec = { id, shopName, phone: document.getElementById("orderShopPhone").value.trim(), orderMan: document.getElementById("orderManName").value.trim(), items: JSON.parse(JSON.stringify(orderCart)), totalTp, createdAt: new Date().toISOString() };
+      savedOrders.unshift(rec);
+      localStorage.setItem(SAVED_ORDERS_KEY, JSON.stringify(savedOrders));
+      updateTodayAndMonthTotals(); renderSavedOrders();
+      try { await setDoc(doc(ordersColRef, id), rec); } catch {}
+      showToast("অর্ডার সেভ হয়েছে!");
+    };
+
+    function renderSavedOrders() {
+      const list = document.getElementById("savedOrdersList");
+      const empty = document.getElementById("savedOrdersEmpty");
+      const visible = savedOrders.filter(o => !deletedOrderIds.has(o.id));
+      if (!visible.length) { list.innerHTML = ""; empty.classList.remove("hidden"); return; }
+      empty.classList.add("hidden");
+      list.innerHTML = visible.map(o => `<div class="bg-white border border-slate-200 rounded-xl p-3 flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <div class="text-xs font-extrabold text-slate-900 truncate">🏪 ${escapeHtml(o.shopName)}</div>
+          <div class="text-[11px] text-slate-500">${new Date(o.createdAt || Date.now()).toLocaleString("bn-BD")} • ${o.items?.length || 0} আইটেম</div>
+          <div class="text-xs font-bold text-red-600">${formatMoney(o.totalTp)}</div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" onclick="loadSavedOrder('${o.id}')" class="px-2.5 py-1.5 bg-emerald-600 text-white rounded-lg text-xs font-bold">লোড</button>
+          <button type="button" onclick="deleteSavedOrder('${o.id}')" class="px-2.5 py-1.5 bg-rose-50 text-rose-600 rounded-lg text-xs font-bold">✕</button>
+        </div>
+      </div>`).join("");
+    }
+    window.loadSavedOrder = (id) => {
+      const o = savedOrders.find(x => x.id === id); if (!o) return;
+      document.getElementById("orderShopName").value = o.shopName || "";
+      document.getElementById("orderShopPhone").value = o.phone || "";
+      document.getElementById("orderManName").value = o.orderMan || "";
+      saveOrderMeta();
+      orderCart = JSON.parse(JSON.stringify(o.items || []));
+      saveOrderCart(); updateShopSummaryUI(); renderShopSelect(); renderShopChips(); switchOrderTab("memo");
+      showToast("অর্ডার মেমোতে লোড হয়েছে!");
+    };
+    window.deleteSavedOrder = async (id) => {
+      deletedOrderIds.add(id);
+      localStorage.setItem(DELETED_ORDERS_KEY, JSON.stringify([...deletedOrderIds]));
+      savedOrders = savedOrders.filter(x => x.id !== id);
+      localStorage.setItem(SAVED_ORDERS_KEY, JSON.stringify(savedOrders));
+      updateTodayAndMonthTotals(); renderSavedOrders();
+      try { await deleteDoc(doc(ordersColRef, id)); } catch {}
+    };
+
+    // ===== Share & Backup =====
     window.openShareOptions = () => document.getElementById("shareOptionsModal").classList.remove("hidden");
     window.closeShareOptions = () => document.getElementById("shareOptionsModal").classList.add("hidden");
-    window.openEditShopModal = () => document.getElementById("editShopModal").classList.remove("hidden");
-    window.closeEditShopModal = () => document.getElementById("editShopModal").classList.add("hidden");
-    init();
+    window.shareAsText = () => {
+      const shop = document.getElementById("orderShopName").value.trim() || "নামহীন দোকান";
+      let total = 0;
+      const lines = orderCart.map(it => {
+        const pcs = (Number(it.carton) || 0) * (Number(it.factor) || 1) + (Number(it.loose) || 0);
+        const line = pcs * (Number(it.tp) || 0); total += line;
+        return `• ${it.code ? `#${it.code} ` : ""}${it.name} (${pcs} pcs × ৳${it.tp}) = ৳${line.toFixed(2)}`;
+      });
+      const text = `📦 PRAN Order Memo\n🏪 ${shop}\n${lines.join("\n")}\nমোট TP: ৳${total.toFixed(2)}`;
+      navigator.clipboard?.writeText(text);
+      closeShareOptions(); showToast("মেমো টেক্সট কপি হয়েছে!");
+    };
+    window.shareAsJpg = async () => {
+      const area = document.getElementById("memoCaptureArea");
+      area.classList.add("memo-export-mode");
+      const canvas = await html2canvas(area, { scale: 2, backgroundColor: "#ffffff" });
+      area.classList.remove("memo-export-mode");
+      const url = canvas.toDataURL("image/jpeg", 0.92);
+      const a = document.createElement("a"); a.href = url; a.download = `pran-memo-${Date.now()}.jpg`; a.click();
+      closeShareOptions(); showToast("JPG মেমো ডাউনলোড হয়েছে!");
+    };
+
+    window.openBackupModal = () => { applyUserUI(); document.getElementById("backupModal").classList.remove("hidden"); lucide.createIcons(); };
+    window.closeBackupModal = () => document.getElementById("backupModal").classList.add("hidden");
+    window.exportJSON = () => {
+      const blob = new Blob([JSON.stringify({ products, categories, specialRates, shops }, null, 2)], { type: "application/json" });
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "pran-products-backup.json"; a.click();
+    };
+    window.exportCSV = () => {
+      const rows = [["code", "name", "category", "factor", "dp", "tp", "mrp"], ...products.map(p => [p.code, p.name, p.category, p.factor ?? "", p.dp ?? "", p.tp ?? "", p.mrp ?? ""])];
+      const csv = rows.map(r => r.map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\n");
+      const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" })); a.download = "pran-products.csv"; a.click();
+    };
+    window.exportExcel = () => {
+      const ws = XLSX.utils.json_to_sheet(products); const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "Products"); XLSX.writeFile(wb, "pran-products.xlsx");
+    };
+    window.importBackupFile = async (mode) => {
+      if (!isAdmin()) return;
+      const file = document.getElementById("backupFileInput").files?.[0]; if (!file) return;
+      const ext = file.name.split(".").pop().toLowerCase();
+      let imported = [];
+      if (ext === "json") {
+        const data = JSON.parse(await file.text());
+        imported = Array.isArray(data) ? data : (data.products || []);
+        if (data.specialRates) { specialRates = data.specialRates; await saveSpecialRatesCloud(); }
+      } else {
+        const wb = XLSX.read(await file.arrayBuffer(), { type: "array" });
+        imported = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
+      }
+      const clean = imported.map(sanitizeProduct).filter(p => p.name);
+      if (mode === "replace") products = clean;
+      else {
+        const map = new Map(products.map(p => [getProductKey(p), p]));
+        clean.forEach(p => map.set(getProductKey(p), p));
+        products = Array.from(map.values());
+      }
+      await saveCatalogCloud(); closeBackupModal(); renderProducts(); renderSpecialProductsCatalog();
+      showToast(`${clean.length}টি প্রোডাক্ট ইমপোর্ট হয়েছে!`);
+    };
+
+    window.openResetModal = () => document.getElementById("resetModal").classList.remove("hidden");
+    window.closeResetModal = () => document.getElementById("resetModal").classList.add("hidden");
+    window.confirmResetData = async () => {
+      localStorage.removeItem(STORAGE_KEYS[0]); localStorage.removeItem(CATEGORIES_KEY); localStorage.removeItem(DELETED_CATEGORIES_KEY);
+      products = []; categories = [...DEFAULT_CATEGORIES]; deletedCategories.clear();
+      await saveCatalogCloud(); closeResetModal(); renderCategoryTabs(); renderProducts();
+      showToast("রিসেট সম্পন্ন হয়েছে");
+    };
+
+    // ===== Firebase Live Listeners =====
+    function startLiveListeners() {
+      onSnapshot(cloudDocRef, (snap) => {
+        if (!snap.exists()) { setSyncStatus("ক্লাউড প্রস্তুত ✓"); return; }
+        const data = snap.data() || {};
+        if (Array.isArray(data.products) && data.products.length) {
+          products = data.products.map(sanitizeProduct);
+          localStorage.setItem(STORAGE_KEYS[0], JSON.stringify(products));
+        }
+        if (Array.isArray(data.categories)) {
+          categories = Array.from(new Set([...DEFAULT_CATEGORIES, ...data.categories]));
+          localStorage.setItem(CATEGORIES_KEY, JSON.stringify(categories));
+        }
+        if (Array.isArray(data.deletedCategories)) {
+          deletedCategories = new Set(data.deletedCategories);
+          localStorage.setItem(DELETED_CATEGORIES_KEY, JSON.stringify([...deletedCategories]));
+        }
+        if (data.specialRates && typeof data.specialRates === "object") {
+          specialRates = data.specialRates;
+          localStorage.setItem(SPECIAL_RATES_KEY, JSON.stringify(specialRates));
+        }
+        if (data.ownerPhoto) {
+          localStorage.setItem(OWNER_PHOTO_KEY, data.ownerPhoto);
+          document.getElementById("ownerAvatarImg").src = data.ownerPhoto;
+        }
+        setSyncStatus("লাইভ সিঙ্কড ✓");
+        renderCategoryTabs(); renderProducts(); updateSpecialProductsCountBadge();
+      }, () => setSyncStatus("অফলাইন (লোকাল)", true));
+
+      onSnapshot(ordersColRef, (qs) => {
+        const cloudOrders = [];
+        qs.forEach(d => { const o = d.data(); if (o && !deletedOrderIds.has(o.id || d.id)) cloudOrders.push({ ...o, id: o.id || d.id }); });
+        if (cloudOrders.length) {
+          cloudOrders.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+          savedOrders = cloudOrders;
+          localStorage.setItem(SAVED_ORDERS_KEY, JSON.stringify(savedOrders));
+        }
+        updateTodayAndMonthTotals(); renderSavedOrders();
+      }, () => {});
+    }
+
+    // ===== Init =====
+    const savedUser = localStorage.getItem(LOCAL_USER_KEY);
+    if (savedUser) { try { currentUser = JSON.parse(savedUser); isOwner = currentUser?.role === "owner"; } catch {} }
+    loadLocalState();
+    applyUserUI();
+    renderCategoryTabs();
+    renderProducts();
+    renderOrderCart();
+    updateTodayAndMonthTotals();
+    updateSpecialProductsCountBadge();
+    startLiveListeners();
+
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      searchQuery = e.target.value || "";
+      document.getElementById("clearSearchBtn").classList.toggle("hidden", !searchQuery.trim());
+      renderProducts();
+    });
+    lucide.createIcons();
   </script>
 </body>
 </html>
