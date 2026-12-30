@@ -430,12 +430,23 @@ function loadSpecialProducts(){try{const raw=localStorage.getItem(SPECIAL_PRODUC
 function saveSpecialProductsLocal(){localStorage.setItem(SPECIAL_PRODUCTS_KEY,JSON.stringify(specialProducts));renderSpecialProducts();}
 async function saveSpecialProductsCloud(){try{await setDoc(cloudDocRef,{specialProducts,updatedAt:new Date().toISOString()},{merge:true});}catch{}}
 
-window.openSpecialModal=()=>{
-  document.getElementById("spName").value="";document.getElementById("spCode").value="";document.getElementById("spPrice").value="";document.getElementById("spQty").value="1";document.getElementById("spNote").value="";document.getElementById("specialSearchInput").value="";
-  document.getElementById("specialAddShopBox").classList.add("hidden");document.getElementById("specialFormBody").classList.add("hidden");document.getElementById("specialFormChevron").textContent="▾";
-  populateSpecialShopSelect();renderSpecialProducts();document.getElementById("specialModal").classList.remove("hidden");lucide.createIcons();
+window.openSpecialPage = () => {
+  document.getElementById("spName").value = "";
+  document.getElementById("spCode").value = "";
+  document.getElementById("spPrice").value = "";
+  document.getElementById("spQty").value = "1";
+  document.getElementById("spNote").value = "";
+  document.getElementById("specialSearchInput").value = "";
+  document.getElementById("specialAddShopBox").classList.add("hidden");
+  document.getElementById("specialFormBody").classList.add("hidden");
+  document.getElementById("specialFormChevron").textContent = "▾";
+  populateSpecialShopSelect();
+  renderSpecialProducts();
+  document.getElementById("specialPage").classList.remove("hidden");
+  lucide.createIcons();
 };
-window.closeSpecialModal=()=>document.getElementById("specialModal").classList.add("hidden");
+
+window.closeSpecialPage = () => document.getElementById("specialPage").classList.add("hidden");
 window.clearSpecialSearch=()=>{document.getElementById("specialSearchInput").value="";renderSpecialList();};
 window.toggleSpecialFormDropdown=()=>{const body=document.getElementById("specialFormBody"),chev=document.getElementById("specialFormChevron");const isHidden=body.classList.toggle("hidden");chev.textContent=isHidden?"▾":"▴";if(!isHidden)setSpecialFormMode("new");};
 window.setSpecialFormMode=mode=>{
