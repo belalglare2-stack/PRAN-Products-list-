@@ -2,7 +2,7 @@
 <html lang="bn">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>PRAN Products list</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
@@ -11,16 +11,47 @@
   <link rel="manifest" href="manifest.json" />
   <style>
     .dash-card {
-      width: 100%; max-width: 440px; border-radius: 20px; padding: 10px 12px; color: #f3fff6;
+      width: 100%; max-width: 440px; border-radius: 16px; padding: 8px 10px; color: #f3fff6;
       background:
         radial-gradient(circle at 88% 18%, rgba(163, 255, 70, 0.32), transparent 45%),
         linear-gradient(145deg, #0c7a2c 0%, #06441b 55%, #042911 100%);
-      border: 2px solid rgba(132, 255, 102, 0.65);
-      box-shadow: 0 0 18px rgba(22, 197, 74, 0.28);
+      border: 1.5px solid rgba(132, 255, 102, 0.65);
+      box-shadow: 0 0 14px rgba(22, 197, 74, 0.25);
     }
-    .owner-pill { background: rgba(3, 36, 15, 0.85); border: 1.5px solid rgba(110, 231, 130, 0.65); }
-    .ctrl-btn { background: rgba(4, 42, 18, 0.92); border: 1.5px solid rgba(110, 231, 130, 0.6); }
+    .owner-pill { background: rgba(3, 36, 15, 0.85); border: 1px solid rgba(110, 231, 130, 0.65); }
+    .ctrl-btn { background: rgba(4, 42, 18, 0.92); border: 1px solid rgba(110, 231, 130, 0.6); }
     .ctrl-btn.backup { background: linear-gradient(180deg, #fbbf24 0%, #ea580c 100%); border-color: #fde68a; }
+    
+    /* হেডার একদম উপরে ফিক্সড রাখার নিশ্চিত স্টাইল */
+    header.app-top-header {
+      position: fixed !important;
+      top: 0 !important;
+      left: 0 !important;
+      right: 0 !important;
+      z-index: 60 !important;
+      background: rgba(2, 6, 23, 0.98) !important;
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid #1e293b;
+      padding: 6px 8px !important;
+      max-height: 44vh;
+      overflow-y: auto;
+    }
+    main.app-main-content {
+      padding-top: 44vh !important; /* হেডারের নিচে যাতে প্রোডাক্ট ঢাকা না পড়ে */
+      padding-left: 10px;
+      padding-right: 10px;
+      max-width: 1024px;
+      margin: 0 auto;
+    }
+    /* মডালের ভেতরের হেডার ও সার্চ উপরে স্টিকি */
+    .special-modal-top-sticky {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: #020617;
+      padding-bottom: 6px;
+      border-bottom: 1px solid #1e293b;
+    }
     .memo-export-mode .memo-controls,
     .memo-export-mode .memo-remove-btn,
     .memo-export-mode .memo-qty-input { display: none !important; }
@@ -54,96 +85,182 @@
     </div>
   </div>
 
-  <!-- Header (Sticky Top) -->
-  <header class="sticky top-0 z-30 bg-slate-950/95 backdrop-blur border-b border-slate-800 px-3 py-2">
-    <div class="max-w-5xl mx-auto space-y-2">
+  <!-- Header (একদম উপরে ফিক্সড) -->
+  <header class="app-top-header">
+    <div class="max-w-5xl mx-auto space-y-1.5">
+      <!-- ড্যাশবোর্ড কার্ড -->
       <section class="dash-card mx-auto">
         <div class="flex items-center justify-between gap-2">
-          <div class="flex items-center gap-2 text-base font-extrabold tracking-tight">
+          <div class="flex items-center gap-1.5 text-sm font-extrabold tracking-tight">
             <span>📦</span><span>PRAN Products list</span>
           </div>
-          <button type="button" onclick="triggerOwnerPhotoUpload()" class="relative w-10 h-10 shrink-0">
-            <img id="ownerAvatarImg" src="https://via.placeholder.com/120x120.png?text=Owner" alt="Owner" class="w-full h-full object-cover rounded-full border-2 border-amber-400 bg-emerald-950" />
-            <span class="absolute -right-0.5 -bottom-0.5 w-3.5 h-3.5 rounded-full bg-emerald-600 border-2 border-white text-white text-[8px] font-bold flex items-center justify-center">✓</span>
-          </button>
-          <input type="file" id="ownerPhotoInput" accept="image/*" class="hidden" onchange="handleOwnerPhotoUpload(event)" />
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="triggerOwnerPhotoUpload()" class="relative w-8 h-8 shrink-0">
+              <img id="ownerAvatarImg" src="https://via.placeholder.com/120x120.png?text=Owner" alt="Owner" class="w-full h-full object-cover rounded-full border-2 border-amber-400 bg-emerald-950" />
+              <span class="absolute -right-0.5 -bottom-0.5 w-3 h-3 rounded-full bg-emerald-600 border border-white text-white text-[6px] font-bold flex items-center justify-center">✓</span>
+            </button>
+            <input type="file" id="ownerPhotoInput" accept="image/*" class="hidden" onchange="handleOwnerPhotoUpload(event)" />
+          </div>
         </div>
-        <div class="owner-pill mt-1.5 rounded-full px-3 py-1 text-[11px] font-bold flex items-center justify-between gap-2">
+
+        <div class="owner-pill mt-1 rounded-full px-2.5 py-0.5 text-[10px] font-bold flex items-center justify-between gap-2">
           <span class="truncate">👥 এপসের মালিক - মোঃ বেলাল মাহমুদ</span>
-          <span id="photoBtnLabel" onclick="triggerOwnerPhotoUpload()" class="text-[10px] text-amber-300 cursor-pointer shrink-0">ছবি 🔒</span>
+          <span id="photoBtnLabel" onclick="triggerOwnerPhotoUpload()" class="text-[9px] text-amber-300 cursor-pointer shrink-0">ছবি 🔒</span>
         </div>
-        <div class="grid grid-cols-3 gap-1.5 mt-1.5">
-          <button type="button" onclick="openBackupModal()" class="ctrl-btn backup text-white rounded-xl px-2 py-1 text-[10px] font-bold flex items-center justify-center gap-1 truncate">☁️ JSON/CSV/XLSX</button>
-          <button type="button" onclick="openAddModal()" class="ctrl-btn text-white rounded-xl px-2 py-1 text-[10px] font-bold flex items-center justify-center gap-1 truncate">➕ নতুন যোগ</button>
-          <button type="button" onclick="openOrderDrawer('history')" class="ctrl-btn text-emerald-200 rounded-xl px-2 py-1 text-[10px] font-bold flex items-center justify-center gap-1 truncate">📋 সেভড (<span id="savedOrdersCount">0</span>)</button>
+
+        <div class="grid grid-cols-3 gap-1 mt-1">
+          <button type="button" onclick="openBackupModal()" class="ctrl-btn backup text-white rounded-lg px-1.5 py-1 text-[9px] font-bold flex items-center justify-center gap-1 truncate">☁️ JSON/CSV/XLSX</button>
+          <button type="button" onclick="openAddModal()" class="ctrl-btn text-white rounded-lg px-1.5 py-1 text-[9px] font-bold flex items-center justify-center gap-1 truncate">➕ নতুন যোগ</button>
+          <button type="button" onclick="openOrderDrawer('history')" class="ctrl-btn text-emerald-200 rounded-lg px-1.5 py-1 text-[9px] font-bold flex items-center justify-center gap-1 truncate">📋 সেভড (<span id="savedOrdersCount">0</span>)</button>
         </div>
-        <div class="mt-1.5 flex items-center justify-between gap-2 bg-emerald-950/90 border border-emerald-400/40 rounded-full px-3 py-0.5 text-[10px] font-semibold text-emerald-50">
+
+        <div class="mt-1 flex items-center justify-between gap-2 bg-emerald-950/90 border border-emerald-400/40 rounded-full px-2.5 py-0.5 text-[9px] font-semibold text-emerald-50">
           <span class="truncate">🔥 ফোন + Firebase ক্লাউড লাইভ সংরক্ষিত</span>
           <button type="button" onclick="openPinModal()" class="text-amber-300 font-bold shrink-0">🔒 <span id="ownerBtnText">পিন</span></button>
         </div>
-        <div class="mt-1 flex items-center justify-between gap-2 bg-slate-900/60 border border-slate-700 rounded-full px-3 py-0.5 text-[10px] font-semibold text-slate-300">
+
+        <div class="mt-0.5 flex items-center justify-between gap-2 bg-slate-900/60 border border-slate-700 rounded-full px-2.5 py-0.5 text-[9px] font-semibold text-slate-300">
           <span id="currentUserLabel" class="truncate">👤 লোড হচ্ছে...</span>
           <button type="button" onclick="logoutUser()" class="text-rose-300 font-bold shrink-0">লগআউট</button>
         </div>
       </section>
 
+      <!-- স্ট্যাটস কার্ড ও স্পেশাল বাটন -->
       <div class="max-w-5xl mx-auto grid grid-cols-2 sm:grid-cols-4 gap-1.5">
-        <div class="bg-slate-900 border border-slate-800 rounded-xl px-2.5 py-1.5 flex items-center justify-between">
-          <span class="text-[10px] text-slate-400">মোট প্রোডাক্ট</span>
+        <div class="bg-slate-900 border border-slate-800 rounded-lg px-2 py-1 flex items-center justify-between">
+          <span class="text-[9px] text-slate-400">মোট প্রোডাক্ট</span>
           <span id="totalBadge" class="text-xs font-bold text-emerald-400">(0)</span>
         </div>
-        <div class="bg-slate-900 border border-slate-800 rounded-xl px-2.5 py-1.5 flex items-center justify-between">
-          <span class="text-[10px] text-slate-400">আজকের অর্ডার</span>
+        <div class="bg-slate-900 border border-slate-800 rounded-lg px-2 py-1 flex items-center justify-between">
+          <span class="text-[9px] text-slate-400">আজকের অর্ডার</span>
           <span id="todayOrdersTotal" class="text-xs font-bold text-amber-300">৳0</span>
         </div>
-        <div class="bg-slate-900 border border-slate-800 rounded-xl px-2.5 py-1.5 flex items-center justify-between">
-          <span class="text-[10px] text-slate-400">মাসিক অর্ডার</span>
+        <div class="bg-slate-900 border border-slate-800 rounded-lg px-2 py-1 flex items-center justify-between">
+          <span class="text-[9px] text-slate-400">মাসিক অর্ডার</span>
           <span id="monthOrdersTotal" class="text-xs font-bold text-lime-300">৳0</span>
         </div>
-        <button type="button" onclick="openOrderDrawer('memo')" class="bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl px-2.5 py-1.5 text-[11px] font-bold flex items-center justify-center gap-1">
-          <span>মেমো</span><span class="bg-black/25 px-1.5 py-0.5 rounded-md">(<span id="orderCountBadge">0</span>)</span>
+        <button type="button" onclick="openOrderDrawer('memo')" class="bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg px-2 py-1 text-[10px] font-bold flex items-center justify-center gap-1">
+          <span>মেমো</span><span class="bg-black/25 px-1.5 py-0.5 rounded">(<span id="orderCountBadge">0</span>)</span>
         </button>
       </div>
 
-      <div class="max-w-5xl mx-auto">
+      <!-- স্পেশাল প্রোডাক্ট ও সার্চ বার একদম উপরে -->
+      <div class="max-w-5xl mx-auto space-y-1.5">
         <button type="button" onclick="openSpecialModal()" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 rounded-xl px-3 py-1.5 text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-md">
           <span>⭐</span><span>স্পেশাল প্রোডাক্ট</span><span class="bg-black/20 px-1.5 py-0.5 rounded-md">(<span id="specialCountBadge">0</span>)</span>
         </button>
-      </div>
 
-      <div class="max-w-5xl mx-auto flex items-center gap-2">
-        <div class="relative flex-1">
-          <input id="searchInput" type="text" placeholder="🔍 কোড, নাম বা গ্রুপ দিয়ে খুঁজুন..." class="w-full bg-amber-300 text-slate-950 placeholder-slate-900 font-extrabold rounded-xl pl-3.5 pr-9 py-2 text-xs outline-none border-2 border-amber-500 focus:ring-4 focus:ring-amber-400/40" />
-          <button id="clearSearchBtn" type="button" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-900 hover:text-black text-xs font-extrabold">✕</button>
+        <div class="flex items-center gap-1.5">
+          <div class="relative flex-1">
+            <input id="searchInput" type="text" placeholder="🔍 কোড, নাম বা গ্রুপ দিয়ে খুঁজুন..." class="w-full bg-amber-300 text-slate-950 placeholder-slate-900 font-extrabold rounded-xl pl-3 pr-7 py-1.5 text-xs outline-none border-2 border-amber-500" />
+            <button id="clearSearchBtn" type="button" onclick="clearSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-900 text-xs font-extrabold">✕</button>
+          </div>
+          <button id="resetDataBtn" type="button" onclick="openResetModal()" class="hidden px-2.5 py-1.5 bg-rose-600 text-white rounded-xl text-[10px] font-bold shrink-0">রিসেট</button>
         </div>
-        <button id="resetDataBtn" type="button" onclick="openResetModal()" class="hidden px-3 py-2 bg-rose-600 hover:bg-rose-500 text-white rounded-xl text-xs font-bold shrink-0">রিসেট</button>
       </div>
     </div>
   </header>
 
-  <main class="max-w-5xl mx-auto px-3 pt-3 space-y-3">
+  <!-- মেইন কন্টেন্ট -->
+  <main class="app-main-content space-y-2.5">
     <div class="flex items-center gap-2">
-      <div id="categoryTabs" class="flex-1 flex items-center gap-2 overflow-x-auto pb-1"></div>
-      <button id="manageCatBtn" type="button" onclick="openCategoryModal()" class="hidden shrink-0 px-3 py-1 rounded-full text-xs font-bold bg-amber-400 hover:bg-amber-300 text-slate-950">⚙️ ক্যাটাগরি</button>
+      <div id="categoryTabs" class="flex-1 flex items-center gap-1.5 overflow-x-auto pb-1"></div>
+      <button id="manageCatBtn" type="button" onclick="openCategoryModal()" class="hidden shrink-0 px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-400 text-slate-950">⚙️ ক্যাটাগরি</button>
     </div>
-    <div class="flex items-center justify-between text-xs text-slate-400">
+    <div class="flex items-center justify-between text-[11px] text-slate-400">
       <span id="resultCountText">লোড হচ্ছে...</span>
-      <div class="flex items-center gap-3">
-        <span id="syncStatus" class="text-[11px] text-emerald-400">কানেক্ট হচ্ছে...</span>
-        <button type="button" onclick="resetFilters()" class="text-emerald-400 font-semibold hover:underline">ফিল্টার রিসেট</button>
+      <div class="flex items-center gap-2">
+        <span id="syncStatus" class="text-[10px] text-emerald-400">কানেক্ট হচ্ছে...</span>
+        <button type="button" onclick="resetFilters()" class="text-emerald-400 font-semibold">ফিল্টার রিসেট</button>
       </div>
     </div>
-    <div id="productContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+    <div id="productContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
     <div id="emptyState" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-8 text-center space-y-2">
       <p class="text-sm font-bold text-slate-200">কোনো প্রোডাক্ট পাওয়া যায়নি</p>
       <button type="button" onclick="resetFilters()" class="px-4 py-2 bg-emerald-600 text-white rounded-xl text-xs font-semibold">সব প্রোডাক্ট দেখুন</button>
     </div>
   </main>
 
-  <div id="floatingOrderBar" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-40 bg-slate-900 text-white px-4 py-2.5 rounded-full shadow-2xl border border-emerald-500/50 flex items-center gap-4 text-xs sm:text-sm">
+  <!-- Floating Order Bar -->
+  <div id="floatingOrderBar" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-40 bg-slate-900 text-white px-4 py-2 rounded-full shadow-2xl border border-emerald-500/50 flex items-center gap-4 text-xs">
     <span>আইটেম: <strong id="barItemCount">0</strong></span>
     <span>মোট TP: <strong id="barTpTotal" class="text-red-400 font-extrabold">৳ 0.00</strong></span>
-    <button type="button" onclick="openOrderDrawer('memo')" class="bg-emerald-600 hover:bg-emerald-500 px-3 py-1 rounded-full font-bold">মেমো দেখুন</button>
+    <button type="button" onclick="openOrderDrawer('memo')" class="bg-emerald-600 px-3 py-1 rounded-full font-bold">মেমো দেখুন</button>
+  </div>
+
+  <!-- Special Modal (উপরে স্টিকি সার্চ ও দোকান নির্বাচন) -->
+  <div id="specialModal" class="fixed inset-0 z-50 hidden bg-slate-900/80 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-slate-950 text-slate-100 w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl shadow-2xl border border-slate-700 overflow-hidden max-h-[92vh] flex flex-col">
+      
+      <!-- মডালের উপরের অংশ (ফিক্সড/স্টিকি) -->
+      <div class="special-modal-top-sticky px-4 pt-3 pb-2 space-y-2">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-extrabold text-amber-400">⭐ স্পেশাল প্রোডাক্ট ও রেট</h3>
+          <button type="button" onclick="closeSpecialModal()" class="p-1 text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+        </div>
+
+        <!-- দোকান নির্বাচন -->
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-2 space-y-1.5">
+          <div class="flex items-center justify-between">
+            <label class="text-[11px] font-bold text-emerald-400">🏪 দোকান নির্বাচন করুন</label>
+            <button type="button" onclick="toggleSpecialAddShopBox()" class="text-[11px] font-bold text-amber-400">➕ নতুন দোকান</button>
+          </div>
+          <select id="specialShopSelect" onchange="onSpecialShopChange()" class="w-full px-2.5 py-1.5 rounded-lg text-xs font-bold border border-slate-700 bg-slate-950 text-white outline-none"></select>
+          <div id="specialAddShopBox" class="hidden pt-1.5 border-t border-slate-800 space-y-1.5">
+            <input id="spNewShopName" type="text" placeholder="নতুন দোকানের নাম" class="w-full px-2.5 py-1.5 border border-slate-700 bg-slate-950 rounded-lg text-xs text-white" />
+            <div class="grid grid-cols-2 gap-1.5">
+              <input id="spNewShopPhone" type="text" placeholder="মোবাইল" class="w-full px-2.5 py-1.5 border border-slate-700 bg-slate-950 rounded-lg text-xs text-white" />
+              <input id="spNewShopOrderMan" type="text" placeholder="অর্ডারম্যান" class="w-full px-2.5 py-1.5 border border-slate-700 bg-slate-950 rounded-lg text-xs text-white" />
+            </div>
+            <button type="button" onclick="saveSpecialNewShop()" class="w-full py-1.5 bg-emerald-600 text-white rounded-lg text-xs font-bold">দোকান সেভ করুন</button>
+          </div>
+        </div>
+
+        <!-- ড্রপডাউন ফর্ম (উপরে থাকবে) -->
+        <div class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
+          <button type="button" onclick="toggleSpecialFormDropdown()" class="w-full px-3 py-2 flex items-center justify-between text-xs font-extrabold text-amber-400">
+            <span>➕ নতুন স্পেশাল প্রোডাক্ট / রেট এড</span>
+            <span id="specialFormChevron" class="text-sm">▾</span>
+          </button>
+          <div id="specialFormBody" class="hidden px-3 pb-3 pt-1 space-y-2 border-t border-slate-800">
+            <div class="flex gap-1.5 mb-1">
+              <button type="button" onclick="setSpecialFormMode('new')" id="spModeNewBtn" class="flex-1 py-1 rounded-lg text-[10px] font-bold bg-emerald-600 text-white">নতুন প্রোডাক্ট এড</button>
+              <button type="button" onclick="setSpecialFormMode('edit')" id="spModeEditBtn" class="flex-1 py-1 rounded-lg text-[10px] font-bold bg-slate-800 text-slate-300">এক্সিস্টিং রেট এডিট</button>
+            </div>
+            <div id="spNewFormSection" class="space-y-1.5">
+              <div class="grid grid-cols-2 gap-1.5">
+                <input id="spName" type="text" placeholder="প্রোডাক্টের নাম" class="col-span-2 px-2.5 py-1.5 border border-slate-700 bg-slate-950 rounded-lg text-xs text-white" />
+                <input id="spCode" type="text" placeholder="কোড (ঐচ্ছিক)" class="px-2.5 py-1.5 border border-slate-700 bg-slate-950 rounded-lg text-xs text-white" />
+                <input id="spPrice" type="number" step="any" placeholder="স্পেশাল TP রেট (৳)" class="px-2.5 py-1.5 border border-slate-700 bg-slate-950 rounded-lg text-xs text-white" />
+                <input id="spQty" type="number" step="any" placeholder="পরিমাণ" value="1" class="px-2.5 py-1.5 border border-slate-700 bg-slate-950 rounded-lg text-xs text-white" />
+                <input id="spNote" type="text" placeholder="নোট (ঐচ্ছিক)" class="px-2.5 py-1.5 border border-slate-700 bg-slate-950 rounded-lg text-xs text-white" />
+              </div>
+              <button type="button" onclick="addSpecialProductForShop()" class="w-full py-2 bg-emerald-600 text-white rounded-lg text-xs font-extrabold">স্পেশাল রেট সেভ করুন</button>
+            </div>
+            <div id="spEditFormSection" class="hidden space-y-1.5">
+              <select id="spEditSelect" onchange="onSpecialEditSelectChange()" class="w-full px-2.5 py-1.5 border border-slate-700 bg-slate-950 rounded-lg text-xs text-white"></select>
+              <input id="spEditPrice" type="number" step="any" placeholder="নতুন স্পেশাল TP রেট (৳)" class="w-full px-2.5 py-1.5 border border-slate-700 bg-slate-950 rounded-lg text-xs text-white" />
+              <button type="button" onclick="updateExistingSpecialRate()" class="w-full py-2 bg-sky-600 text-white rounded-lg text-xs font-extrabold">রেট আপডেট করুন</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- সার্চ বার (উপরে থাকবে) -->
+        <div class="relative">
+          <input id="specialSearchInput" type="text" oninput="renderSpecialList()" placeholder="🔍 কোড, নাম বা গ্রুপ দিয়ে খুঁজুন..." class="w-full bg-amber-300 text-slate-950 placeholder-slate-900 font-extrabold rounded-lg pl-3 pr-8 py-1.5 text-xs outline-none border-2 border-amber-500" />
+          <button type="button" onclick="clearSpecialSearch()" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-900 font-extrabold text-xs">✕</button>
+        </div>
+      </div>
+
+      <!-- নিচের স্ক্রলযোগ্য লিস্ট -->
+      <div class="p-3.5 overflow-y-auto flex-1 space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-slate-300" id="specialListTitle">এই দোকানের স্পেশাল প্রোডাক্ট</span>
+          <span class="text-[11px] text-amber-400 font-bold" id="specialShopCountBadge">0 টি</span>
+        </div>
+        <div id="specialProductList" class="space-y-2"></div>
+      </div>
+    </div>
   </div>
 
   <!-- Order Drawer -->
@@ -151,19 +268,19 @@
     <div class="bg-slate-50 text-slate-900 w-full max-w-none h-full flex flex-col">
       <div class="px-4 py-3 bg-slate-900 text-white flex items-center justify-between gap-3 border-b border-slate-800">
         <div class="flex items-center gap-2.5 min-w-0">
-          <button type="button" onclick="closeOrderDrawer()" class="px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold flex items-center gap-1 shrink-0"><span>←</span><span>ব্যাক</span></button>
+          <button type="button" onclick="closeOrderDrawer()" class="px-3 py-1.5 rounded-xl bg-amber-400 text-slate-950 text-xs font-extrabold flex items-center gap-1 shrink-0">← ব্যাক</button>
           <div class="min-w-0">
-            <h3 class="text-sm sm:text-base font-bold truncate">অর্ডার মেমো ও হিস্ট্রি</h3>
+            <h3 class="text-sm font-bold truncate">অর্ডার মেমো ও হিস্ট্রি</h3>
             <p class="text-[11px] text-slate-400">সংরক্ষিত অর্ডার: <span id="drawerSavedCount">0</span></p>
           </div>
         </div>
         <button type="button" onclick="closeOrderDrawer()" class="p-1.5 text-slate-300 hover:text-white shrink-0"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
       <div class="grid grid-cols-2 border-b border-slate-200 bg-slate-100">
-        <button id="tabMemoBtn" type="button" onclick="switchOrderTab('memo')" class="py-2.5 text-xs sm:text-sm font-bold border-b-2 border-emerald-600 text-emerald-700 bg-white">চলতি মেমো</button>
-        <button id="tabHistoryBtn" type="button" onclick="switchOrderTab('history')" class="py-2.5 text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-600">সেভড অর্ডার</button>
+        <button id="tabMemoBtn" type="button" onclick="switchOrderTab('memo')" class="py-2.5 text-xs font-bold border-b-2 border-emerald-600 text-emerald-700 bg-white">চলতি মেমো</button>
+        <button id="tabHistoryBtn" type="button" onclick="switchOrderTab('history')" class="py-2.5 text-xs font-bold border-b-2 border-transparent text-slate-600">সেভড অর্ডার</button>
       </div>
-      <div id="memoTabPanel" class="flex-1 overflow-y-auto p-3 sm:p-4 space-y-3">
+      <div id="memoTabPanel" class="flex-1 overflow-y-auto p-3 space-y-3">
         <div id="memoCaptureArea" class="bg-white border border-slate-200 rounded-xl p-3 space-y-3">
           <div class="border-b border-slate-200 pb-2 flex items-start justify-between gap-2">
             <div>
@@ -176,16 +293,13 @@
           <div class="memo-controls space-y-2.5">
             <div class="flex items-center justify-between">
               <label class="text-xs font-bold text-slate-800">🏪 দোকান নির্বাচন</label>
-              <button type="button" onclick="toggleAddShopForm()" class="text-xs font-bold text-emerald-700 flex items-center gap-1">
-                <span>➕</span><span>নতুন দোকান</span>
-              </button>
+              <button type="button" onclick="toggleAddShopForm()" class="text-xs font-bold text-emerald-700">➕ নতুন দোকান</button>
             </div>
-
-            <div id="selectedShopSummary" class="hidden px-3 py-2.5 rounded-xl bg-emerald-50 border-2 border-emerald-500 text-xs font-bold text-emerald-950">
+            <div id="selectedShopSummary" class="hidden px-3 py-2 rounded-xl bg-emerald-50 border-2 border-emerald-500 text-xs font-bold text-emerald-950">
               <div class="flex items-start justify-between gap-2">
                 <div class="min-w-0 flex-1">
                   <div id="selectedShopName" class="truncate font-extrabold"></div>
-                  <div id="selectedShopMeta" class="text-[10px] font-semibold text-emerald-700 mt-0.5 truncate"></div>
+                  <div id="selectedShopMeta" class="text-[10px] font-semibold text-emerald-700 truncate"></div>
                 </div>
                 <div class="flex items-center gap-1 shrink-0">
                   <button type="button" onclick="openEditShopModal()" class="text-[10px] font-extrabold text-sky-700 bg-white border border-sky-300 px-2 py-1 rounded-lg">✏️ এডিট</button>
@@ -193,11 +307,9 @@
                 </div>
               </div>
             </div>
-
-            <select id="shopSelect" onchange="onShopSelectChange()" class="w-full px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold border-2 border-slate-300 bg-slate-50 text-slate-900 outline-none transition"></select>
+            <select id="shopSelect" onchange="onShopSelectChange()" class="w-full px-3 py-2 rounded-xl text-xs font-bold border-2 border-slate-300 bg-slate-50 text-slate-900 outline-none"></select>
             <input id="shopSearchInput" type="text" oninput="renderShopChips()" placeholder="🔍 দোকান খুঁজুন..." class="hidden w-full px-3 py-2 rounded-lg text-xs border border-slate-300 bg-slate-50" />
             <div id="shopChipsContainer" class="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto"></div>
-
             <div id="addShopBox" class="hidden pt-2 border-t border-slate-100 space-y-1.5">
               <input id="newShopName" type="text" placeholder="দোকানের নাম" class="w-full px-2.5 py-2 border border-slate-300 rounded-lg text-xs" />
               <div class="grid grid-cols-2 gap-1.5">
@@ -210,109 +322,38 @@
             <input id="orderShopPhone" type="hidden" />
             <input id="orderManName" type="hidden" />
             <div class="relative pt-1">
-              <input id="memoProductSearch" type="text" oninput="renderMemoSearchResults()" placeholder="🔍 প্রোডাক্ট খুঁজুন (কোড বা নাম)..." class="w-full px-4 py-3.5 rounded-2xl bg-amber-300 text-slate-950 placeholder-slate-900 font-extrabold text-sm sm:text-base border-2 border-amber-500 shadow-sm outline-none focus:ring-4 focus:ring-amber-400/50" />
+              <input id="memoProductSearch" type="text" oninput="renderMemoSearchResults()" placeholder="🔍 প্রোডাক্ট খুঁজুন (কোড বা নাম)..." class="w-full px-4 py-3 rounded-2xl bg-amber-300 text-slate-950 placeholder-slate-900 font-extrabold text-sm border-2 border-amber-500 outline-none" />
               <div id="memoSearchResults" class="hidden mt-1.5 max-h-60 overflow-y-auto bg-white border-2 border-amber-500 rounded-xl divide-y divide-slate-100 shadow-lg"></div>
               <div id="memoMultiAddBar" class="hidden mt-1.5 px-3 py-2 bg-emerald-600 text-white rounded-xl flex items-center justify-between gap-2 text-xs font-bold shadow-md">
                 <span>✅ নির্বাচিত: <span id="memoSelectedCount">0</span>টি</span>
                 <div class="flex items-center gap-1.5">
-                  <button type="button" onclick="clearMemoSelection()" class="px-2 py-1 bg-white/20 hover:bg-white/30 rounded-lg text-[11px]">বাতিল</button>
-                  <button type="button" onclick="addAllSelectedToMemo()" class="px-3 py-1 bg-amber-400 hover:bg-amber-300 text-slate-950 rounded-lg text-[11px] font-extrabold">কার্টে যোগ করুন</button>
+                  <button type="button" onclick="clearMemoSelection()" class="px-2 py-1 bg-white/20 rounded-lg text-[11px]">বাতিল</button>
+                  <button type="button" onclick="addAllSelectedToMemo()" class="px-3 py-1 bg-amber-400 text-slate-950 rounded-lg text-[11px] font-extrabold">কার্টে যোগ করুন</button>
                 </div>
               </div>
             </div>
           </div>
           <div id="orderItemsContainer" class="space-y-1.5"></div>
           <div id="orderEmptyState" class="text-center py-8 text-xs text-slate-500">মেমোতে কোনো প্রোডাক্ট যোগ করা হয়নি।</div>
-          <div class="pt-2 border-t border-slate-200 flex items-center justify-between text-xs sm:text-sm font-bold">
+          <div class="pt-2 border-t border-slate-200 flex items-center justify-between text-xs font-bold">
             <span>মোট আইটেম: <span id="captureTotalItems">0</span></span>
             <span class="text-red-600">মোট TP: <span id="captureTotalTp">৳ 0.00</span></span>
           </div>
         </div>
       </div>
-      <div id="historyTabPanel" class="hidden flex-1 overflow-y-auto p-3 sm:p-4 space-y-2">
+      <div id="historyTabPanel" class="hidden flex-1 overflow-y-auto p-3 space-y-2">
         <div id="savedOrdersList" class="space-y-2"></div>
         <div id="savedOrdersEmpty" class="hidden text-center py-8 text-xs text-slate-500">কোনো সেভ করা অর্ডার নেই।</div>
       </div>
-      <div id="memoFooter" class="p-3 sm:p-4 bg-white border-t border-slate-200 space-y-2.5">
-        <div class="flex items-center justify-between text-xs sm:text-sm">
+      <div id="memoFooter" class="p-3 bg-white border-t border-slate-200 space-y-2">
+        <div class="flex items-center justify-between text-xs">
           <span>আইটেম: <strong id="memoTotalItems">0</strong></span>
           <span>মোট TP: <strong id="memoTotalTp" class="text-red-600 font-extrabold text-base">৳ 0.00</strong></span>
         </div>
         <div class="grid grid-cols-3 gap-2">
-          <button type="button" onclick="clearOrderCart()" class="py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-xl text-xs font-bold">ক্লিয়ার</button>
-          <button type="button" onclick="saveCurrentOrderToHistory()" class="py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold">সেভ</button>
-          <button id="shareMemoJpgBtn" type="button" onclick="openShareOptions()" class="py-2.5 bg-sky-600 hover:bg-sky-700 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-1"><span>📤</span><span>শেয়ার</span></button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Smart Special Product Modal -->
-  <div id="specialModal" class="fixed inset-0 z-50 hidden bg-slate-900/80 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-slate-950 text-slate-100 w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl shadow-2xl border border-slate-700 overflow-hidden max-h-[92vh] flex flex-col">
-      <div class="px-5 py-3.5 bg-slate-900 border-b border-slate-800 flex items-center justify-between">
-        <div>
-          <h3 class="text-base font-extrabold text-amber-400">⭐ স্পেশাল প্রোডাক্ট ও রেট</h3>
-          <p class="text-[11px] text-slate-400">দোকান অনুযায়ী স্পেশাল রেট সেট ও দেখুন</p>
-        </div>
-        <button type="button" onclick="closeSpecialModal()" class="p-1.5 text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
-      </div>
-      <div class="p-3.5 space-y-3 overflow-y-auto flex-1">
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3 space-y-2">
-          <div class="flex items-center justify-between">
-            <label class="text-xs font-bold text-emerald-400">🏪 দোকান নির্বাচন করুন</label>
-            <button type="button" onclick="toggleSpecialAddShopBox()" class="text-xs font-bold text-amber-400 hover:underline">➕ নতুন দোকান</button>
-          </div>
-          <select id="specialShopSelect" onchange="onSpecialShopChange()" class="w-full px-3 py-2 rounded-xl text-xs font-bold border border-slate-700 bg-slate-950 text-white outline-none"></select>
-          <div id="specialAddShopBox" class="hidden pt-2 border-t border-slate-800 space-y-2">
-            <input id="spNewShopName" type="text" placeholder="নতুন দোকানের নাম" class="w-full px-3 py-2 border border-slate-700 bg-slate-950 rounded-lg text-xs text-white" />
-            <div class="grid grid-cols-2 gap-2">
-              <input id="spNewShopPhone" type="text" placeholder="মোবাইল" class="w-full px-3 py-2 border border-slate-700 bg-slate-950 rounded-lg text-xs text-white" />
-              <input id="spNewShopOrderMan" type="text" placeholder="অর্ডারম্যান" class="w-full px-3 py-2 border border-slate-700 bg-slate-950 rounded-lg text-xs text-white" />
-            </div>
-            <button type="button" onclick="saveSpecialNewShop()" class="w-full py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-bold">দোকান সেভ করুন</button>
-          </div>
-        </div>
-
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden">
-          <button type="button" onclick="toggleSpecialFormDropdown()" class="w-full px-3.5 py-3 flex items-center justify-between text-xs font-extrabold text-amber-400 hover:bg-slate-800/60 transition">
-            <span class="flex items-center gap-1.5">➕ নতুন স্পেশাল প্রোডাক্ট / রেট এড</span>
-            <span id="specialFormChevron" class="text-base transition-transform">▾</span>
-          </button>
-          <div id="specialFormBody" class="hidden px-3.5 pb-3.5 pt-1 space-y-2 border-t border-slate-800">
-            <div class="flex gap-2 mb-1">
-              <button type="button" onclick="setSpecialFormMode('new')" id="spModeNewBtn" class="flex-1 py-1.5 rounded-lg text-[11px] font-bold bg-emerald-600 text-white">নতুন প্রোডাক্ট এড</button>
-              <button type="button" onclick="setSpecialFormMode('edit')" id="spModeEditBtn" class="flex-1 py-1.5 rounded-lg text-[11px] font-bold bg-slate-800 text-slate-300">এক্সিস্টিং রেট এডিট</button>
-            </div>
-            <div id="spNewFormSection" class="space-y-2">
-              <div class="grid grid-cols-2 gap-2">
-                <input id="spName" type="text" placeholder="প্রোডাক্টের নাম" class="col-span-2 px-3 py-2 border border-slate-700 bg-slate-950 rounded-xl text-xs text-white" />
-                <input id="spCode" type="text" placeholder="কোড (ঐচ্ছিক)" class="px-3 py-2 border border-slate-700 bg-slate-950 rounded-xl text-xs text-white" />
-                <input id="spPrice" type="number" step="any" placeholder="স্পেশাল TP রেট (৳)" class="px-3 py-2 border border-slate-700 bg-slate-950 rounded-xl text-xs text-white" />
-                <input id="spQty" type="number" step="any" placeholder="পরিমাণ" value="1" class="px-3 py-2 border border-slate-700 bg-slate-950 rounded-xl text-xs text-white" />
-                <input id="spNote" type="text" placeholder="নোট (ঐচ্ছিক)" class="px-3 py-2 border border-slate-700 bg-slate-950 rounded-xl text-xs text-white" />
-              </div>
-              <button type="button" onclick="addSpecialProductForShop()" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-extrabold">স্পেশাল রেট সেভ করুন</button>
-            </div>
-            <div id="spEditFormSection" class="hidden space-y-2">
-              <select id="spEditSelect" onchange="onSpecialEditSelectChange()" class="w-full px-3 py-2 border border-slate-700 bg-slate-950 rounded-xl text-xs text-white"></select>
-              <input id="spEditPrice" type="number" step="any" placeholder="নতুন স্পেশাল TP রেট (৳)" class="w-full px-3 py-2 border border-slate-700 bg-slate-950 rounded-xl text-xs text-white" />
-              <button type="button" onclick="updateExistingSpecialRate()" class="w-full py-2.5 bg-sky-600 hover:bg-sky-500 text-white rounded-xl text-xs font-extrabold">রেট আপডেট করুন</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="relative">
-          <input id="specialSearchInput" type="text" oninput="renderSpecialList()" placeholder="🔍 কোড, নাম বা গ্রুপ দিয়ে খুঁজুন..." class="w-full bg-amber-300 text-slate-950 placeholder-slate-900 font-extrabold rounded-xl pl-3.5 pr-9 py-2.5 text-xs outline-none border-2 border-amber-500 focus:ring-4 focus:ring-amber-400/40" />
-          <button type="button" onclick="clearSpecialSearch()" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-900 font-extrabold text-xs">✕</button>
-        </div>
-
-        <div>
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-bold text-slate-300" id="specialListTitle">এই দোকানের স্পেশাল প্রোডাক্ট</span>
-            <span class="text-[11px] text-amber-400 font-bold" id="specialShopCountBadge">0 টি</span>
-          </div>
-          <div id="specialProductList" class="space-y-2"></div>
+          <button type="button" onclick="clearOrderCart()" class="py-2.5 bg-slate-100 text-slate-800 rounded-xl text-xs font-bold">ক্লিয়ার</button>
+          <button type="button" onclick="saveCurrentOrderToHistory()" class="py-2.5 bg-emerald-600 text-white rounded-xl text-xs font-bold">সেভ</button>
+          <button id="shareMemoJpgBtn" type="button" onclick="openShareOptions()" class="py-2.5 bg-sky-600 text-white rounded-xl text-xs font-bold">📤 শেয়ার</button>
         </div>
       </div>
     </div>
@@ -326,28 +367,19 @@
           <h3 class="text-base font-bold text-slate-900" id="pinModalTitle">🔒 পিন আনলক</h3>
           <p class="text-xs text-slate-500" id="pinModalSubtitle">Owner PIN দিন</p>
         </div>
-        <button type="button" onclick="closePinModal()" class="p-1.5 text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+        <button type="button" onclick="closePinModal()" class="p-1.5 text-slate-400"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
       <div class="p-5 space-y-3">
         <div id="pinUnlockSection" class="space-y-3">
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">পিন লিখুন</label>
-            <input id="pinUnlockInput" type="password" placeholder="Owner PIN" class="w-full px-3 py-2.5 border border-slate-300 rounded-xl text-sm font-bold" />
-          </div>
-          <button type="button" onclick="submitUnlockPin()" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-bold">আনলক করুন</button>
+          <input id="pinUnlockInput" type="password" placeholder="Owner PIN" class="w-full px-3 py-2.5 border border-slate-300 rounded-xl text-sm font-bold" />
+          <button type="button" onclick="submitUnlockPin()" class="w-full py-2.5 bg-emerald-600 text-white rounded-xl text-sm font-bold">আনলক করুন</button>
         </div>
         <div id="pinChangeSection" class="hidden space-y-3 pt-2 border-t border-slate-200">
           <div class="text-xs font-bold text-emerald-800">🔑 পিন পরিবর্তন করুন</div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">নতুন পিন</label>
-            <input id="pinNewInput" type="password" placeholder="নতুন পিন" class="w-full px-3 py-2.5 border border-slate-300 rounded-xl text-sm font-bold" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">নতুন পিন আবার লিখুন</label>
-            <input id="pinConfirmInput" type="password" placeholder="আবার লিখুন" class="w-full px-3 py-2.5 border border-slate-300 rounded-xl text-sm font-bold" />
-          </div>
-          <button type="button" onclick="saveNewPin()" class="w-full py-2.5 bg-sky-600 hover:bg-sky-700 text-white rounded-xl text-sm font-bold">পিন সেভ করুন</button>
-          <button type="button" onclick="lockOwnerFromModal()" class="w-full py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-sm font-semibold">লক করুন</button>
+          <input id="pinNewInput" type="password" placeholder="নতুন পিন" class="w-full px-3 py-2.5 border border-slate-300 rounded-xl text-sm font-bold" />
+          <input id="pinConfirmInput" type="password" placeholder="আবার লিখুন" class="w-full px-3 py-2.5 border border-slate-300 rounded-xl text-sm font-bold" />
+          <button type="button" onclick="saveNewPin()" class="w-full py-2.5 bg-sky-600 text-white rounded-xl text-sm font-bold">পিন সেভ করুন</button>
+          <button type="button" onclick="lockOwnerFromModal()" class="w-full py-2.5 bg-slate-100 text-slate-700 rounded-xl text-sm font-semibold">লক করুন</button>
         </div>
       </div>
     </div>
@@ -357,20 +389,20 @@
   <div id="categoryModal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white text-slate-900 w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl shadow-2xl border border-slate-200 overflow-hidden max-h-[85vh] flex flex-col">
       <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
-        <div><h3 class="text-base font-bold text-slate-900">ক্যাটাগরি ম্যানেজমেন্ট</h3><p class="text-xs text-slate-500">নতুন যোগ, রিনেম/এডিট বা ডিলিট করুন</p></div>
-        <button type="button" onclick="closeCategoryModal()" class="p-1.5 text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+        <div><h3 class="text-base font-bold text-slate-900">ক্যাটাগরি ম্যানেজমেন্ট</h3></div>
+        <button type="button" onclick="closeCategoryModal()" class="p-1.5 text-slate-400"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
       <div class="p-4 space-y-3 overflow-y-auto">
         <div class="flex gap-2">
           <input id="newCategoryInput" type="text" placeholder="নতুন ক্যাটাগরির নাম" class="flex-1 px-3 py-2 border border-slate-300 rounded-xl text-sm" />
-          <button type="button" onclick="addCategory()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shrink-0">যোগ</button>
+          <button type="button" onclick="addCategory()" class="px-4 py-2 bg-emerald-600 text-white rounded-xl text-xs font-bold">যোগ</button>
         </div>
         <div id="categoryManagerList" class="space-y-2"></div>
       </div>
     </div>
   </div>
 
-  <!-- Calculator Modal -->
+  <!-- Calc Modal -->
   <div id="calcModal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white text-slate-900 w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
       <div class="px-5 py-3.5 bg-emerald-800 text-white flex items-center justify-between">
@@ -378,7 +410,7 @@
           <span id="modalCode" class="font-mono bg-emerald-950/70 px-2 py-0.5 rounded">#000</span>
           <span id="modalCategory" class="bg-white/15 px-2 py-0.5 rounded-full">Group</span>
         </div>
-        <button type="button" onclick="closeCalcModal()" class="p-1 text-emerald-100 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+        <button type="button" onclick="closeCalcModal()" class="p-1 text-emerald-100"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
       <div class="p-5 space-y-4">
         <div class="flex items-start justify-between gap-2">
@@ -397,12 +429,12 @@
         </div>
         <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3 space-y-2">
           <div class="flex items-center justify-between gap-2">
-            <button type="button" onclick="focusSpecialRateFromShopClick()" class="text-left text-xs font-bold text-emerald-900 underline decoration-dotted truncate">🏪 <span id="activeShopLabel">দোকান সিলেক্ট করুন</span></button>
+            <button type="button" onclick="focusSpecialRateFromShopClick()" class="text-left text-xs font-bold text-emerald-900 underline truncate">🏪 <span id="activeShopLabel">দোকান সিলেক্ট করুন</span></button>
             <span id="specialRateBadge" class="text-[11px] font-semibold bg-white text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-md shrink-0">ডিফল্ট TP</span>
           </div>
           <select id="calcShopSelect" onchange="onCalcShopChange()" class="w-full px-2 py-1.5 border border-emerald-300 rounded-lg text-xs bg-white"></select>
           <div class="flex items-center gap-2">
-            <input id="specialTpInput" type="number" step="any" placeholder="স্পেশাল TP রেট লিখুন" oninput="updateCalculation()" class="flex-1 px-2.5 py-1.5 border border-emerald-300 rounded-lg text-xs bg-white" />
+            <input id="specialTpInput" type="number" step="any" placeholder="স্পেশাল TP রেট" oninput="updateCalculation()" class="flex-1 px-2.5 py-1.5 border border-emerald-300 rounded-lg text-xs bg-white" />
             <button type="button" onclick="saveSpecialRate()" class="px-2.5 py-1.5 bg-emerald-700 text-white rounded-lg text-xs font-semibold">সেভ</button>
             <button type="button" onclick="clearSpecialRate()" class="px-2.5 py-1.5 bg-white text-rose-600 border border-rose-200 rounded-lg text-xs font-semibold">মুছুন</button>
           </div>
@@ -413,7 +445,7 @@
           <div class="flex justify-between"><span>মোট TP:</span><strong id="totalTpResult" class="text-red-400 font-extrabold">৳ 0.00</strong></div>
           <div class="flex justify-between"><span>মোট MRP:</span><strong id="totalMrpResult" class="text-rose-300">৳ 0.00</strong></div>
         </div>
-        <button type="button" onclick="addCalcToOrder()" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-bold">অর্ডার মেমোতে যোগ করুন</button>
+        <button type="button" onclick="addCalcToOrder()" class="w-full py-2.5 bg-emerald-600 text-white rounded-xl text-sm font-bold">অর্ডার মেমোতে যোগ করুন</button>
       </div>
     </div>
   </div>
@@ -423,7 +455,7 @@
     <div class="bg-white text-slate-900 w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
         <h3 id="editModalTitle" class="text-base font-bold text-slate-900">প্রোডাক্ট</h3>
-        <button type="button" onclick="closeEditModal()" class="p-1.5 text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+        <button type="button" onclick="closeEditModal()" class="p-1.5 text-slate-400"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
       <form onsubmit="saveProduct(event)" class="p-5 space-y-3">
         <input type="hidden" id="editIndex" value="-1" />
@@ -439,9 +471,9 @@
           <div><label class="block text-xs font-semibold text-rose-700 mb-1">MRP</label><input type="number" step="any" id="fieldMrp" class="w-full px-2.5 py-2 border border-slate-300 rounded-xl text-sm" /></div>
         </div>
         <div class="flex items-center gap-2 pt-2">
-          <button type="button" id="deleteProdBtn" onclick="deleteCurrentProduct()" class="hidden px-3.5 py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-xl text-sm font-semibold">মুছুন</button>
-          <button type="button" onclick="closeEditModal()" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-sm font-semibold">বাতিল</button>
-          <button type="submit" class="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-semibold">সেভ করুন</button>
+          <button type="button" id="deleteProdBtn" onclick="deleteCurrentProduct()" class="hidden px-3.5 py-2.5 bg-rose-50 text-rose-600 rounded-xl text-sm font-semibold">মুছুন</button>
+          <button type="button" onclick="closeEditModal()" class="flex-1 py-2.5 bg-slate-100 text-slate-700 rounded-xl text-sm font-semibold">বাতিল</button>
+          <button type="submit" class="flex-1 py-2.5 bg-emerald-600 text-white rounded-xl text-sm font-semibold">সেভ করুন</button>
         </div>
       </form>
     </div>
@@ -451,8 +483,8 @@
   <div id="editShopModal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white text-slate-900 w-full sm:max-w-sm rounded-t-3xl sm:rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
-        <div><h3 class="text-base font-bold text-slate-900">দোকান এডিট করুন</h3></div>
-        <button type="button" onclick="closeEditShopModal()" class="p-1.5 text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+        <h3 class="text-base font-bold text-slate-900">দোকান এডিট করুন</h3>
+        <button type="button" onclick="closeEditShopModal()" class="p-1.5 text-slate-400"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
       <div class="p-5 space-y-3">
         <input type="hidden" id="editShopIndex" value="-1" />
@@ -460,9 +492,9 @@
         <input id="editShopPhone" type="text" placeholder="মোবাইল নম্বর" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm" />
         <input id="editShopOrderMan" type="text" placeholder="অর্ডারম্যানের নাম" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm" />
         <div class="flex items-center gap-2 pt-2">
-          <button type="button" onclick="deleteCurrentShop()" class="px-3.5 py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-xl text-sm font-semibold">মুছুন</button>
-          <button type="button" onclick="closeEditShopModal()" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-sm font-semibold">বাতিল</button>
-          <button type="button" onclick="saveEditedShop()" class="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-semibold">সেভ করুন</button>
+          <button type="button" onclick="deleteCurrentShop()" class="px-3.5 py-2.5 bg-rose-50 text-rose-600 rounded-xl text-sm font-semibold">মুছুন</button>
+          <button type="button" onclick="closeEditShopModal()" class="flex-1 py-2.5 bg-slate-100 text-slate-700 rounded-xl text-sm font-semibold">বাতিল</button>
+          <button type="button" onclick="saveEditedShop()" class="flex-1 py-2.5 bg-emerald-600 text-white rounded-xl text-sm font-semibold">সেভ করুন</button>
         </div>
       </div>
     </div>
@@ -473,7 +505,7 @@
     <div class="bg-white text-slate-900 w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
         <div><h3 class="text-base font-bold text-slate-900">JSON, CSV &amp; Excel ব্যাকআপ / রিস্টোর</h3></div>
-        <button type="button" onclick="closeBackupModal()" class="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg"><i data-lucide="x" class="w-5 h-5"></i></button>
+        <button type="button" onclick="closeBackupModal()" class="p-1.5 text-slate-400"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
       <div class="p-5 space-y-4">
         <div class="grid grid-cols-3 gap-2">
@@ -499,7 +531,7 @@
     <div class="bg-white text-slate-900 w-full sm:max-w-sm rounded-t-3xl sm:rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
         <div><h3 class="text-base font-bold text-slate-900">শেয়ার অপশন</h3></div>
-        <button type="button" onclick="closeShareOptions()" class="p-1.5 text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+        <button type="button" onclick="closeShareOptions()" class="p-1.5 text-slate-400"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
       <div class="p-5 space-y-3">
         <button type="button" onclick="shareAsJpg()" class="w-full py-3.5 px-4 bg-sky-600 text-white rounded-xl text-sm font-bold">📷 JPG মেমো (ছবি)</button>
@@ -519,12 +551,11 @@
     </div>
   </div>
 
-  <div id="toast" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 hidden bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2">
+  <div id="toast" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 hidden bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2">
     <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
     <span id="toastMsg">সফলভাবে সম্পন্ন হয়েছে</span>
   </div>
 
-  <!-- মেইন লজিক ফাইল -->
   <script type="module" src="./app.js"></script>
 </body>
 </html>
