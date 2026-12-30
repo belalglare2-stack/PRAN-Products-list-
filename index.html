@@ -188,81 +188,84 @@
     <button type="button" onclick="openOrderDrawer('memo')" class="bg-emerald-600 px-3 py-1 rounded-full font-bold">মেমো দেখুন</button>
   </div>
 
-  <!-- Special Modal (উপরে স্টিকি সার্চ ও দোকান নির্বাচন) -->
-  <div id="specialModal" class="fixed inset-0 z-50 hidden bg-slate-900/80 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-slate-950 text-slate-100 w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl shadow-2xl border border-slate-700 overflow-hidden max-h-[92vh] flex flex-col">
-      
-      <!-- মডালের উপরের অংশ (ফিক্সড/স্টিকি) -->
-      <div class="special-modal-top-sticky px-4 pt-3 pb-2 space-y-2">
-        <div class="flex items-center justify-between">
+  <!-- Smart Special Product Modal (উপরে ফিক্সড হেডার) -->
+<div id="specialModal" class="fixed inset-0 z-50 hidden bg-slate-900/80 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+  <div class="bg-slate-950 text-slate-100 w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl shadow-2xl border border-slate-700 overflow-hidden max-h-[92vh] flex flex-col">
+    
+    <!-- মডালের একদম উপরের ফিক্সড অংশ -->
+    <div class="shrink-0 px-4 pt-3 pb-2 bg-slate-950 border-b border-slate-800 space-y-2">
+      <div class="flex items-center justify-between">
+        <div>
           <h3 class="text-sm font-extrabold text-amber-400">⭐ স্পেশাল প্রোডাক্ট ও রেট</h3>
-          <button type="button" onclick="closeSpecialModal()" class="p-1 text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+          <p class="text-[10px] text-slate-400">দোকান অনুযায়ী স্পেশাল রেট সেট ও দেখুন</p>
         </div>
+        <button type="button" onclick="closeSpecialModal()" class="p-1 text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
 
-        <!-- দোকান নির্বাচন -->
-        <div class="bg-slate-900 border border-slate-800 rounded-xl p-2 space-y-1.5">
-          <div class="flex items-center justify-between">
-            <label class="text-[11px] font-bold text-emerald-400">🏪 দোকান নির্বাচন করুন</label>
-            <button type="button" onclick="toggleSpecialAddShopBox()" class="text-[11px] font-bold text-amber-400">➕ নতুন দোকান</button>
-          </div>
-          <select id="specialShopSelect" onchange="onSpecialShopChange()" class="w-full px-2.5 py-1.5 rounded-lg text-xs font-bold border border-slate-700 bg-slate-950 text-white outline-none"></select>
-          <div id="specialAddShopBox" class="hidden pt-1.5 border-t border-slate-800 space-y-1.5">
-            <input id="spNewShopName" type="text" placeholder="নতুন দোকানের নাম" class="w-full px-2.5 py-1.5 border border-slate-700 bg-slate-950 rounded-lg text-xs text-white" />
-            <div class="grid grid-cols-2 gap-1.5">
-              <input id="spNewShopPhone" type="text" placeholder="মোবাইল" class="w-full px-2.5 py-1.5 border border-slate-700 bg-slate-950 rounded-lg text-xs text-white" />
-              <input id="spNewShopOrderMan" type="text" placeholder="অর্ডারম্যান" class="w-full px-2.5 py-1.5 border border-slate-700 bg-slate-950 rounded-lg text-xs text-white" />
-            </div>
-            <button type="button" onclick="saveSpecialNewShop()" class="w-full py-1.5 bg-emerald-600 text-white rounded-lg text-xs font-bold">দোকান সেভ করুন</button>
-          </div>
+      <!-- ১. দোকান নির্বাচন (উপরে) -->
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-2 space-y-1.5">
+        <div class="flex items-center justify-between">
+          <label class="text-[11px] font-bold text-emerald-400">🏪 দোকান নির্বাচন করুন</label>
+          <button type="button" onclick="toggleSpecialAddShopBox()" class="text-[11px] font-bold text-amber-400">➕ নতুন দোকান</button>
         </div>
-
-        <!-- ড্রপডাউন ফর্ম (উপরে থাকবে) -->
-        <div class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
-          <button type="button" onclick="toggleSpecialFormDropdown()" class="w-full px-3 py-2 flex items-center justify-between text-xs font-extrabold text-amber-400">
-            <span>➕ নতুন স্পেশাল প্রোডাক্ট / রেট এড</span>
-            <span id="specialFormChevron" class="text-sm">▾</span>
-          </button>
-          <div id="specialFormBody" class="hidden px-3 pb-3 pt-1 space-y-2 border-t border-slate-800">
-            <div class="flex gap-1.5 mb-1">
-              <button type="button" onclick="setSpecialFormMode('new')" id="spModeNewBtn" class="flex-1 py-1 rounded-lg text-[10px] font-bold bg-emerald-600 text-white">নতুন প্রোডাক্ট এড</button>
-              <button type="button" onclick="setSpecialFormMode('edit')" id="spModeEditBtn" class="flex-1 py-1 rounded-lg text-[10px] font-bold bg-slate-800 text-slate-300">এক্সিস্টিং রেট এডিট</button>
-            </div>
-            <div id="spNewFormSection" class="space-y-1.5">
-              <div class="grid grid-cols-2 gap-1.5">
-                <input id="spName" type="text" placeholder="প্রোডাক্টের নাম" class="col-span-2 px-2.5 py-1.5 border border-slate-700 bg-slate-950 rounded-lg text-xs text-white" />
-                <input id="spCode" type="text" placeholder="কোড (ঐচ্ছিক)" class="px-2.5 py-1.5 border border-slate-700 bg-slate-950 rounded-lg text-xs text-white" />
-                <input id="spPrice" type="number" step="any" placeholder="স্পেশাল TP রেট (৳)" class="px-2.5 py-1.5 border border-slate-700 bg-slate-950 rounded-lg text-xs text-white" />
-                <input id="spQty" type="number" step="any" placeholder="পরিমাণ" value="1" class="px-2.5 py-1.5 border border-slate-700 bg-slate-950 rounded-lg text-xs text-white" />
-                <input id="spNote" type="text" placeholder="নোট (ঐচ্ছিক)" class="px-2.5 py-1.5 border border-slate-700 bg-slate-950 rounded-lg text-xs text-white" />
-              </div>
-              <button type="button" onclick="addSpecialProductForShop()" class="w-full py-2 bg-emerald-600 text-white rounded-lg text-xs font-extrabold">স্পেশাল রেট সেভ করুন</button>
-            </div>
-            <div id="spEditFormSection" class="hidden space-y-1.5">
-              <select id="spEditSelect" onchange="onSpecialEditSelectChange()" class="w-full px-2.5 py-1.5 border border-slate-700 bg-slate-950 rounded-lg text-xs text-white"></select>
-              <input id="spEditPrice" type="number" step="any" placeholder="নতুন স্পেশাল TP রেট (৳)" class="w-full px-2.5 py-1.5 border border-slate-700 bg-slate-950 rounded-lg text-xs text-white" />
-              <button type="button" onclick="updateExistingSpecialRate()" class="w-full py-2 bg-sky-600 text-white rounded-lg text-xs font-extrabold">রেট আপডেট করুন</button>
-            </div>
+        <select id="specialShopSelect" onchange="onSpecialShopChange()" class="w-full px-2.5 py-1.5 rounded-lg text-xs font-bold border border-slate-700 bg-slate-950 text-white outline-none"></select>
+        <div id="specialAddShopBox" class="hidden pt-1.5 border-t border-slate-800 space-y-1.5">
+          <input id="spNewShopName" type="text" placeholder="নতুন দোকানের নাম" class="w-full px-2.5 py-1.5 border border-slate-700 bg-slate-950 rounded-lg text-xs text-white" />
+          <div class="grid grid-cols-2 gap-1.5">
+            <input id="spNewShopPhone" type="text" placeholder="মোবাইল" class="w-full px-2.5 py-1.5 border border-slate-700 bg-slate-950 rounded-lg text-xs text-white" />
+            <input id="spNewShopOrderMan" type="text" placeholder="অর্ডারম্যান" class="w-full px-2.5 py-1.5 border border-slate-700 bg-slate-950 rounded-lg text-xs text-white" />
           </div>
-        </div>
-
-        <!-- সার্চ বার (উপরে থাকবে) -->
-        <div class="relative">
-          <input id="specialSearchInput" type="text" oninput="renderSpecialList()" placeholder="🔍 কোড, নাম বা গ্রুপ দিয়ে খুঁজুন..." class="w-full bg-amber-300 text-slate-950 placeholder-slate-900 font-extrabold rounded-lg pl-3 pr-8 py-1.5 text-xs outline-none border-2 border-amber-500" />
-          <button type="button" onclick="clearSpecialSearch()" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-900 font-extrabold text-xs">✕</button>
+          <button type="button" onclick="saveSpecialNewShop()" class="w-full py-1.5 bg-emerald-600 text-white rounded-lg text-xs font-bold">দোকান সেভ করুন</button>
         </div>
       </div>
 
-      <!-- নিচের স্ক্রলযোগ্য লিস্ট -->
-      <div class="p-3.5 overflow-y-auto flex-1 space-y-2">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-bold text-slate-300" id="specialListTitle">এই দোকানের স্পেশাল প্রোডাক্ট</span>
-          <span class="text-[11px] text-amber-400 font-bold" id="specialShopCountBadge">0 টি</span>
+      <!-- ২. নতুন স্পেশাল প্রোডাক্ট / রেট এড ড্রপডাউন (উপরে) -->
+      <div class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
+        <button type="button" onclick="toggleSpecialFormDropdown()" class="w-full px-3 py-2 flex items-center justify-between text-xs font-extrabold text-amber-400">
+          <span>➕ নতুন স্পেশাল প্রোডাক্ট / রেট এড</span>
+          <span id="specialFormChevron" class="text-sm">▾</span>
+        </button>
+        <div id="specialFormBody" class="hidden px-3 pb-3 pt-1 space-y-2 border-t border-slate-800">
+          <div class="flex gap-1.5 mb-1">
+            <button type="button" onclick="setSpecialFormMode('new')" id="spModeNewBtn" class="flex-1 py-1 rounded-lg text-[10px] font-bold bg-emerald-600 text-white">নতুন প্রোডাক্ট এড</button>
+            <button type="button" onclick="setSpecialFormMode('edit')" id="spModeEditBtn" class="flex-1 py-1 rounded-lg text-[10px] font-bold bg-slate-800 text-slate-300">এক্সিস্টিং রেট এডিট</button>
+          </div>
+          <div id="spNewFormSection" class="space-y-1.5">
+            <div class="grid grid-cols-2 gap-1.5">
+              <input id="spName" type="text" placeholder="প্রোডাক্টের নাম" class="col-span-2 px-2.5 py-1.5 border border-slate-700 bg-slate-950 rounded-lg text-xs text-white" />
+              <input id="spCode" type="text" placeholder="কোড (ঐচ্ছিক)" class="px-2.5 py-1.5 border border-slate-700 bg-slate-950 rounded-lg text-xs text-white" />
+              <input id="spPrice" type="number" step="any" placeholder="স্পেশাল TP রেট (৳)" class="px-2.5 py-1.5 border border-slate-700 bg-slate-950 rounded-lg text-xs text-white" />
+              <input id="spQty" type="number" step="any" placeholder="পরিমাণ" value="1" class="px-2.5 py-1.5 border border-slate-700 bg-slate-950 rounded-lg text-xs text-white" />
+              <input id="spNote" type="text" placeholder="নোট (ঐচ্ছিক)" class="px-2.5 py-1.5 border border-slate-700 bg-slate-950 rounded-lg text-xs text-white" />
+            </div>
+            <button type="button" onclick="addSpecialProductForShop()" class="w-full py-2 bg-emerald-600 text-white rounded-lg text-xs font-extrabold">স্পেশাল রেট সেভ করুন</button>
+          </div>
+          <div id="spEditFormSection" class="hidden space-y-1.5">
+            <select id="spEditSelect" onchange="onSpecialEditSelectChange()" class="w-full px-2.5 py-1.5 border border-slate-700 bg-slate-950 rounded-lg text-xs text-white"></select>
+            <input id="spEditPrice" type="number" step="any" placeholder="নতুন স্পেশাল TP রেট (৳)" class="w-full px-2.5 py-1.5 border border-slate-700 bg-slate-950 rounded-lg text-xs text-white" />
+            <button type="button" onclick="updateExistingSpecialRate()" class="w-full py-2 bg-sky-600 text-white rounded-lg text-xs font-extrabold">রেট আপডেট করুন</button>
+          </div>
         </div>
-        <div id="specialProductList" class="space-y-2"></div>
+      </div>
+
+      <!-- ৩. সার্চ বার (উপরে) -->
+      <div class="relative">
+        <input id="specialSearchInput" type="text" oninput="renderSpecialList()" placeholder="🔍 কোড, নাম বা গ্রুপ দিয়ে খুঁজুন..." class="w-full bg-amber-300 text-slate-950 placeholder-slate-900 font-extrabold rounded-lg pl-3 pr-8 py-2 text-xs outline-none border-2 border-amber-500" />
+        <button type="button" onclick="clearSpecialSearch()" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-900 font-extrabold text-xs">✕</button>
       </div>
     </div>
-  </div>
 
+    <!-- নিচের স্ক্রলযোগ্য প্রোডাক্ট লিস্ট -->
+    <div class="p-3 overflow-y-auto flex-1 space-y-2">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-bold text-slate-300" id="specialListTitle">এই দোকানের স্পেশাল প্রোডাক্ট</span>
+        <span class="text-[11px] text-amber-400 font-bold" id="specialShopCountBadge">0 টি</span>
+      </div>
+      <div id="specialProductList" class="space-y-2"></div>
+    </div>
+
+  </div>
+</div>
   <!-- Order Drawer -->
   <div id="orderDrawer" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-xs flex">
     <div class="bg-slate-50 text-slate-900 w-full max-w-none h-full flex flex-col">
